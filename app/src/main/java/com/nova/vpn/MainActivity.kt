@@ -61,7 +61,7 @@ class MainActivity : Activity() {
             "https://raw.githubusercontent.com/novavpnfree/Nova-vpn/main/happ.txt"
         private const val TCP_TIMEOUT_MS = 520
         private const val SCAN_LIMIT_MS = 2600L
-        private const val MAX_CONNECTION_ATTEMPTS = 4
+        private const val MAX_CONNECTION_ATTEMPTS = 8
         private const val MAX_TCP_SCAN_PROFILES = 48
         private const val MAX_UDP_SCAN_PROFILES = 6
     }
@@ -133,7 +133,7 @@ class MainActivity : Activity() {
         window.statusBarColor = background
         window.navigationBarColor = background
         festiveMode = getSharedPreferences(PREFS, MODE_PRIVATE)
-            .getBoolean("festive_mode", false)
+            .getBoolean("festive_mode", true)
         setContentView(createScreen())
         applyFestiveMode(festiveMode, persist = false)
         restoreProfiles()
@@ -147,13 +147,21 @@ class MainActivity : Activity() {
         if (profiles.isEmpty()) refreshSubscription()
     }
 
-    private fun createScreen(): ScrollView {
+    private fun createScreen(): View {
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(background)
+        }
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
             setBackgroundColor(this@MainActivity.background)
             overScrollMode = View.OVER_SCROLL_NEVER
         }
+
+        root.addView(scroll, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -197,9 +205,9 @@ class MainActivity : Activity() {
             setPadding(dp(12), 0, 0, 0)
         }
         brand.addView(label("NOVA VPN", 22f, Color.WHITE, true))
-        brand.addView(label("NEXT-GEN CONNECTION", 9f, accent, true).apply {
+        brand.addView(label("NOVA WINTER EDITION  ·  2026", 9f, accent, true).apply {
             gravity = Gravity.START
-            letterSpacing = 0.13f
+            letterSpacing = 0.10f
         }, margins(top = 2))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(label("LIQUID GLASS", 8f, Color.WHITE, true).apply {
@@ -262,7 +270,7 @@ class MainActivity : Activity() {
         statusText = label("НЕ ПОДКЛЮЧЁН", 18f, Color.WHITE, true)
         heroPanel.addView(statusText, margins(top = 3))
         detailText = label(
-            "Автовыбор найдёт сервер с быстрым откликом и проверит, проходит ли через него интернет.",
+            "NOVA WINTER EDITION · Автовыбор и автоматическая смена сервера при сбое.",
             12f,
             Color.rgb(224, 216, 242)
         ).apply {
@@ -277,18 +285,6 @@ class MainActivity : Activity() {
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
-        snowfallView = SnowfallView(this).apply {
-            visibility = View.GONE
-            isClickable = false
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        heroFrame.addView(
-            snowfallView,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
             )
         )
         content.addView(heroFrame, fullWidth())
@@ -445,7 +441,23 @@ class MainActivity : Activity() {
         )
 
         scroll.addView(content)
-        return scroll
+
+        // Full-screen overlay: the old snow view was inside a wrap-content
+        // FrameLayout, where MATCH_PARENT could be measured with zero height.
+        snowfallView = SnowfallView(this).apply {
+            visibility = if (festiveMode) View.VISIBLE else View.GONE
+            isClickable = false
+            isFocusable = false
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        root.addView(
+            snowfallView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        return root
     }
 
     private fun glassPill(): GradientDrawable = GradientDrawable(
@@ -555,7 +567,8 @@ class MainActivity : Activity() {
             workflowActive.get() -> cancelConnectionWorkflow()
             connectionState == "CONNECTED" ||
                 connectionState == "VERIFYING" ||
-                connectionState == "CONNECTING" -> disconnectVpn()
+                connectionState == "CONNECTING" ||
+                connectionState == "SWITCHING" -> disconnectVpn()
             else -> requestVpnPermissionAndConnect(forceAuto = true)
         }
     }
@@ -566,7 +579,8 @@ class MainActivity : Activity() {
             workflowActive.get() -> cancelConnectionWorkflow()
             connectionState == "CONNECTED" ||
                 connectionState == "VERIFYING" ||
-                connectionState == "CONNECTING" -> disconnectVpn()
+                connectionState == "CONNECTING" ||
+                connectionState == "SWITCHING" -> disconnectVpn()
             else -> requestVpnPermissionAndConnect(forceAuto = false)
         }
     }
@@ -672,7 +686,14 @@ class MainActivity : Activity() {
                             ": " + profile.name + " · " + candidateDescription
                     )
 
-                    if (!startVpnOnMainThread(profile)) {
+                    val fallbackAttempts = attempts.drop(attemptIndex)
+                    val fallbackConfigs = fallbackAttempts.mapNotNull { candidate ->
+                        profiles.getOrNull(candidate.profileIndex)?.let { buildSingBoxConfig(it) }
+                    }
+                    val fallbackNames = fallbackAttempts.mapNotNull { candidate ->
+                        profiles.getOrNull(candidate.profileIndex)?.name
+                    }
+                    if (!startVpnOnMainThread(profile, fallbackConfigs, fallbackNames)) {
                         lastFailure = "Не удалось запустить VPN-службу для " + profile.name + "."
                         continue
                     }
@@ -827,20 +848,36 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun startVpnOnMainThread(profile: ServerProfile): Boolean {
+    private fun startVpnOnMainThread(
+        profile: ServerProfile,
+        fallbackConfigs: List<String>,
+        fallbackNames: List<String>
+    ): Boolean {
         val result = CountDownLatch(1)
         var started = false
         runOnUiThread {
-            started = startVpn(profile)
+            started = startVpn(profile, fallbackConfigs, fallbackNames)
             result.countDown()
         }
         return result.await(4, TimeUnit.SECONDS) && started
     }
 
-    private fun startVpn(profile: ServerProfile): Boolean {
+    private fun startVpn(
+        profile: ServerProfile,
+        fallbackConfigs: List<String>,
+        fallbackNames: List<String>
+    ): Boolean {
         val intent = Intent(this, NovaVpnService::class.java).apply {
             action = NovaVpnService.ACTION_START
             putExtra(NovaVpnService.EXTRA_CONFIG, buildSingBoxConfig(profile))
+            putStringArrayListExtra(
+                NovaVpnService.EXTRA_FALLBACK_CONFIGS,
+                ArrayList(fallbackConfigs)
+            )
+            putStringArrayListExtra(
+                NovaVpnService.EXTRA_FALLBACK_NAMES,
+                ArrayList(fallbackNames)
+            )
         }
 
         return try {
@@ -871,7 +908,8 @@ class MainActivity : Activity() {
     private fun verifyInternetThroughTunnel(): Boolean {
         val endpoints = listOf(
             "https://cp.cloudflare.com/generate_204",
-            "https://www.google.com/generate_204"
+            "https://www.google.com/generate_204",
+            "https://telegram.org/"
         )
         val pool = Executors.newFixedThreadPool(endpoints.size) { runnable ->
             Thread(runnable, "NovaTunnelProbe").apply { isDaemon = true }
@@ -1207,6 +1245,7 @@ class MainActivity : Activity() {
             "SEARCHING" -> Triple("ПОИСК СЕРВЕРА", warning, "●  АВТОВЫБОР")
             "CHECKING" -> Triple("ПРОВЕРКА УЗЛА", warning, "●  ТЕСТ СЕРВЕРА")
             "CONNECTING" -> Triple("ПОДКЛЮЧЕНИЕ…", warning, "●  ЗАПУСК ТУННЕЛЯ")
+            "SWITCHING" -> Triple("СМЕНА СЕРВЕРА…", warning, "●  АВТОМАТИЧЕСКИЙ РЕЗЕРВ")
             "UPDATING" -> Triple("ОБНОВЛЕНИЕ", warning, "●  ЗАГРУЗКА ПОДПИСКИ")
             "DISCONNECTING" -> Triple("ОТКЛЮЧЕНИЕ…", warning, "●  ЗАКРЫВАЕМ ТУННЕЛЬ")
             "ERROR" -> Triple("ОШИБКА", danger, "●  НУЖНО ВНИМАНИЕ")
@@ -1225,7 +1264,8 @@ class MainActivity : Activity() {
         val busy = workflowActive.get()
         val connected = connectionState == "CONNECTED" ||
             connectionState == "VERIFYING" ||
-            connectionState == "CONNECTING"
+            connectionState == "CONNECTING" ||
+            connectionState == "SWITCHING"
         val disconnecting = connectionState == "DISCONNECTING"
 
         autoButton.text = when {
@@ -1277,6 +1317,7 @@ class MainActivity : Activity() {
         if (::snowfallView.isInitialized) {
             snowfallView.visibility = if (enabled) View.VISIBLE else View.GONE
             snowfallView.setAnimating(enabled && !isFinishing)
+            snowfallView.invalidate()
         }
         if (::heroPanel.isInitialized) {
             heroPanel.background = if (enabled) {
@@ -1545,7 +1586,7 @@ class MainActivity : Activity() {
             val heightF = height.toFloat()
             val radiusBase = 1.4f * density
 
-            for (i in 0 until 32) {
+            for (i in 0 until 58) {
                 val speed = 0.018f + (i % 6) * 0.006f
                 val y = ((now * speed + i * 43L) % (height + 36L)).toFloat() - 18f
                 val drift = kotlin.math.sin(now / 900.0 + i * 1.71).toFloat() * (9f + (i % 5) * 2f) * density
@@ -1564,7 +1605,7 @@ class MainActivity : Activity() {
                     canvas.drawLine(x - arm * 0.7f, y + arm * 0.7f, x + arm * 0.7f, y - arm * 0.7f, snowPaint)
                 }
             }
-            postInvalidateDelayed(34L)
+            postInvalidateDelayed(33L)
         }
     }
 
