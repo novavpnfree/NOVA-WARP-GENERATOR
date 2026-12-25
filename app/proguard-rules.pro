@@ -1,0 +1,1 @@
+# NOVA VPN ProGuard rules
