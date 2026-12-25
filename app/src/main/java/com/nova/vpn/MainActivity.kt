@@ -119,10 +119,12 @@ class MainActivity : Activity() {
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != NovaVpnService.ACTION_STATE) return
-            showVpnState(
-                intent.getStringExtra(NovaVpnService.EXTRA_STATE).orEmpty(),
-                intent.getStringExtra(NovaVpnService.EXTRA_MESSAGE).orEmpty()
-            )
+            val incomingState = intent.getStringExtra(NovaVpnService.EXTRA_STATE).orEmpty()
+            val incomingMessage = intent.getStringExtra(NovaVpnService.EXTRA_MESSAGE).orEmpty()
+            // Ignore a delayed service "VERIFYING" broadcast after the activity has
+            // already promoted the successfully started tunnel to CONNECTED.
+            if (incomingState == "VERIFYING" && connectionState == "CONNECTED") return
+            showVpnState(incomingState, incomingMessage)
         }
     }
 
@@ -1187,6 +1189,7 @@ class MainActivity : Activity() {
         }.getOrDefault(false)
 
     private fun updateUiState(state: String, message: String) {
+        connectionState = state
         getSharedPreferences(STATE_PREFS, MODE_PRIVATE).edit()
             .putString(NovaVpnService.EXTRA_STATE, state)
             .putString(NovaVpnService.EXTRA_MESSAGE, message)
