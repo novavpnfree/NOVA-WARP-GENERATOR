@@ -6,7 +6,9 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import android.net.IpPrefix
+import android.net.NetworkCapabilities
 import android.net.VpnService
 import android.os.Build
 import android.os.Handler
@@ -43,6 +45,7 @@ import org.json.JSONObject
 import java.net.InetAddress
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
+import java.util.concurrent.ExecutorCompletionService
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
@@ -76,6 +79,16 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     private val healthExecutor = Executors.newSingleThreadScheduledExecutor { runnable ->
         Thread(runnable, "NovaVpnHealth").apply { isDaemon = true }
     }
+
+    private val healthProbeExecutor = Executors.newFixedThreadPool(6) { runnable ->
+        Thread(runnable, "NovaVpnHealthProbe").apply { isDaemon = true }
+    }
+
+    private data class HealthProbeResult(val group: String, val reachable: Boolean)
+    private data class TunnelHealth(
+        val internetReachable: Boolean,
+        val telegramReachable: Boolean
+    )
 
     private val failoverInProgress = AtomicBoolean(false)
 
@@ -213,16 +226,35 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         healthTask = healthExecutor.scheduleWithFixedDelay(
             {
                 if (stopping.get() || failoverInProgress.get()) return@scheduleWithFixedDelay
-                val healthy = checkTunnelAndTelegram()
-                if (healthy) {
+                // A missing Wi-Fi/mobile uplink is not a bad VPN server. Do not rotate
+                // through every node while the phone itself has no validated network.
+                if (!hasValidatedUnderlyingNetwork()) {
+                    healthFailureStreak = 0
+                    Log.d(TAG, "No validated underlying network; failover check paused")
+                    return@scheduleWithFixedDelay
+                }
+
+                val health = checkTunnelAndTelegram()
+                if (health.internetReachable && health.telegramReachable) {
                     healthFailureStreak = 0
                 } else {
                     healthFailureStreak += 1
-                    Log.w(TAG, "Tunnel/Telegram health check failed: streak=" + healthFailureStreak)
+                    Log.w(
+                        TAG,
+                        "Tunnel health check failed: internet=" + health.internetReachable +
+                            ", telegramHttps=" + health.telegramReachable +
+                            ", streak=" + healthFailureStreak
+                    )
                     if (healthFailureStreak >= 2) {
-                        requestAutomaticFailover(
-                            "Две проверки подряд не подтвердили доступ к Telegram и интернету."
-                        )
+                        val reason = when {
+                            !health.internetReachable && !health.telegramReachable ->
+                                "Две проверки подряд не подтвердили доступ к интернету и Telegram."
+                            !health.internetReachable ->
+                                "Две проверки подряд не подтвердили доступ к интернету."
+                            else ->
+                                "Интернет доступен, но Telegram HTTPS-узлы не отвечают в двух проверках подряд."
+                        }
+                        requestAutomaticFailover(reason)
                     }
                 }
             },
@@ -232,16 +264,52 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         )
     }
 
-    private fun checkTunnelAndTelegram(): Boolean {
-        val generalInternet = isHttpsEndpointReachable("https://cp.cloudflare.com/generate_204") ||
-            isHttpsEndpointReachable("https://www.google.com/generate_204")
-        if (!generalInternet) return false
+    private fun hasValidatedUnderlyingNetwork(): Boolean =
+        runCatching {
+            val manager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+            manager.allNetworks.any { network ->
+                val capabilities = manager.getNetworkCapabilities(network)
+                capabilities != null &&
+                    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) &&
+                    !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+            }
+        }.getOrDefault(true)
 
-        // Telegram's web/API host checks are a useful signal that a server can reach
-        // Telegram domains. They do not guarantee every Telegram data-centre is reachable.
-        val telegramReachable = isHttpsEndpointReachable("https://telegram.org/") ||
-            isHttpsEndpointReachable("https://api.telegram.org/")
-        return telegramReachable
+    private fun checkTunnelAndTelegram(): TunnelHealth {
+        // Run independent endpoints concurrently and cap the whole health round. This is
+        // faster and less dependent on one CDN/provider than the previous sequential test.
+        val endpoints = listOf(
+            "internet" to "https://cp.cloudflare.com/generate_204",
+            "internet" to "https://www.google.com/generate_204",
+            "internet" to "https://www.microsoft.com/",
+            "telegram" to "https://telegram.org/",
+            "telegram" to "https://api.telegram.org/",
+            "telegram" to "https://t.me/"
+        )
+        val completion = ExecutorCompletionService<HealthProbeResult>(healthProbeExecutor)
+        endpoints.forEach { (group, endpoint) ->
+            completion.submit(java.util.concurrent.Callable {
+                HealthProbeResult(group, isHttpsEndpointReachable(endpoint))
+            })
+        }
+
+        var internetReachable = false
+        var telegramReachable = false
+        var completed = 0
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(4800)
+
+        while (completed < endpoints.size && System.nanoTime() < deadline) {
+            val remaining = deadline - System.nanoTime()
+            val future = completion.poll(remaining, TimeUnit.NANOSECONDS) ?: break
+            completed++
+            val result = runCatching { future.get() }.getOrNull() ?: continue
+            if (result.reachable && result.group == "internet") internetReachable = true
+            if (result.reachable && result.group == "telegram") telegramReachable = true
+            if (internetReachable && telegramReachable) break
+        }
+
+        return TunnelHealth(internetReachable, telegramReachable)
     }
 
     private fun isHttpsEndpointReachable(endpoint: String): Boolean {
@@ -249,11 +317,12 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         return try {
             connection = URL(endpoint).openConnection() as HttpsURLConnection
             connection.requestMethod = "GET"
-            connection.connectTimeout = 2200
-            connection.readTimeout = 2200
+            connection.connectTimeout = 2300
+            connection.readTimeout = 2300
             connection.instanceFollowRedirects = true
             connection.useCaches = false
             connection.setRequestProperty("Cache-Control", "no-cache")
+            connection.setRequestProperty("User-Agent", "NOVA-VPN-Health/0.6")
             val response = connection.responseCode
             response in 200..499
         } catch (_: Exception) {
@@ -461,6 +530,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         healthTask?.cancel(true)
         healthTask = null
         healthExecutor.shutdownNow()
+        healthProbeExecutor.shutdownNow()
         runCatching {
             coreExecutor.execute { closeCoreInternal() }
             coreExecutor.shutdown()

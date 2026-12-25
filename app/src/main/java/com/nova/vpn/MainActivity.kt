@@ -419,7 +419,34 @@ class MainActivity : Activity() {
             setOnClickListener { runNetworkDiagnostics() }
         }
         diagnosticsCard.addView(diagnosticsButton, margins(top = 12))
+        val copyDiagnosticsButton = button("КОПИРОВАТЬ ОТЧЁТ", 10f).apply {
+            background = glassButtonBackground()
+            minHeight = dp(44)
+            setOnClickListener { copyDiagnosticReport() }
+        }
+        diagnosticsCard.addView(copyDiagnosticsButton, margins(top = 8))
         content.addView(diagnosticsCard, fullWidth())
+
+        content.addView(sectionTitle("ПРИВАТНОСТЬ И ДАННЫЕ"), margins(top = 23, bottom = 9))
+        val privacyCard = verticalCard()
+        privacyCard.addView(
+            label(
+                "Список серверов, избранное и пользовательская ссылка подписки хранятся локально на устройстве. В этой alpha-версии нет входа в аккаунт, платёжного профиля или собственной аналитики пользователей.",
+                11f,
+                muted
+            ).apply {
+                gravity = Gravity.START
+                setLineSpacing(dp(3).toFloat(), 1f)
+            },
+            fullWidth()
+        )
+        val clearLocalDataButton = button("УДАЛИТЬ ЛОКАЛЬНЫЕ ДАННЫЕ", 10f).apply {
+            background = glassButtonBackground()
+            minHeight = dp(48)
+            setOnClickListener { clearLocalData() }
+        }
+        privacyCard.addView(clearLocalDataButton, margins(top = 12))
+        content.addView(privacyCard, fullWidth())
 
         content.addView(
             label(
@@ -686,11 +713,22 @@ class MainActivity : Activity() {
                             ": " + profile.name + " · " + candidateDescription
                     )
 
-                    val fallbackAttempts = attempts.drop(attemptIndex)
-                    val fallbackConfigs = fallbackAttempts.mapNotNull { candidate ->
+                    // Auto mode keeps its ranked candidate order. Manual mode still starts
+                    // with the user's chosen node, but passes other subscription nodes as
+                    // background failover candidates if Telegram or general HTTPS stops working.
+                    val serviceFallbackAttempts = if (autoSelect) {
+                        attempts.drop(attemptIndex)
+                    } else {
+                        val backups = profiles.indices
+                            .filter { it != probe.profileIndex }
+                            .take(MAX_CONNECTION_ATTEMPTS - 1)
+                            .map { ServerProbe(it, 0L, false, portTested = false) }
+                        listOf(probe) + backups
+                    }
+                    val fallbackConfigs = serviceFallbackAttempts.mapNotNull { candidate ->
                         profiles.getOrNull(candidate.profileIndex)?.let { buildSingBoxConfig(it) }
                     }
-                    val fallbackNames = fallbackAttempts.mapNotNull { candidate ->
+                    val fallbackNames = serviceFallbackAttempts.mapNotNull { candidate ->
                         profiles.getOrNull(candidate.profileIndex)?.name
                     }
                     if (!startVpnOnMainThread(profile, fallbackConfigs, fallbackNames)) {
@@ -1537,6 +1575,54 @@ class MainActivity : Activity() {
                 diagnosticsButton.alpha = 1f
             }
         }
+    }
+
+    private fun copyDiagnosticReport() {
+        val report = diagnosticsText.text?.toString().orEmpty().trim()
+        if (report.isBlank()) {
+            android.widget.Toast.makeText(this, "Сначала запусти диагностику.", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        clipboard.setPrimaryClip(
+            android.content.ClipData.newPlainText("NOVA VPN — диагностика", report)
+        )
+        android.widget.Toast.makeText(this, "Отчёт скопирован. Проверь его перед отправкой.", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    private fun clearLocalData() {
+        val active = hasActiveVpnNetwork() ||
+            connectionState in setOf("CONNECTED", "VERIFYING", "CONNECTING", "SWITCHING", "DISCONNECTING")
+        if (active) {
+            android.widget.Toast.makeText(
+                this,
+                "Сначала отключи VPN: список резервных серверов может использоваться активным соединением.",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Удалить локальные данные NOVA?")
+            .setMessage("Будут удалены сохранённые серверы, избранное и пользовательская ссылка подписки. Подписка по умолчанию и выбранная тема останутся.")
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Удалить") { _, _ ->
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .clear()
+                    .putBoolean("festive_mode", festiveMode)
+                    .putString(KEY_SUBSCRIPTION_URL, DEFAULT_SUBSCRIPTION)
+                    .apply()
+
+                profiles = emptyList()
+                displayedProfileIndices = emptyList()
+                subscriptionInput.setText(DEFAULT_SUBSCRIPTION)
+                updateServerSpinner()
+                countText.text = "0"
+                latencyText.text = "—"
+                diagnosticsText.text = "Локальные данные удалены. Список серверов можно загрузить заново."
+                showVpnState("DISCONNECTED", "Локальные данные NOVA очищены.")
+            }
+            .show()
     }
 
     private fun sectionTitle(value: String) =

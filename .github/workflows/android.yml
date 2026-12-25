@@ -36,33 +36,33 @@ jobs:
           done
           echo "All four ABIs are included in the universal APK."
       - name: Prepare release APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk NOVA-VPN-0.5.0-alpha-universal.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk NOVA-VPN-0.6.0-alpha-universal.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: NOVA-VPN-0.5.0-alpha-universal
-          path: NOVA-VPN-0.5.0-alpha-universal.apk
+          path: NOVA-VPN-0.6.0-alpha-universal.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.0-alpha
-          name: NOVA VPN v0.5 Alpha — Winter Connect
+          tag_name: v0.6.0-alpha
+          name: NOVA VPN v0.6 Alpha — Telegram Failover
           body: |
             NOVA VPN Android alpha powered by sing-box 1.14.11.
 
-            v0.5 changes:
-            - Fixed connection gating: HTTPS reachability is diagnostic only and never tears down a started VPN.
-            - Manual selection no longer requires a raw TCP port test before sing-box is attempted.
-            - Faster automatic scan: samples up to 48 TCP profiles across the subscription, tests with a 520 ms TCP timeout, 24 workers and a 2.6 s scan deadline.
-            - Auto mode tries up to four startup candidates, including Hysteria2 UDP and untested fallbacks.
-            - Parallel optional HTTPS tunnel check (1.65 s deadline) after the tunnel has been left active.
-            - New optional festive mode with animated falling snow and a pulsing holiday connect button. Animation stops when the app is paused.
+            v0.6 changes:
+            - Manual connections now also carry a bounded list of alternate subscription nodes for automatic recovery.
+            - Tunnel health checks test internet and Telegram HTTPS endpoints concurrently, with an overall timeout.
+            - The health monitor pauses failover when Android reports no validated underlying Wi-Fi/mobile network.
+            - Two consecutive failed health rounds trigger automatic fallback to the next candidate.
+            - Added copyable diagnostic report and local-data controls (saved profiles, favorites and custom subscription URL).
+            - Kept the festive winter theme and animation; animation pauses when the app is backgrounded.
             - Universal APK: arm64-v8a, armeabi-v7a, x86_64 and x86.
 
-            The TCP port response is not the same as real VPN ping or proof of working proxy credentials. The optional HTTPS check is not authoritative on networks that filter its endpoints. Physical-device testing is still required.
-          files: NOVA-VPN-0.5.0-alpha-universal.apk
+            Telegram HTTPS checks are only a reachability signal. They cannot guarantee that every Telegram MTProto data centre or every Telegram client connection works. Health checks can be affected by endpoint filtering. Physical-device testing is still required.
+          files: NOVA-VPN-0.6.0-alpha-universal.apk
           prerelease: true
           make_latest: false
           fail_on_unmatched_files: true
