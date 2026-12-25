@@ -52,7 +52,7 @@ class MainActivity : Activity() {
             "https://raw.githubusercontent.com/novavpnfree/Nova-vpn/main/happ.txt"
         private const val TCP_TIMEOUT_MS = 900
         private const val SCAN_LIMIT_MS = 6500L
-        private const val MAX_CONNECTION_ATTEMPTS = 6
+        private const val MAX_CONNECTION_ATTEMPTS = 8
     }
 
     private val background = Color.rgb(9, 7, 22)
@@ -467,10 +467,14 @@ class MainActivity : Activity() {
 
                     val engineReady = waitForEngineReady(12000L)
                     if (workflowActive.get() && engineReady && verifyInternetThroughTunnel()) {
+                        val measuredLatency = if (probe.tcpReachable) {
+                            probe.latencyMs.toString() + " мс"
+                        } else {
+                            "UDP · проверен через туннель"
+                        }
                         updateUiState(
                             "CONNECTED",
-                            "Лучший сервер: " + profile.name + " · " + probe.latencyMs +
-                                (if (probe.tcpReachable) " мс" else " · UDP") +
+                            "Лучший сервер: " + profile.name + " · " + measuredLatency +
                                 ". Интернет через VPN работает."
                         )
                         runOnUiThread {
