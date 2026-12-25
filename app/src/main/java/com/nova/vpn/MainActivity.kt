@@ -1,6 +1,10 @@
 package com.nova.vpn
 
 import android.app.Activity
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -13,12 +17,15 @@ import android.net.NetworkCapabilities
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Gravity
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
@@ -52,9 +59,11 @@ class MainActivity : Activity() {
         private const val KEY_PROFILES = "profiles"
         private const val DEFAULT_SUBSCRIPTION =
             "https://raw.githubusercontent.com/novavpnfree/Nova-vpn/main/happ.txt"
-        private const val TCP_TIMEOUT_MS = 900
-        private const val SCAN_LIMIT_MS = 6500L
-        private const val MAX_CONNECTION_ATTEMPTS = 8
+        private const val TCP_TIMEOUT_MS = 520
+        private const val SCAN_LIMIT_MS = 2600L
+        private const val MAX_CONNECTION_ATTEMPTS = 4
+        private const val MAX_TCP_SCAN_PROFILES = 48
+        private const val MAX_UDP_SCAN_PROFILES = 6
     }
 
     private val background = Color.rgb(8, 7, 19)
@@ -85,16 +94,27 @@ class MainActivity : Activity() {
     private lateinit var connectButton: Button
     private lateinit var favoriteButton: Button
     private lateinit var diagnosticsButton: Button
+    private lateinit var winterModeButton: Button
+    private lateinit var snowfallView: SnowfallView
+    private lateinit var heroPanel: LinearLayout
+    private lateinit var screenContent: LinearLayout
 
     @Volatile private var profiles: List<ServerProfile> = emptyList()
     @Volatile private var displayedProfileIndices: List<Int> = emptyList()
     @Volatile private var connectionState: String = "DISCONNECTED"
     @Volatile private var receiverRegistered = false
+    @Volatile private var festiveMode = false
+    private var autoPulseAnimator: ObjectAnimator? = null
 
     private var pendingAutoSelection = true
     private var pendingManualIndex = -1
 
-    private data class ServerProbe(val profileIndex: Int, val latencyMs: Long, val tcpReachable: Boolean)
+    private data class ServerProbe(
+        val profileIndex: Int,
+        val latencyMs: Long,
+        val tcpReachable: Boolean,
+        val portTested: Boolean = true
+    )
 
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -110,7 +130,10 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = background
         window.navigationBarColor = background
+        festiveMode = getSharedPreferences(PREFS, MODE_PRIVATE)
+            .getBoolean("festive_mode", false)
         setContentView(createScreen())
+        applyFestiveMode(festiveMode, persist = false)
         restoreProfiles()
         registerStateReceiver()
 
@@ -144,6 +167,7 @@ class MainActivity : Activity() {
                 )
             )
         }
+        screenContent = content
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -184,6 +208,16 @@ class MainActivity : Activity() {
         })
         content.addView(header, fullWidth())
 
+        winterModeButton = button("🎄  ВКЛЮЧИТЬ НОВОГОДНИЙ РЕЖИМ", 10f).apply {
+            background = glassButtonBackground()
+            minHeight = dp(48)
+            setOnClickListener {
+                animateTap(this)
+                applyFestiveMode(!festiveMode)
+            }
+        }
+        content.addView(winterModeButton, margins(top = 13))
+
         content.addView(
             label("ПОДКЛЮЧЕНИЕ БЕЗ ЛИШНИХ НАСТРОЕК", 10f, muted, true).apply {
                 gravity = Gravity.START
@@ -192,7 +226,7 @@ class MainActivity : Activity() {
             margins(top = 26, bottom = 11)
         )
 
-        val hero = verticalCard().apply {
+        heroPanel = verticalCard().apply {
             setPadding(dp(20), dp(22), dp(20), dp(22))
             gravity = Gravity.CENTER_HORIZONTAL
             background = GradientDrawable(
@@ -218,13 +252,13 @@ class MainActivity : Activity() {
         statusPill.addView(label("●", 9f, warning, true))
         stateTextSmall = label("  ГОТОВ К ПОДКЛЮЧЕНИЮ", 9f, Color.WHITE, true)
         statusPill.addView(stateTextSmall)
-        hero.addView(statusPill)
+        heroPanel.addView(statusPill)
 
-        hero.addView(label("NOVA", 34f, Color.WHITE, true).apply {
+        heroPanel.addView(label("NOVA", 34f, Color.WHITE, true).apply {
             letterSpacing = 0.12f
         }, margins(top = 20))
         statusText = label("НЕ ПОДКЛЮЧЁН", 18f, Color.WHITE, true)
-        hero.addView(statusText, margins(top = 3))
+        heroPanel.addView(statusText, margins(top = 3))
         detailText = label(
             "Автовыбор найдёт сервер с быстрым откликом и проверит, проходит ли через него интернет.",
             12f,
@@ -234,8 +268,28 @@ class MainActivity : Activity() {
             maxLines = 4
             setLineSpacing(dp(3).toFloat(), 1f)
         }
-        hero.addView(detailText, margins(top = 9))
-        content.addView(hero, fullWidth())
+        heroPanel.addView(detailText, margins(top = 9))
+        val heroFrame = FrameLayout(this)
+        heroFrame.addView(
+            heroPanel,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
+        snowfallView = SnowfallView(this).apply {
+            visibility = View.GONE
+            isClickable = false
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        heroFrame.addView(
+            snowfallView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        content.addView(heroFrame, fullWidth())
 
         autoButton = button("⚡  АВТОВЫБОР И ПОДКЛЮЧЕНИЕ", 15f).apply {
             background = GradientDrawable(
@@ -254,7 +308,7 @@ class MainActivity : Activity() {
             topMargin = dp(17)
         })
         content.addView(
-            label("ПРОВЕРИТЬ УЗЛЫ  ·  НАЙТИ ЛУЧШИЙ  ·  ПРОТЕСТИРОВАТЬ ТУННЕЛЬ", 8f, muted, true).apply {
+            label("БЫСТРЫЙ ОТБОР  ·  ЗАПУСК ТУННЕЛЯ  ·  НЕБЛОКИРУЮЩАЯ ПРОВЕРКА", 8f, muted, true).apply {
                 gravity = Gravity.CENTER
                 letterSpacing = 0.025f
             },
@@ -273,7 +327,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val serversCard = metricCard("СЕРВЕРОВ", "—")
-        val pingCard = metricCard("PING", "—")
+        val pingCard = metricCard("TCP ОТКЛИК", "—")
         metrics.addView(serversCard.first, LinearLayout.LayoutParams(0, dp(82), 1f))
         metrics.addView(View(this), LinearLayout.LayoutParams(dp(9), 1))
         metrics.addView(pingCard.first, LinearLayout.LayoutParams(0, dp(82), 1f))
@@ -494,6 +548,7 @@ class MainActivity : Activity() {
     }
 
     private fun onAutoButtonPressed() {
+        animateTap(autoButton)
         when {
             workflowActive.get() -> cancelConnectionWorkflow()
             connectionState == "CONNECTED" ||
@@ -504,6 +559,7 @@ class MainActivity : Activity() {
     }
 
     private fun onManualButtonPressed() {
+        animateTap(connectButton)
         when {
             workflowActive.get() -> cancelConnectionWorkflow()
             connectionState == "CONNECTED" ||
@@ -558,8 +614,8 @@ class MainActivity : Activity() {
         setRefreshLoading(true)
         showVpnState(
             if (autoSelect) "SEARCHING" else "CHECKING",
-            if (autoSelect) "Проверяем узлы и ищем минимальный ping…"
-            else "Проверяем выбранный сервер…"
+            if (autoSelect) "Быстрый отбор серверов…"
+            else "Запускаем выбранный сервер без предварительного TCP-фильтра…"
         )
 
         worker.execute {
@@ -569,83 +625,104 @@ class MainActivity : Activity() {
                 } else {
                     val profile = profiles.getOrNull(manualIndex)
                         ?: throw IllegalStateException("Выбранный сервер больше недоступен.")
-                    val probe = probeServer(manualIndex, profile)
-                        ?: throw IllegalStateException("Сервер не отвечает на проверку порта.")
-                    listOf(probe)
+                    // A raw TCP connect is not a valid prerequisite for all proxy transports.
+                    // Let sing-box perform the real protocol handshake instead.
+                    listOf(ServerProbe(manualIndex, 0L, false, portTested = false))
                 }
 
-                if (ranked.isEmpty()) {
-                    throw IllegalStateException("Не найдено отвечающих серверов. Обнови подписку или проверь сеть.")
-                }
-
-                val attempts = if (autoSelect) {
-                    val tcpCandidates = ranked.filter { it.tcpReachable }.take(5)
-                    val udpCandidates = ranked.filterNot { it.tcpReachable }.take(3)
-                    (tcpCandidates + udpCandidates).take(MAX_CONNECTION_ATTEMPTS)
+                val preferred = if (autoSelect) {
+                    val tcpCandidates = ranked.filter { it.tcpReachable }.take(2)
+                    val udpCandidates = ranked.filterNot { it.tcpReachable }.take(1)
+                    (tcpCandidates + udpCandidates).distinctBy { it.profileIndex }
                 } else {
                     ranked.take(1)
                 }
-                var lastFailure = "Сервер не пропускает интернет-трафик."
+
+                val selectedIndices = preferred.map { it.profileIndex }.toMutableSet()
+                val fallback = if (autoSelect) {
+                    val fallbackIndices = profiles.indices
+                        .filterNot { selectedIndices.contains(it) }
+                        .take(MAX_CONNECTION_ATTEMPTS - preferred.size)
+                    fallbackIndices.map { ServerProbe(it, 0L, false, portTested = false) }
+                } else {
+                    emptyList()
+                }
+                val attempts = (preferred + fallback).take(MAX_CONNECTION_ATTEMPTS)
+
+                if (attempts.isEmpty()) {
+                    throw IllegalStateException("В подписке нет серверов для подключения. Обнови список.")
+                }
+
+                var lastFailure = "Ядро не смогло запустить ни один из выбранных узлов."
 
                 for ((attemptIndex, probe) in attempts.withIndex()) {
                     if (!workflowActive.get()) return@execute
 
                     val profile = profiles.getOrNull(probe.profileIndex) ?: continue
+                    val candidateDescription = when {
+                        !probe.portTested -> "без предварительного TCP-теста"
+                        probe.tcpReachable -> "TCP " + probe.latencyMs + " мс"
+                        else -> "UDP-кандидат"
+                    }
                     updateUiState(
                         "CONNECTING",
-                        "Попытка " + (attemptIndex + 1) + "/" + attempts.size +
-                            ": " + profile.name + " · " +
-                            if (probe.tcpReachable) probe.latencyMs.toString() + " мс" else "UDP — проверка туннелем"
+                        "Сервер " + (attemptIndex + 1) + "/" + attempts.size +
+                            ": " + profile.name + " · " + candidateDescription
                     )
 
                     if (!startVpnOnMainThread(profile)) {
-                        lastFailure = "Не удалось запустить VPN-службу."
+                        lastFailure = "Не удалось запустить VPN-службу для " + profile.name + "."
                         continue
                     }
 
-                    val engineReady = waitForEngineReady(12000L)
-                    if (workflowActive.get() && engineReady && verifyInternetThroughTunnel()) {
-                        val measuredLatency = if (probe.tcpReachable) {
-                            probe.latencyMs.toString() + " мс"
-                        } else {
-                            "UDP · проверен через туннель"
-                        }
+                    val engineReady = waitForEngineReady(9000L)
+                    if (workflowActive.get() && engineReady) {
+                        // The native core has established the tunnel. Do NOT tear it down merely
+                        // because an optional HTTPS probe endpoint is slow, filtered or unavailable.
+                        workflowActive.set(false)
                         updateUiState(
                             "CONNECTED",
-                            "Лучший сервер: " + profile.name + " · " + measuredLatency +
-                                ". Интернет через VPN работает."
+                            "VPN запущен: " + profile.name +
+                                ". Проверка интернета выполняется отдельно и не отключит туннель."
                         )
                         runOnUiThread {
-                            latencyText.text = if (probe.tcpReachable) {
-                                probe.latencyMs.toString() + " мс"
-                            } else {
-                                "UDP"
+                            latencyText.text = when {
+                                !probe.portTested -> "—"
+                                probe.tcpReachable -> probe.latencyMs.toString() + " мс"
+                                else -> "UDP"
                             }
                             if (serverSearchInput.text.isNotEmpty()) serverSearchInput.setText("")
                             val visiblePosition = displayedProfileIndices.indexOf(probe.profileIndex)
                             if (visiblePosition >= 0) serverSpinner.setSelection(visiblePosition + 1, false)
                             updateFavoriteButton()
                         }
-                        workflowActive.set(false)
+
+                        val internetWorks = verifyInternetThroughTunnel()
+                        if (connectionState == "CONNECTED") {
+                            updateUiState(
+                                "CONNECTED",
+                                if (internetWorks) {
+                                    "VPN подключён: " + profile.name + ". Интернет подтверждён через HTTPS."
+                                } else {
+                                    "VPN оставлен включённым: " + profile.name +
+                                        ". Тестовый HTTPS-узел не ответил вовремя; это не причина отключать туннель. Проверь сайты или запусти диагностику."
+                                }
+                            )
+                        }
                         return@execute
                     }
 
-                    lastFailure = if (!engineReady) {
-                        "Ядро не смогло запустить сервер " + profile.name + "."
-                    } else {
-                        "Порт отвечает, но интернет через " + profile.name + " не проходит."
-                    }
-
+                    lastFailure = "Ядро не подтвердило запуск сервера " + profile.name + "."
                     stopVpnAndWait()
                     if (!autoSelect || !workflowActive.get()) break
                 }
 
                 if (workflowActive.get()) {
-                    updateUiState("ERROR", "Не удалось подтвердить рабочий туннель. " + lastFailure)
+                    updateUiState("ERROR", "Не удалось запустить VPN. Последняя ошибка: " + lastFailure)
                 }
             } catch (error: Exception) {
                 if (workflowActive.get()) {
-                    updateUiState("ERROR", error.message ?: "Ошибка автоматического подключения.")
+                    updateUiState("ERROR", error.message ?: "Ошибка подключения.")
                 }
             } finally {
                 workflowActive.set(false)
@@ -661,17 +738,39 @@ class MainActivity : Activity() {
         val snapshot = profiles
         if (snapshot.isEmpty()) return emptyList()
 
-        val pool = Executors.newFixedThreadPool(minOf(48, snapshot.size).coerceAtLeast(1)) { runnable ->
-            Thread(runnable, "NovaServerProbe").apply { isDaemon = true }
+        val tcpIndices = snapshot.indices.filter { index ->
+            !snapshot[index].protocol.equals("Hysteria2", ignoreCase = true)
+        }
+        val udpIndices = snapshot.indices.filter { index ->
+            snapshot[index].protocol.equals("Hysteria2", ignoreCase = true)
+        }.take(MAX_UDP_SCAN_PROFILES)
+
+        // Do not scan 700 entries sequentially. Sample across the subscription so that
+        // nodes from later regions are not ignored, and cap concurrent sockets on mobile.
+        val sampledTcp = if (tcpIndices.size <= MAX_TCP_SCAN_PROFILES) {
+            tcpIndices
+        } else {
+            (0 until MAX_TCP_SCAN_PROFILES).map { sample ->
+                val position = sample * (tcpIndices.size - 1) / (MAX_TCP_SCAN_PROFILES - 1)
+                tcpIndices[position]
+            }.distinct()
+        }
+        val candidateIndices = (sampledTcp + udpIndices).distinct()
+        if (candidateIndices.isEmpty()) return emptyList()
+
+        val pool = Executors.newFixedThreadPool(minOf(24, candidateIndices.size).coerceAtLeast(1)) { runnable ->
+            Thread(runnable, "NovaQuickProbe").apply { isDaemon = true }
         }
         val completion = ExecutorCompletionService<ServerProbe?>(pool)
-        val futures = ArrayList<Future<ServerProbe?>>(snapshot.size)
+        val futures = ArrayList<Future<ServerProbe?>>(candidateIndices.size)
         val reachable = ArrayList<ServerProbe>()
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(SCAN_LIMIT_MS)
 
         try {
-            snapshot.forEachIndexed { index, profile ->
-                futures += completion.submit(java.util.concurrent.Callable { probeServer(index, profile) })
+            candidateIndices.forEach { index ->
+                futures += completion.submit(java.util.concurrent.Callable {
+                    probeServer(index, snapshot[index])
+                })
             }
 
             var completed = 0
@@ -685,8 +784,8 @@ class MainActivity : Activity() {
                     val bestTcp = reachable.filter { it.tcpReachable }.minOfOrNull { it.latencyMs }
                     runOnUiThread {
                         if (bestTcp != null) latencyText.text = bestTcp.toString() + " мс"
-                        detailText.text = "Проверено узлов: " + completed + " из " + futures.size +
-                            ". Ищем быстрые и отвечающие серверы…"
+                        detailText.text = "Быстрая проверка: " + completed + "/" +
+                            candidateIndices.size + ". Подбираем кандидатов…"
                     }
                 }
             }
@@ -709,7 +808,7 @@ class MainActivity : Activity() {
             if (host.isBlank() || port !in 1..65535) return null
 
             // Hysteria2 uses QUIC/UDP, so a TCP connect test cannot classify it.
-            // Keep it as an unranked candidate and verify it with a real tunnel request.
+            // It is kept as a candidate for sing-box to verify with its real handshake.
             if (outbound.optString("type") == "hysteria2") {
                 return ServerProbe(index, 0L, false)
             }
@@ -772,27 +871,45 @@ class MainActivity : Activity() {
             "https://cp.cloudflare.com/generate_204",
             "https://www.google.com/generate_204"
         )
-
-        for (endpoint in endpoints) {
-            var connection: HttpsURLConnection? = null
-            try {
-                connection = URL(endpoint).openConnection() as HttpsURLConnection
-                connection.requestMethod = "GET"
-                connection.connectTimeout = 2500
-                connection.readTimeout = 2500
-                connection.instanceFollowRedirects = false
-                connection.useCaches = false
-                connection.setRequestProperty("Cache-Control", "no-cache")
-
-                val code = connection.responseCode
-                if (code == 204 || code in 200..299) return true
-            } catch (_: Exception) {
-                // Test an independent endpoint before rejecting this candidate.
-            } finally {
-                connection?.disconnect()
-            }
+        val pool = Executors.newFixedThreadPool(endpoints.size) { runnable ->
+            Thread(runnable, "NovaTunnelProbe").apply { isDaemon = true }
         }
-        return false
+        val completion = ExecutorCompletionService<Boolean>(pool)
+        return try {
+            endpoints.forEach { endpoint ->
+                completion.submit(java.util.concurrent.Callable {
+                    var connection: HttpsURLConnection? = null
+                    try {
+                        connection = URL(endpoint).openConnection() as HttpsURLConnection
+                        connection.requestMethod = "GET"
+                        connection.connectTimeout = 1300
+                        connection.readTimeout = 1300
+                        connection.instanceFollowRedirects = false
+                        connection.useCaches = false
+                        connection.setRequestProperty("Cache-Control", "no-cache")
+                        val code = connection.responseCode
+                        code == 204 || code in 200..299
+                    } catch (_: Exception) {
+                        false
+                    } finally {
+                        connection?.disconnect()
+                    }
+                })
+            }
+
+            val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(1650)
+            var completed = 0
+            var success = false
+            while (completed < endpoints.size && System.nanoTime() < deadline && !success) {
+                val remaining = deadline - System.nanoTime()
+                val result = completion.poll(remaining, TimeUnit.NANOSECONDS) ?: break
+                completed++
+                success = runCatching { result.get() }.getOrDefault(false)
+            }
+            success
+        } finally {
+            pool.shutdownNow()
+        }
     }
 
     private fun cancelConnectionWorkflow() {
@@ -829,7 +946,7 @@ class MainActivity : Activity() {
         latch.await(3, TimeUnit.SECONDS)
 
         val prefs = getSharedPreferences(STATE_PREFS, MODE_PRIVATE)
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(7)
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
         while (System.nanoTime() < deadline) {
             val state = prefs.getString(NovaVpnService.EXTRA_STATE, "").orEmpty()
             if (state == "DISCONNECTED" || state == "ERROR") return
@@ -1140,6 +1257,130 @@ class MainActivity : Activity() {
         updateMainButton()
     }
 
+    private fun applyFestiveMode(enabled: Boolean, persist: Boolean = true) {
+        festiveMode = enabled
+        if (persist) {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putBoolean("festive_mode", enabled)
+                .apply()
+        }
+        if (::winterModeButton.isInitialized) {
+            winterModeButton.text = if (enabled) {
+                "🎄  НОВОГОДНИЙ РЕЖИМ ВКЛЮЧЁН  ✨"
+            } else {
+                "🎄  ВКЛЮЧИТЬ НОВОГОДНИЙ РЕЖИМ"
+            }
+        }
+        if (::snowfallView.isInitialized) {
+            snowfallView.visibility = if (enabled) View.VISIBLE else View.GONE
+            snowfallView.setAnimating(enabled && !isFinishing)
+        }
+        if (::heroPanel.isInitialized) {
+            heroPanel.background = if (enabled) {
+                GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(
+                        Color.rgb(18, 91, 76),
+                        Color.rgb(74, 30, 67),
+                        Color.rgb(38, 24, 59)
+                    )
+                ).apply {
+                    cornerRadius = dp(29).toFloat()
+                    setStroke(dp(1), Color.argb(190, 255, 232, 182))
+                }
+            } else {
+                GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(
+                        Color.argb(220, 94, 65, 145),
+                        Color.argb(190, 53, 43, 91),
+                        Color.argb(175, 31, 28, 54)
+                    )
+                ).apply {
+                    cornerRadius = dp(29).toFloat()
+                    setStroke(dp(1), Color.argb(155, 255, 255, 255))
+                }
+            }
+        }
+        if (::screenContent.isInitialized) {
+            screenContent.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                if (enabled) {
+                    intArrayOf(
+                        Color.rgb(18, 62, 59),
+                        Color.rgb(40, 24, 55),
+                        Color.rgb(14, 11, 29),
+                        Color.rgb(9, 8, 22)
+                    )
+                } else {
+                    intArrayOf(
+                        Color.rgb(43, 26, 76),
+                        Color.rgb(17, 14, 35),
+                        background,
+                        Color.rgb(10, 8, 22)
+                    )
+                }
+            )
+        }
+        if (::autoButton.isInitialized) {
+            autoButton.background = if (enabled) {
+                GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(Color.rgb(208, 55, 78), Color.rgb(30, 143, 112), Color.rgb(190, 148, 67))
+                ).apply {
+                    cornerRadius = dp(22).toFloat()
+                    setStroke(dp(1), Color.argb(210, 255, 244, 213))
+                }
+            } else {
+                GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(Color.rgb(204, 166, 255), Color.rgb(139, 111, 255), Color.rgb(99, 91, 226))
+                ).apply {
+                    cornerRadius = dp(22).toFloat()
+                    setStroke(dp(1), Color.argb(180, 255, 255, 255))
+                }
+            }
+        }
+        if (enabled) startAutoPulse() else stopAutoPulse()
+    }
+
+    private fun startAutoPulse() {
+        if (!::autoButton.isInitialized || isFinishing) return
+        if (autoPulseAnimator?.isRunning == true) return
+        val pulse = ObjectAnimator.ofPropertyValuesHolder(
+            autoButton,
+            PropertyValuesHolder.ofFloat("scaleX", 1f, 1.022f, 1f),
+            PropertyValuesHolder.ofFloat("scaleY", 1f, 1.022f, 1f)
+        ).apply {
+            duration = 1900L
+            repeatCount = ObjectAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+        }
+        autoPulseAnimator = pulse
+        pulse.start()
+    }
+
+    private fun stopAutoPulse() {
+        autoPulseAnimator?.cancel()
+        autoPulseAnimator = null
+        if (::autoButton.isInitialized) {
+            autoButton.scaleX = 1f
+            autoButton.scaleY = 1f
+        }
+    }
+
+    private fun animateTap(view: View) {
+        view.animate().cancel()
+        view.animate()
+            .scaleX(0.975f)
+            .scaleY(0.975f)
+            .setDuration(80L)
+            .withEndAction {
+                view.animate().scaleX(1f).scaleY(1f).setDuration(140L).start()
+            }
+            .start()
+    }
+
     private fun runNetworkDiagnostics() {
         if (workflowActive.get()) {
             diagnosticsText.text = "Сначала заверши или отмени подключение."
@@ -1282,10 +1523,67 @@ class MainActivity : Activity() {
         bottomMargin = dp(bottom)
     }
 
+    private class SnowfallView(context: Context) : View(context) {
+        private val snowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        @Volatile private var animating = false
+        private val density = resources.displayMetrics.density
+
+        fun setAnimating(enabled: Boolean) {
+            animating = enabled
+            if (enabled) invalidate()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            if (!animating || width <= 0 || height <= 0) return
+
+            val now = SystemClock.uptimeMillis()
+            val widthF = width.toFloat()
+            val heightF = height.toFloat()
+            val radiusBase = 1.4f * density
+
+            for (i in 0 until 32) {
+                val speed = 0.018f + (i % 6) * 0.006f
+                val y = ((now * speed + i * 43L) % (height + 36L)).toFloat() - 18f
+                val drift = kotlin.math.sin(now / 900.0 + i * 1.71).toFloat() * (9f + (i % 5) * 2f) * density
+                val x = ((i * 67f * density + drift + widthF) % widthF)
+                val radius = radiusBase + (i % 4) * 0.55f * density
+                val alpha = 95 + (i % 5) * 29
+                snowPaint.color = Color.argb(alpha.coerceAtMost(230), 255, 255, 255)
+                snowPaint.strokeWidth = 0.8f * density
+                canvas.drawCircle(x, y, radius, snowPaint)
+
+                if (i % 5 == 0) {
+                    val arm = radius * 2.2f
+                    canvas.drawLine(x - arm, y, x + arm, y, snowPaint)
+                    canvas.drawLine(x, y - arm, x, y + arm, snowPaint)
+                    canvas.drawLine(x - arm * 0.7f, y - arm * 0.7f, x + arm * 0.7f, y + arm * 0.7f, snowPaint)
+                    canvas.drawLine(x - arm * 0.7f, y + arm * 0.7f, x + arm * 0.7f, y - arm * 0.7f, snowPaint)
+                }
+            }
+            postInvalidateDelayed(34L)
+        }
+    }
+
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
 
+    override fun onPause() {
+        stopAutoPulse()
+        if (::snowfallView.isInitialized) snowfallView.setAnimating(false)
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (festiveMode) {
+            if (::snowfallView.isInitialized) snowfallView.setAnimating(true)
+            startAutoPulse()
+        }
+    }
+
     override fun onDestroy() {
+        stopAutoPulse()
         workflowActive.set(false)
         if (receiverRegistered) {
             runCatching { unregisterReceiver(stateReceiver) }
