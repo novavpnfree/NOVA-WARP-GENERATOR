@@ -5,6 +5,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.IpPrefix
 import android.net.VpnService
 import android.os.Build
 import android.os.IBinder
@@ -27,6 +29,7 @@ import io.nekohasekai.libbox.Notification as LibboxNotification
 import io.nekohasekai.libbox.OverrideOptions
 import io.nekohasekai.libbox.PlatformInterface
 import io.nekohasekai.libbox.PlatformUser
+import io.nekohasekai.libbox.RoutePrefix
 import io.nekohasekai.libbox.RoutePrefixIterator
 import io.nekohasekai.libbox.SetupOptions
 import io.nekohasekai.libbox.ShellSession
@@ -35,6 +38,7 @@ import io.nekohasekai.libbox.SystemProxyStatus
 import io.nekohasekai.libbox.TunOptions
 import io.nekohasekai.libbox.WIFIState
 import org.json.JSONObject
+import java.net.InetAddress
 import java.util.concurrent.atomic.AtomicBoolean
 
 class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
@@ -62,6 +66,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     private var tunnelDescriptor: ParcelFileDescriptor? = null
 
     private val setupCompleted = AtomicBoolean(false)
+
     @Volatile
     private var stopping = false
 
@@ -95,6 +100,8 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     private fun startCore(config: String) {
         try {
             setupLibbox()
+            Libbox.checkConfig(config)
+
             val server = checkNotNull(Libbox.newCommandServer(this, this)) {
                 "Не удалось создать командный сервер sing-box"
             }
@@ -301,33 +308,60 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             builder.setMetered(false)
         }
 
-        addPrefixes(options.inet4Address, builder, true)
-        addPrefixes(options.inet6Address, builder, true)
+        val hasIPv4Address = addPrefixes(options.inet4Address, builder, true) > 0
+        val hasIPv6Address = addPrefixes(options.inet6Address, builder, true) > 0
 
         if (options.autoRoute) {
-            val dnsServers = options.dnsServerAddress
-            while (dnsServers.hasNext()) {
-                val dns = dnsServers.next()
-                if (dns.isNotBlank()) builder.addDnsServer(dns)
+            if (options.dnsMode.value != Libbox.DNSModeDisabled) {
+                val dnsServers = options.dnsServerAddress
+                while (dnsServers.hasNext()) {
+                    val dnsServer = dnsServers.next()
+                    if (dnsServer.isNotBlank()) builder.addDnsServer(dnsServer)
+                }
             }
 
-            val ipv4Routes = options.inet4RouteRange
-            if (ipv4Routes.hasNext()) {
-                addPrefixes(ipv4Routes, builder, false)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val ipv4Routes = options.inet4RouteAddress
+                if (ipv4Routes.hasNext()) {
+                    addPrefixes(ipv4Routes, builder, false)
+                } else if (hasIPv4Address) {
+                    builder.addRoute("0.0.0.0", 0)
+                }
+
+                val ipv6Routes = options.inet6RouteAddress
+                if (ipv6Routes.hasNext()) {
+                    addPrefixes(ipv6Routes, builder, false)
+                } else if (hasIPv6Address) {
+                    builder.addRoute("::", 0)
+                }
+
+                addExcludedRoutes(options.inet4RouteExcludeAddress, builder)
+                addExcludedRoutes(options.inet6RouteExcludeAddress, builder)
             } else {
-                builder.addRoute("0.0.0.0", 0)
+                addPrefixes(options.inet4RouteRange, builder, false)
+                addPrefixes(options.inet6RouteRange, builder, false)
             }
 
-            val ipv6Routes = options.inet6RouteRange
-            if (ipv6Routes.hasNext()) {
-                addPrefixes(ipv6Routes, builder, false)
-            } else {
-                builder.addRoute("::", 0)
+            val includedPackages = options.includePackage
+            while (includedPackages.hasNext()) {
+                val packageName = includedPackages.next()
+                try {
+                    builder.addAllowedApplication(packageName)
+                } catch (error: PackageManager.NameNotFoundException) {
+                    Log.w(TAG, "Allowed package not found: " + packageName, error)
+                }
+            }
+
+            val excludedPackages = options.excludePackage
+            while (excludedPackages.hasNext()) {
+                val packageName = excludedPackages.next()
+                try {
+                    builder.addDisallowedApplication(packageName)
+                } catch (error: PackageManager.NameNotFoundException) {
+                    Log.w(TAG, "Excluded package not found: " + packageName, error)
+                }
             }
         }
-
-        runCatching { builder.addDisallowedApplication(packageName) }
-            .onFailure { Log.w(TAG, "Cannot exclude app from tunnel", it) }
 
         val descriptor = builder.establish()
             ?: error("Android не выдал TUN-интерфейс. Проверь разрешение VPN.")
@@ -340,7 +374,8 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         iterator: RoutePrefixIterator,
         builder: Builder,
         address: Boolean
-    ) {
+    ): Int {
+        var count = 0
         while (iterator.hasNext()) {
             val prefix = iterator.next()
             if (address) {
@@ -348,6 +383,16 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             } else {
                 builder.addRoute(prefix.address(), prefix.prefix())
             }
+            count++
+        }
+        return count
+    }
+
+    private fun addExcludedRoutes(iterator: RoutePrefixIterator, builder: Builder) {
+        while (iterator.hasNext()) {
+            val prefix: RoutePrefix = iterator.next()
+            val ipPrefix = IpPrefix(InetAddress.getByName(prefix.address()), prefix.prefix())
+            builder.excludeRoute(ipPrefix)
         }
     }
 
