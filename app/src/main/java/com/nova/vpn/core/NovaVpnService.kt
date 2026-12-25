@@ -41,7 +41,11 @@ import io.nekohasekai.libbox.TunOptions
 import io.nekohasekai.libbox.WIFIState
 import org.json.JSONObject
 import java.net.InetAddress
+import java.net.URL
+import javax.net.ssl.HttpsURLConnection
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
@@ -53,6 +57,8 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         const val EXTRA_CONFIG = "config"
         const val EXTRA_STATE = "state"
         const val EXTRA_MESSAGE = "message"
+        const val EXTRA_FALLBACK_CONFIGS = "fallback_configs"
+        const val EXTRA_FALLBACK_NAMES = "fallback_names"
 
         private const val NOTIFICATION_CHANNEL = "nova_vpn_connection"
         private const val NOTIFICATION_ID = 4107
@@ -66,6 +72,27 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     private val coreExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "NovaVpnCore").apply { isDaemon = true }
     }
+
+    private val healthExecutor = Executors.newSingleThreadScheduledExecutor { runnable ->
+        Thread(runnable, "NovaVpnHealth").apply { isDaemon = true }
+    }
+
+    private val failoverInProgress = AtomicBoolean(false)
+
+    @Volatile
+    private var fallbackConfigs: List<String> = emptyList()
+
+    @Volatile
+    private var fallbackNames: List<String> = emptyList()
+
+    @Volatile
+    private var activeFallbackIndex: Int = 0
+
+    @Volatile
+    private var healthFailureStreak: Int = 0
+
+    @Volatile
+    private var healthTask: ScheduledFuture<*>? = null
 
     @Volatile
     private var commandServer: CommandServer? = null
@@ -109,6 +136,15 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         }
 
         stopping.set(false)
+        healthTask?.cancel(true)
+        healthTask = null
+        fallbackConfigs = intent.getStringArrayListExtra(EXTRA_FALLBACK_CONFIGS)?.filter { it.isNotBlank() }
+            ?: emptyList()
+        fallbackNames = intent.getStringArrayListExtra(EXTRA_FALLBACK_NAMES)?.filter { it.isNotBlank() }
+            ?: emptyList()
+        activeFallbackIndex = 0
+        healthFailureStreak = 0
+        failoverInProgress.set(false)
         activeConfig = config
         startForeground(NOTIFICATION_ID, buildNotification("Подключаемся к серверу…"))
         publishState("CONNECTING", "Запускаем защищённый туннель")
@@ -119,7 +155,11 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         return START_NOT_STICKY
     }
 
-    private fun startCore(config: String, startId: Int) {
+    private fun startCore(
+        config: String,
+        startId: Int,
+        keepServiceOnFailure: Boolean = false
+    ): Boolean {
         try {
             closeCoreInternal()
             if (stopping.get()) return
@@ -141,20 +181,135 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             server.startOrReloadService(config, overrides)
 
             if (!stopping.get() && commandServer === server) {
-                publishState("VERIFYING", "Туннель запущен. Проверяем доступ в интернет…")
+                activeConfig = config
+                publishState("VERIFYING", "Туннель запущен. Запускаем проверку Telegram и интернета…")
                 val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-                manager.notify(NOTIFICATION_ID, buildNotification("Проверяем соединение"))
+                manager.notify(NOTIFICATION_ID, buildNotification("VPN активен"))
+                startHealthMonitor()
+                return true
             }
+            return false
         } catch (error: Throwable) {
             Log.e(TAG, "VPN start failed", error)
+            closeCoreInternal()
+            if (keepServiceOnFailure) {
+                return false
+            }
             if (!stopping.get()) {
                 stopping.set(true)
-                closeCoreInternal()
                 mainHandler.post {
                     publishState("ERROR", error.message ?: "Ошибка запуска sing-box")
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf(startId)
                 }
+            }
+            return false
+        }
+    }
+
+    private fun startHealthMonitor() {
+        if (fallbackConfigs.size < 2 || stopping.get()) return
+        healthTask?.cancel(false)
+        healthTask = healthExecutor.scheduleWithFixedDelay(
+            {
+                if (stopping.get() || failoverInProgress.get()) return@scheduleWithFixedDelay
+                val healthy = checkTunnelAndTelegram()
+                if (healthy) {
+                    healthFailureStreak = 0
+                } else {
+                    healthFailureStreak += 1
+                    Log.w(TAG, "Tunnel/Telegram health check failed: streak=" + healthFailureStreak)
+                    if (healthFailureStreak >= 2) {
+                        requestAutomaticFailover(
+                            "Две проверки подряд не подтвердили доступ к Telegram и интернету."
+                        )
+                    }
+                }
+            },
+            18L,
+            12L,
+            TimeUnit.SECONDS
+        )
+    }
+
+    private fun checkTunnelAndTelegram(): Boolean {
+        val generalInternet = isHttpsEndpointReachable("https://cp.cloudflare.com/generate_204") ||
+            isHttpsEndpointReachable("https://www.google.com/generate_204")
+        if (!generalInternet) return false
+
+        // Telegram's web/API host checks are a useful signal that a server can reach
+        // Telegram domains. They do not guarantee every Telegram data-centre is reachable.
+        val telegramReachable = isHttpsEndpointReachable("https://telegram.org/") ||
+            isHttpsEndpointReachable("https://api.telegram.org/")
+        return telegramReachable
+    }
+
+    private fun isHttpsEndpointReachable(endpoint: String): Boolean {
+        var connection: HttpsURLConnection? = null
+        return try {
+            connection = URL(endpoint).openConnection() as HttpsURLConnection
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 2200
+            connection.readTimeout = 2200
+            connection.instanceFollowRedirects = true
+            connection.useCaches = false
+            connection.setRequestProperty("Cache-Control", "no-cache")
+            val response = connection.responseCode
+            response in 200..499
+        } catch (_: Exception) {
+            false
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    private fun requestAutomaticFailover(reason: String) {
+        if (!failoverInProgress.compareAndSet(false, true)) return
+        healthFailureStreak = 0
+        publishState("SWITCHING", reason + " Переключаемся на резервный сервер…")
+
+        coreExecutor.execute {
+            try {
+                var connected = false
+                val nextIndex = activeFallbackIndex + 1
+
+                for (index in nextIndex until fallbackConfigs.size) {
+                    if (stopping.get()) break
+                    val candidateName = fallbackNames.getOrNull(index)
+                        ?: "резервный сервер " + (index + 1)
+                    publishState(
+                        "SWITCHING",
+                        "Проверяем резерв " + index + "/" + fallbackConfigs.size +
+                            ": " + candidateName
+                    )
+
+                    val candidateConfig = fallbackConfigs[index]
+                    if (startCore(candidateConfig, lastStartId, keepServiceOnFailure = true)) {
+                        activeFallbackIndex = index
+                        activeConfig = candidateConfig
+                        publishState(
+                            "CONNECTED",
+                            "NOVA автоматически сменила сервер на " + candidateName +
+                                ". Проверка Telegram и интернета продолжается в фоне."
+                        )
+                        connected = true
+                        break
+                    }
+                    Log.w(TAG, "Fallback startup failed for " + candidateName)
+                }
+
+                if (!connected && !stopping.get()) {
+                    publishState(
+                        "ERROR",
+                        "Резервные серверы не смогли поднять туннель. Открой приложение и запусти новый автовыбор."
+                    )
+                    mainHandler.post {
+                        stopForeground(STOP_FOREGROUND_REMOVE)
+                        stopSelf(lastStartId)
+                    }
+                }
+            } finally {
+                failoverInProgress.set(false)
             }
         }
     }
@@ -197,6 +352,8 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
     private fun requestStop(startId: Int) {
         if (!stopping.compareAndSet(false, true)) return
+        healthTask?.cancel(true)
+        healthTask = null
 
         val effectiveStartId = if (startId > 0) startId else lastStartId
         publishState("DISCONNECTING", "Отключаем VPN…")
@@ -242,7 +399,8 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         when (state) {
-            "CONNECTED" -> notificationManager.notify(NOTIFICATION_ID, buildNotification(message))
+            "CONNECTED", "SWITCHING" ->
+                notificationManager.notify(NOTIFICATION_ID, buildNotification(message))
             "DISCONNECTING", "DISCONNECTED", "ERROR" ->
                 notificationManager.cancel(NOTIFICATION_ID)
         }
@@ -300,6 +458,9 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
     override fun onDestroy() {
         stopping.set(true)
+        healthTask?.cancel(true)
+        healthTask = null
+        healthExecutor.shutdownNow()
         runCatching {
             coreExecutor.execute { closeCoreInternal() }
             coreExecutor.shutdown()
