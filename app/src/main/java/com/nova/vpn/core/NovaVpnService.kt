@@ -9,7 +9,9 @@ import android.content.pm.PackageManager
 import android.net.IpPrefix
 import android.net.VpnService
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import com.nova.vpn.BuildConfig
@@ -39,6 +41,7 @@ import io.nekohasekai.libbox.TunOptions
 import io.nekohasekai.libbox.WIFIState
 import org.json.JSONObject
 import java.net.InetAddress
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
@@ -56,6 +59,14 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         private const val TAG = "NOVA-VPN"
     }
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val stopping = AtomicBoolean(false)
+    private val setupCompleted = AtomicBoolean(false)
+
+    private val coreExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "NovaVpnCore").apply { isDaemon = true }
+    }
+
     @Volatile
     private var commandServer: CommandServer? = null
 
@@ -65,40 +76,50 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     @Volatile
     private var tunnelDescriptor: ParcelFileDescriptor? = null
 
-    private val setupCompleted = AtomicBoolean(false)
-
-    @Volatile
-    private var stopping = false
-
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            stopVpn()
-            return START_NOT_STICKY
+        when (intent?.action) {
+            ACTION_STOP -> {
+                requestStop(startId)
+                return START_NOT_STICKY
+            }
+
+            ACTION_START -> Unit
+
+            else -> {
+                publishState("ERROR", "Неизвестная команда VPN-службы")
+                stopSelf(startId)
+                return START_NOT_STICKY
+            }
         }
 
-        val config = intent?.getStringExtra(EXTRA_CONFIG)
+        val config = intent.getStringExtra(EXTRA_CONFIG)
         if (config.isNullOrBlank()) {
             publishState("ERROR", "Не получена конфигурация сервера")
             stopSelf(startId)
             return START_NOT_STICKY
         }
 
+        stopping.set(false)
         activeConfig = config
-        stopping = false
         startForeground(NOTIFICATION_ID, buildNotification("Подключаемся к серверу…"))
-        publishState("CONNECTING", "Запускаем sing-box")
+        publishState("CONNECTING", "Запускаем защищённый туннель")
 
-        Thread({ startCore(config) }, "NovaVpnCoreStart").start()
+        coreExecutor.execute {
+            startCore(config, startId)
+        }
         return START_NOT_STICKY
     }
 
-    private fun startCore(config: String) {
+    private fun startCore(config: String, startId: Int) {
         try {
+            closeCoreInternal()
+            if (stopping.get()) return
+
             setupLibbox()
             Libbox.checkConfig(config)
 
@@ -115,17 +136,22 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             }
             server.startOrReloadService(config, overrides)
 
-            if (!stopping) {
-                publishState("CONNECTED", "Защищённый туннель активен")
+            if (!stopping.get() && commandServer === server) {
+                publishState("VERIFYING", "Туннель запущен. Проверяем доступ в интернет…")
                 val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-                manager.notify(NOTIFICATION_ID, buildNotification("Подключено"))
+                manager.notify(NOTIFICATION_ID, buildNotification("Проверяем соединение"))
             }
         } catch (error: Throwable) {
             Log.e(TAG, "VPN start failed", error)
-            publishState("ERROR", error.message ?: "Ошибка запуска sing-box")
-            stopCore()
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            if (!stopping.get()) {
+                stopping.set(true)
+                closeCoreInternal()
+                mainHandler.post {
+                    publishState("ERROR", error.message ?: "Ошибка запуска sing-box")
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf(startId)
+                }
+            }
         }
     }
 
@@ -165,18 +191,25 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         setupCompleted.set(true)
     }
 
-    private fun stopVpn() {
-        stopping = true
-        publishState("DISCONNECTED", "VPN отключён")
-        stopCore()
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+    private fun requestStop(startId: Int) {
+        if (!stopping.compareAndSet(false, true)) return
+
+        publishState("DISCONNECTING", "Отключаем VPN…")
+        coreExecutor.execute {
+            closeCoreInternal()
+            mainHandler.post {
+                publishState("DISCONNECTED", "VPN полностью отключён")
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf(startId)
+            }
+        }
     }
 
     @Synchronized
-    private fun stopCore() {
+    private fun closeCoreInternal() {
         val server = commandServer
         commandServer = null
+
         if (server != null) {
             runCatching { server.closeService() }
                 .onFailure { Log.w(TAG, "closeService: " + it.message) }
@@ -185,6 +218,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         }
 
         runCatching { tunnelDescriptor?.close() }
+            .onFailure { Log.w(TAG, "TUN close: " + it.message) }
         tunnelDescriptor = null
     }
 
@@ -200,6 +234,13 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                 .putExtra(EXTRA_STATE, state)
                 .putExtra(EXTRA_MESSAGE, message)
         )
+
+        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        when (state) {
+            "CONNECTED" -> notificationManager.notify(NOTIFICATION_ID, buildNotification(message))
+            "DISCONNECTING", "DISCONNECTED", "ERROR" ->
+                notificationManager.cancel(NOTIFICATION_ID)
+        }
     }
 
     private fun createNotificationChannel() {
@@ -248,25 +289,31 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     override fun onBind(intent: Intent): IBinder? = super.onBind(intent)
 
     override fun onRevoke() {
-        stopVpn()
+        requestStop(0)
         super.onRevoke()
     }
 
     override fun onDestroy() {
-        stopping = true
-        stopCore()
+        stopping.set(true)
+        runCatching {
+            coreExecutor.execute { closeCoreInternal() }
+            coreExecutor.shutdown()
+        }.onFailure { Log.w(TAG, "Shutdown core executor: " + it.message) }
         super.onDestroy()
     }
 
     // CommandServerHandler
 
     override fun serviceStop() {
-        stopVpn()
+        requestStop(0)
     }
 
     override fun serviceReload() {
         val config = activeConfig ?: return
-        Thread({ startCore(config) }, "NovaVpnCoreReload").start()
+        if (stopping.get()) return
+        coreExecutor.execute {
+            startCore(config, 0)
+        }
     }
 
     override fun getSystemProxyStatus(): SystemProxyStatus =
