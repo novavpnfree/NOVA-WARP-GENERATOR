@@ -36,7 +36,7 @@ jobs:
           unzip -p "$AAR" classes.jar > /tmp/libbox-classes.jar
           echo "AAR=$AAR"
           jar tf /tmp/libbox-classes.jar | grep '^io/nekohasekai/libbox/' | sort | head -250
-          for CLASS in Libbox SetupOptions OverrideOptions CommandServer CommandServerHandler PlatformInterface SystemProxyStatus TunOptions RoutePrefix NetworkInterfaceIterator InterfaceUpdateListener NeighborUpdateListener StringIterator; do
+          for CLASS in Libbox SetupOptions OverrideOptions CommandServer CommandServerHandler PlatformInterface SystemProxyStatus TunOptions RoutePrefix RoutePrefixIterator NetworkInterfaceIterator NetworkInterface InterfaceUpdateListener NeighborUpdateListener StringIterator StringBox ConnectionOwner LocalDNSTransport WIFIState Notification BridgeOptions BridgeSession PlatformUser ShellSession; do
             echo "===== $CLASS ====="
             javap -classpath /tmp/libbox-classes.jar -public "io.nekohasekai.libbox.$CLASS" || true
           done
