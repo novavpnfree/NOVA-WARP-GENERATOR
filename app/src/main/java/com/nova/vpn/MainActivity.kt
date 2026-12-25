@@ -118,7 +118,7 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
         }
 
         val content = LinearLayout(this).apply {
@@ -127,7 +127,7 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(22), dp(20), dp(30))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(24, 14, 49), background, Color.rgb(7, 6, 17))
+                intArrayOf(Color.rgb(24, 14, 49), this@MainActivity.background, Color.rgb(7, 6, 17))
             )
         }
 
@@ -514,7 +514,7 @@ class MainActivity : Activity() {
 
         try {
             snapshot.forEachIndexed { index, profile ->
-                futures += completion.submit<ServerProbe?> { probeServer(index, profile) }
+                futures += completion.submit(java.util.concurrent.Callable { probeServer(index, profile) })
             }
 
             var completed = 0
