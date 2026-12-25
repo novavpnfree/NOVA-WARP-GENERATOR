@@ -2,7 +2,7 @@
 
 NOVA VPN is an Android VPN client powered by sing-box 1.14.11.
 
-## Current alpha: 0.4.0
+## Current alpha: 0.5.0
 
 - Android minimum: 7.0 (API 24)
 - Target SDK: 35
@@ -10,27 +10,31 @@ NOVA VPN is an Android VPN client powered by sing-box 1.14.11.
 - VPN API: Android VpnService
 - Engine: sing-box / libbox 1.14.11
 
-## Connection modes
+## Connection and validation
 
-The home screen has two explicit actions:
+Automatic mode now samples up to 48 TCP profiles spread across the subscription rather than submitting every imported node to a large probe queue. It uses short TCP connection timeouts and a bounded scan window, then attempts a small number of candidates through sing-box.
 
-- **Automatic selection** probes server endpoints in parallel, ranks responding TCP nodes by latency, and tries candidates until HTTPS internet access is verified through the VPN tunnel.
-- **Manual connection** attempts the server currently selected in the server list.
+The TCP check measures only whether a host and port respond to a TCP connection. It is not a real VPN ping and does not prove that proxy credentials are valid.
 
-Hysteria2 is not incorrectly evaluated with a TCP port probe because it uses UDP/QUIC. Such nodes are treated as UDP candidates and validated by the real VPN tunnel check.
+Manual connection skips this raw TCP prerequisite and lets sing-box attempt the selected profile directly. This matters for transports that may not be classified reliably by a generic socket test.
+
+After the sing-box service reports that its core has started, the app marks the tunnel active. It then performs an optional HTTPS reachability check in the background. A failure or timeout of those probe endpoints does **not** disconnect the VPN. It only changes the diagnostic message. A running core does not guarantee that the remote server credentials or route are usable, so check actual websites too.
 
 ## Server management
 
 - Search imported servers by name or protocol.
-- Mark and unmark individual servers as favorites. Favorites are stored locally on the device.
-- Refresh the configured subscription and rebuild the server list.
-- The app supports VLESS, VMess, Trojan, Shadowsocks and Hysteria2 profiles when their transport format is supported by the parser.
+- Mark and unmark servers as favorites. Favorites are stored locally.
+- Refresh the configured subscription.
+- Supports VLESS, VMess, Trojan, Shadowsocks and Hysteria2 profiles when their transports are supported by the parser.
+- Unsupported transports, including XHTTP/SplitHTTP, are skipped.
 
-Unsupported transports, including XHTTP/SplitHTTP, are skipped and reported. Parsed servers are not guaranteed to be available or to have valid credentials.
+## Holiday mode
+
+An optional Christmas mode can be toggled from the home screen. It adds animated falling snow, a seasonal red/green/gold connection button, and a gentle pulse. Animations pause when the app is backgrounded.
 
 ## Diagnostics
 
-The diagnostics action checks HTTPS reachability, measures HTTPS response time, and downloads a small test file to estimate throughput. When a VPN tunnel is active, the app process is included in the tunnel, so this check is intended to run through the VPN. The result is an estimate and not a replacement for a full speed test.
+The optional diagnostic action checks HTTPS reachability, response time, and approximate throughput from a small download. This is an estimate only, not a full line-rate test.
 
 ## Default subscription
 
@@ -38,13 +42,6 @@ https://raw.githubusercontent.com/novavpnfree/Nova-vpn/main/happ.txt
 
 ## Build and testing
 
-GitHub Actions assembles one universal debug APK with all four supported native ABIs, verifies that each ABI contains libbox.so, uploads the APK artifact, and publishes a GitHub prerelease.
+GitHub Actions assembles one universal debug APK for all four ABIs and verifies that each ABI contains libbox.so before publishing a prerelease.
 
-CI verifies compilation and APK packaging. It does not replace physical-device testing across Android versions, networks, server providers, and CPU architectures. A successful TCP response is not proof that proxy credentials or the full VPN tunnel work.
-
-## Upstream engine
-
-The libbox Android distribution is published at:
-https://github.com/singbox-libbox/libbox-android
-
-See the upstream repository for license and source information.
+CI checks compilation and packaging. It does not replace physical-device testing across Android versions, networks, and server providers.

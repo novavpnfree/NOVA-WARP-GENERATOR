@@ -514,7 +514,7 @@ class MainActivity : Activity() {
                     connectTimeout = 15000
                     readTimeout = 20000
                     instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "NOVA-VPN-Android/0.4")
+                    setRequestProperty("User-Agent", "NOVA-VPN-Android/0.5")
                 }
 
                 val code = connection.responseCode
