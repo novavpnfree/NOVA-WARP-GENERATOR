@@ -86,7 +86,7 @@ class MainActivity : Activity() {
     private var pendingAutoSelection = true
     private var pendingManualIndex = -1
 
-    private data class ServerProbe(val profileIndex: Int, val latencyMs: Long)
+    private data class ServerProbe(val profileIndex: Int, val latencyMs: Long, val tcpReachable: Boolean)
 
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -450,7 +450,8 @@ class MainActivity : Activity() {
                     updateUiState(
                         "CONNECTING",
                         "Попытка " + (attemptIndex + 1) + "/" + attempts.size +
-                            ": " + profile.name + " · " + probe.latencyMs + " мс"
+                            ": " + profile.name + " · " +
+                            if (probe.tcpReachable) probe.latencyMs.toString() + " мс" else "UDP — проверка туннелем"
                     )
 
                     if (!startVpnOnMainThread(profile)) {
@@ -463,10 +464,15 @@ class MainActivity : Activity() {
                         updateUiState(
                             "CONNECTED",
                             "Лучший сервер: " + profile.name + " · " + probe.latencyMs +
-                                " мс. Интернет через VPN работает."
+                                (if (probe.tcpReachable) " мс" else " · UDP") +
+                                ". Интернет через VPN работает."
                         )
                         runOnUiThread {
-                            latencyText.text = probe.latencyMs.toString() + " мс"
+                            latencyText.text = if (probe.tcpReachable) {
+                                probe.latencyMs.toString() + " мс"
+                            } else {
+                                "UDP"
+                            }
                             serverSpinner.setSelection(probe.profileIndex + 1, false)
                         }
                         workflowActive.set(false)
@@ -530,7 +536,10 @@ class MainActivity : Activity() {
             pool.shutdownNow()
         }
 
-        return reachable.sortedBy { it.latencyMs }
+        return reachable.sortedWith(
+            compareBy<ServerProbe> { if (it.tcpReachable) 0 else 1 }
+                .thenBy { it.latencyMs }
+        )
     }
 
     private fun probeServer(index: Int, profile: ServerProfile): ServerProbe? {
@@ -540,13 +549,19 @@ class MainActivity : Activity() {
             val port = outbound.optInt("server_port", -1)
             if (host.isBlank() || port !in 1..65535) return null
 
+            // Hysteria2 uses QUIC/UDP, so a TCP connect test cannot classify it.
+            // Keep it as an unranked candidate and verify it with a real tunnel request.
+            if (outbound.optString("type") == "hysteria2") {
+                return ServerProbe(index, 0L, false)
+            }
+
             val start = System.nanoTime()
             Socket().use { socket ->
                 socket.tcpNoDelay = true
                 socket.connect(InetSocketAddress(host, port), TCP_TIMEOUT_MS)
             }
             val elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
-            ServerProbe(index, elapsed.coerceAtLeast(1L))
+            ServerProbe(index, elapsed.coerceAtLeast(1L), true)
         } catch (_: Exception) {
             null
         }
