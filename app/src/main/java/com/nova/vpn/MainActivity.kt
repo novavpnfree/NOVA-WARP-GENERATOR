@@ -88,7 +88,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(22), dp(28), dp(22), dp(28))
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
         }
 
         content.addView(label("NOVA VPN", 30f, Color.WHITE, true).apply {
@@ -116,7 +116,7 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             setHintTextColor(muted)
             textSize = 12f
-            singleLine = true
+            isSingleLine = true
             hint = "URL подписки NOVA VPN"
             setPadding(dp(14), dp(13), dp(14), dp(13))
             background = rounded(cardColor, 14)
