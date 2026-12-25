@@ -9,17 +9,23 @@ android {
     buildFeatures {
         buildConfig = true
     }
+
     compileSdk = 35
 
     defaultConfig {
         applicationId = "com.nova.vpn"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-alpha"
+        versionCode = 3
+        versionName = "0.3.0-alpha"
 
         ndk {
-            abiFilters += listOf("arm64-v8a")
+            abiFilters += listOf(
+                "arm64-v8a",
+                "armeabi-v7a",
+                "x86_64",
+                "x86"
+            )
         }
     }
 
