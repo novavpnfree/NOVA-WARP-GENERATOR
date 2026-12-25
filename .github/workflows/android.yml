@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -29,27 +30,29 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 
-      - name: Prepare release APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk NOVA-VPN-0.1.0-preview.apk
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk NOVA-VPN-0.2.0-alpha-arm64.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-VPN-0.1.0-preview
-          path: NOVA-VPN-0.1.0-preview.apk
+          name: NOVA-VPN-0.2.0-alpha-arm64
+          path: NOVA-VPN-0.2.0-alpha-arm64.apk
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0-preview
-          name: NOVA VPN v0.1.0 Preview
+          tag_name: v0.2.0-alpha
+          name: NOVA VPN v0.2.0 Alpha
           body: |
-            Первая устанавливаемая сборка интерфейса NOVA VPN.
+            NOVA VPN Android alpha with sing-box 1.14.11.
 
-            Важно: это preview-версия. VPN-движок ещё не интегрирован, поэтому подключение к VPN и передача трафика пока не работают. Кнопка подключения намеренно отключена.
-          files: NOVA-VPN-0.1.0-preview.apk
+            Includes Android VpnService, subscription download, server selection, and supported VLESS / VMess / Trojan / Shadowsocks / Hysteria2 URI parsing.
+
+            This alpha packages arm64-v8a only. XHTTP/SplitHTTP and some less common transports are not yet supported by the parser. Individual remote servers have not all been connectivity-tested.
+          files: NOVA-VPN-0.2.0-alpha-arm64.apk
           prerelease: true
           make_latest: false
           fail_on_unmatched_files: true
