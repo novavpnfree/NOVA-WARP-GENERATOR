@@ -440,7 +440,13 @@ class MainActivity : Activity() {
                     throw IllegalStateException("Не найдено отвечающих серверов. Обнови подписку или проверь сеть.")
                 }
 
-                val attempts = ranked.take(if (autoSelect) MAX_CONNECTION_ATTEMPTS else 1)
+                val attempts = if (autoSelect) {
+                    val tcpCandidates = ranked.filter { it.tcpReachable }.take(5)
+                    val udpCandidates = ranked.filterNot { it.tcpReachable }.take(3)
+                    (tcpCandidates + udpCandidates).take(MAX_CONNECTION_ATTEMPTS)
+                } else {
+                    ranked.take(1)
+                }
                 var lastFailure = "Сервер не пропускает интернет-трафик."
 
                 for ((attemptIndex, probe) in attempts.withIndex()) {
