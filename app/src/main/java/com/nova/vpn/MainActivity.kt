@@ -1443,6 +1443,7 @@ class MainActivity : Activity() {
             val vpnActive = hasActiveVpnNetwork()
             var latencyMs: Long? = null
             var speedMbps: Double? = null
+            var telegramReachable: Boolean? = null
             var failure = ""
 
             try {
@@ -1457,6 +1458,25 @@ class MainActivity : Activity() {
                 latencyMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)
                 pingConnection.disconnect()
                 if (response !in 200..299) throw IllegalStateException("HTTPS вернул код " + response)
+
+                telegramReachable = listOf(
+                    "https://telegram.org/",
+                    "https://api.telegram.org/"
+                ).any { endpoint ->
+                    var telegramConnection: HttpsURLConnection? = null
+                    try {
+                        telegramConnection = URL(endpoint).openConnection() as HttpsURLConnection
+                        telegramConnection.connectTimeout = 2500
+                        telegramConnection.readTimeout = 2500
+                        telegramConnection.instanceFollowRedirects = true
+                        telegramConnection.useCaches = false
+                        telegramConnection.responseCode in 200..499
+                    } catch (_: Exception) {
+                        false
+                    } finally {
+                        telegramConnection?.disconnect()
+                    }
+                }
 
                 val speedConnection = URL("https://speed.cloudflare.com/__down?bytes=500000")
                     .openConnection() as HttpsURLConnection
@@ -1497,6 +1517,10 @@ class MainActivity : Activity() {
                 if (speedMbps != null) {
                     append("\nСкорость загрузки: ")
                     append(String.format(java.util.Locale.US, "%.2f Мбит/с", speedMbps))
+                }
+                if (telegramReachable != null) {
+                    append("\nTelegram-домены: ")
+                    append(if (telegramReachable == true) "доступны" else "не отвечают")
                 }
                 if (failure.isNotBlank()) {
                     append("\nПроблема: ")
