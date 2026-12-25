@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -29,10 +29,27 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 
-      - name: Upload APK
+      - name: Prepare release APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk NOVA-VPN-0.1.0-preview.apk
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-VPN-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: NOVA-VPN-0.1.0-preview
+          path: NOVA-VPN-0.1.0-preview.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Publish GitHub prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-preview
+          name: NOVA VPN v0.1.0 Preview
+          body: |
+            Первая устанавливаемая сборка интерфейса NOVA VPN.
+
+            Важно: это preview-версия. VPN-движок ещё не интегрирован, поэтому подключение к VPN и передача трафика пока не работают. Кнопка подключения намеренно отключена.
+          files: NOVA-VPN-0.1.0-preview.apk
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
