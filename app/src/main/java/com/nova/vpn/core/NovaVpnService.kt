@@ -74,6 +74,9 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     private var activeConfig: String? = null
 
     @Volatile
+    private var lastStartId: Int = 0
+
+    @Volatile
     private var tunnelDescriptor: ParcelFileDescriptor? = null
 
     override fun onCreate() {
@@ -82,6 +85,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastStartId = startId
         when (intent?.action) {
             ACTION_STOP -> {
                 requestStop(startId)
@@ -194,13 +198,14 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     private fun requestStop(startId: Int) {
         if (!stopping.compareAndSet(false, true)) return
 
+        val effectiveStartId = if (startId > 0) startId else lastStartId
         publishState("DISCONNECTING", "Отключаем VPN…")
         coreExecutor.execute {
             closeCoreInternal()
             mainHandler.post {
                 publishState("DISCONNECTED", "VPN полностью отключён")
                 stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf(startId)
+                stopSelf(effectiveStartId)
             }
         }
     }
