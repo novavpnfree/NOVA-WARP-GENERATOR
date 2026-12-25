@@ -10,27 +10,32 @@ import android.os.Build
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import com.nova.vpn.BuildConfig
+import com.nova.vpn.MainActivity
 import io.nekohasekai.libbox.BridgeOptions
 import io.nekohasekai.libbox.BridgeSession
 import io.nekohasekai.libbox.CommandServer
 import io.nekohasekai.libbox.CommandServerHandler
 import io.nekohasekai.libbox.ConnectionOwner
-import io.nekohasekai.libbox.DNSModeDisabled
-import io.nekohasekai.libbox.InterfaceUpdateListenerRef
+import io.nekohasekai.libbox.InterfaceUpdateListener
+import io.nekohasekai.libbox.Libbox
 import io.nekohasekai.libbox.LocalDNSTransport
-import io.nekohasekai.libbox.NeighborUpdateListenerRef
+import io.nekohasekai.libbox.NeighborUpdateListener
+import io.nekohasekai.libbox.NetworkInterface
+import io.nekohasekai.libbox.NetworkInterfaceIterator
 import io.nekohasekai.libbox.Notification as LibboxNotification
 import io.nekohasekai.libbox.OverrideOptions
 import io.nekohasekai.libbox.PlatformInterface
 import io.nekohasekai.libbox.PlatformUser
+import io.nekohasekai.libbox.RoutePrefixIterator
 import io.nekohasekai.libbox.SetupOptions
 import io.nekohasekai.libbox.ShellSession
+import io.nekohasekai.libbox.StringIterator
 import io.nekohasekai.libbox.SystemProxyStatus
 import io.nekohasekai.libbox.TunOptions
 import io.nekohasekai.libbox.WIFIState
-import io.nekohasekai.libbox.setup
-import io.nekohasekai.libbox.newCommandServer
 import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicBoolean
 
 class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
@@ -56,9 +61,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     @Volatile
     private var tunnelDescriptor: ParcelFileDescriptor? = null
 
-    @Volatile
-    private var setupCompleted = false
-
+    private val setupCompleted = AtomicBoolean(false)
     @Volatile
     private var stopping = false
 
@@ -83,30 +86,30 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         activeConfig = config
         stopping = false
         startForeground(NOTIFICATION_ID, buildNotification("Подключаемся к серверу…"))
-        publishState("CONNECTING", "Запускаем VPN-движок")
+        publishState("CONNECTING", "Запускаем sing-box")
 
-        Thread({
-            startCore(config)
-        }, "NovaVpnCoreStart").start()
-
+        Thread({ startCore(config) }, "NovaVpnCoreStart").start()
         return START_NOT_STICKY
     }
 
     private fun startCore(config: String) {
         try {
             setupLibbox()
-            val server = checkNotNull(newCommandServer(this, this)) {
+            val server = checkNotNull(Libbox.newCommandServer(this, this)) {
                 "Не удалось создать командный сервер sing-box"
             }
             commandServer = server
             server.start()
-            server.startOrReloadService(
-                config,
-                OverrideOptions(false, emptyList(), emptyList())
-            )
+
+            val overrides = OverrideOptions().apply {
+                autoRedirect = false
+                includePackage = EmptyStringIterator
+                excludePackage = EmptyStringIterator
+            }
+            server.startOrReloadService(config, overrides)
 
             if (!stopping) {
-                publishState("CONNECTED", "Защищённое соединение запущено")
+                publishState("CONNECTED", "Защищённый туннель активен")
                 val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
                 manager.notify(NOTIFICATION_ID, buildNotification("Подключено"))
             }
@@ -121,36 +124,38 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
     @Synchronized
     private fun setupLibbox() {
-        if (setupCompleted) return
+        if (setupCompleted.get()) return
+
         val workingDirectory = getExternalFilesDir(null) ?: filesDir
         workingDirectory.mkdirs()
         cacheDir.mkdirs()
-        setup(
-            SetupOptions(
-                basePath = filesDir.absolutePath,
-                workingPath = workingDirectory.absolutePath,
-                tempPath = cacheDir.absolutePath,
-                fixAndroidStack = true,
-                commandServerListenPort = 0,
-                commandServerSecret = "",
-                logMaxLines = 2500,
-                debug = BuildConfig.DEBUG,
-                crashReportSource = "NOVA-VPN",
-                appVersion = BuildConfig.VERSION_CODE.toString(),
-                appMarketingVersion = BuildConfig.VERSION_NAME,
-                oomKillerEnabled = false,
-                oomKillerDisabled = true,
-                oomMemoryLimit = 0L,
-                powerReportEnabled = false,
-                platformMetadata = JSONObject()
-                    .put("os", "Android " + Build.VERSION.RELEASE)
-                    .put("sdk", Build.VERSION.SDK_INT)
-                    .put("manufacturer", Build.MANUFACTURER)
-                    .put("model", Build.MODEL)
-                    .toString()
-            )
-        )
-        setupCompleted = true
+
+        val options = SetupOptions().apply {
+            basePath = filesDir.absolutePath
+            workingPath = workingDirectory.absolutePath
+            tempPath = cacheDir.absolutePath
+            fixAndroidStack = true
+            commandServerListenPort = 0
+            commandServerSecret = ""
+            logMaxLines = 2500L
+            debug = BuildConfig.DEBUG
+            crashReportSource = "NOVA-VPN"
+            appVersion = BuildConfig.VERSION_CODE.toString()
+            appMarketingVersion = BuildConfig.VERSION_NAME
+            oomKillerEnabled = false
+            oomKillerDisabled = true
+            oomMemoryLimit = 0L
+            powerReportEnabled = false
+            platformMetadata = JSONObject()
+                .put("os", "Android " + Build.VERSION.RELEASE)
+                .put("sdk", Build.VERSION.SDK_INT)
+                .put("manufacturer", Build.MANUFACTURER)
+                .put("model", Build.MODEL)
+                .toString()
+        }
+
+        Libbox.setup(options)
+        setupCompleted.set(true)
     }
 
     private fun stopVpn() {
@@ -168,9 +173,10 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         if (server != null) {
             runCatching { server.closeService() }
                 .onFailure { Log.w(TAG, "closeService: " + it.message) }
-            runCatching { server.goClose() }
-                .onFailure { Log.w(TAG, "goClose: " + it.message) }
+            runCatching { server.close() }
+                .onFailure { Log.w(TAG, "close: " + it.message) }
         }
+
         runCatching { tunnelDescriptor?.close() }
         tunnelDescriptor = null
     }
@@ -209,15 +215,20 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             this,
             0,
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            else PendingIntent.FLAG_UPDATE_CURRENT
+            if (Build.VERSION.SDK_INT >= 23) {
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            } else {
+                PendingIntent.FLAG_UPDATE_CURRENT
+            }
         )
+
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, NOTIFICATION_CHANNEL)
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
+
         return builder
             .setContentTitle("NOVA VPN")
             .setContentText(message)
@@ -252,7 +263,10 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     }
 
     override fun getSystemProxyStatus(): SystemProxyStatus =
-        SystemProxyStatus(available = false, enabled = false)
+        SystemProxyStatus().apply {
+            available = false
+            enabled = false
+        }
 
     override fun setSystemProxyEnabled(enabled: Boolean) = Unit
 
@@ -287,36 +301,28 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             builder.setMetered(false)
         }
 
-        for (address in options.inet4Address) {
-            builder.addAddress(address.address, address.prefix)
-        }
-        for (address in options.inet6Address) {
-            builder.addAddress(address.address, address.prefix)
-        }
+        addPrefixes(options.inet4Address, builder, true)
+        addPrefixes(options.inet6Address, builder, true)
 
         if (options.autoRoute) {
-            if (options.dnsMode != DNSModeDisabled) {
-                for (dnsServer in options.dnsServerAddress) {
-                    builder.addDnsServer(dnsServer)
-                }
+            val dnsServers = options.dnsServerAddress
+            while (dnsServers.hasNext()) {
+                val dns = dnsServers.next()
+                if (dns.isNotBlank()) builder.addDnsServer(dns)
             }
 
             val ipv4Routes = options.inet4RouteRange
-            if (ipv4Routes.isEmpty()) {
-                builder.addRoute("0.0.0.0", 0)
+            if (ipv4Routes.hasNext()) {
+                addPrefixes(ipv4Routes, builder, false)
             } else {
-                for (route in ipv4Routes) {
-                    builder.addRoute(route.address, route.prefix)
-                }
+                builder.addRoute("0.0.0.0", 0)
             }
 
             val ipv6Routes = options.inet6RouteRange
-            if (ipv6Routes.isEmpty()) {
-                builder.addRoute("::", 0)
+            if (ipv6Routes.hasNext()) {
+                addPrefixes(ipv6Routes, builder, false)
             } else {
-                for (route in ipv6Routes) {
-                    builder.addRoute(route.address, route.prefix)
-                }
+                builder.addRoute("::", 0)
             }
         }
 
@@ -325,9 +331,24 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
         val descriptor = builder.establish()
             ?: error("Android не выдал TUN-интерфейс. Проверь разрешение VPN.")
-        tunnelDescriptor?.close()
+        runCatching { tunnelDescriptor?.close() }
         tunnelDescriptor = descriptor
         return descriptor.fd
+    }
+
+    private fun addPrefixes(
+        iterator: RoutePrefixIterator,
+        builder: Builder,
+        address: Boolean
+    ) {
+        while (iterator.hasNext()) {
+            val prefix = iterator.next()
+            if (address) {
+                builder.addAddress(prefix.address(), prefix.prefix())
+            } else {
+                builder.addRoute(prefix.address(), prefix.prefix())
+            }
+        }
     }
 
     override fun findConnectionOwner(
@@ -337,14 +358,17 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         destinationAddress: String,
         destinationPort: Int
     ): ConnectionOwner {
-        error("Поиск владельца соединения не включён")
+        error("Process owner lookup is not configured")
     }
 
-    override fun startDefaultInterfaceMonitor(listener: InterfaceUpdateListenerRef?) = Unit
+    override fun startDefaultInterfaceMonitor(listener: InterfaceUpdateListener) = Unit
 
-    override fun closeDefaultInterfaceMonitor(listener: InterfaceUpdateListenerRef?) = Unit
+    override fun closeDefaultInterfaceMonitor(listener: InterfaceUpdateListener) = Unit
 
-    override fun getInterfaces(): List<io.nekohasekai.libbox.NetworkInterface> = emptyList()
+    override fun getInterfaces(): NetworkInterfaceIterator = object : NetworkInterfaceIterator {
+        override fun hasNext(): Boolean = false
+        override fun next(): NetworkInterface = throw NoSuchElementException("No network interfaces")
+    }
 
     override fun underNetworkExtension(): Boolean = false
 
@@ -360,9 +384,9 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
     override fun cancelNotification(identifier: String, typeID: Int) = Unit
 
-    override fun startNeighborMonitor(listener: NeighborUpdateListenerRef?) = Unit
+    override fun startNeighborMonitor(listener: NeighborUpdateListener) = Unit
 
-    override fun closeNeighborMonitor(listener: NeighborUpdateListenerRef?) = Unit
+    override fun closeNeighborMonitor(listener: NeighborUpdateListener) = Unit
 
     override fun registerMyInterface(name: String) = Unit
 
@@ -375,7 +399,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     override fun openShellSession(
         user: PlatformUser,
         command: String,
-        environ: List<String>,
+        environ: StringIterator,
         term: String,
         rows: Int,
         cols: Int
@@ -401,5 +425,11 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
     override fun createBridge(options: BridgeOptions): BridgeSession {
         error("Platform bridge is disabled")
+    }
+
+    private object EmptyStringIterator : StringIterator {
+        override fun hasNext(): Boolean = false
+        override fun len(): Int = 0
+        override fun next(): String = throw NoSuchElementException("Empty string iterator")
     }
 }
