@@ -27,6 +27,20 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
+      - name: Inspect libbox Android API
+        shell: bash
+        run: |
+          gradle --no-daemon :app:dependencies --configuration debugCompileClasspath
+          AAR="$(find ~/.gradle/caches/modules-2/files-2.1/com.github.singbox-libbox/libbox-android/1.14.11 -name '*.aar' -print -quit)"
+          test -n "$AAR"
+          unzip -p "$AAR" classes.jar > /tmp/libbox-classes.jar
+          echo "AAR=$AAR"
+          jar tf /tmp/libbox-classes.jar | grep '^io/nekohasekai/libbox/' | sort | head -250
+          for CLASS in Libbox SetupOptions OverrideOptions CommandServer CommandServerHandler PlatformInterface SystemProxyStatus TunOptions RoutePrefix NetworkInterfaceIterator InterfaceUpdateListener NeighborUpdateListener StringIterator; do
+            echo "===== $CLASS ====="
+            javap -classpath /tmp/libbox-classes.jar -public "io.nekohasekai.libbox.$CLASS" || true
+          done
+
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 
