@@ -265,8 +265,13 @@ class MainActivity : Activity() {
     }
 
     private fun buildSingBoxConfig(profile: ServerProfile): String {
-        val proxy = JSONObject(profile.outboundJson).put("tag", "proxy")
-        val dnsServer = JSONObject()
+        val proxy = JSONObject(profile.outboundJson)
+            .put("tag", "proxy")
+            .put("domain_resolver", "dns-local")
+        val dnsLocal = JSONObject()
+            .put("type", "local")
+            .put("tag", "dns-local")
+        val dnsRemote = JSONObject()
             .put("type", "udp")
             .put("tag", "dns-remote")
             .put("server", "1.1.1.1")
@@ -278,7 +283,7 @@ class MainActivity : Activity() {
             .put(
                 "dns",
                 JSONObject()
-                    .put("servers", JSONArray().put(dnsServer))
+                    .put("servers", JSONArray().put(dnsLocal).put(dnsRemote))
                     .put("final", "dns-remote")
                     .put("strategy", "prefer_ipv4")
             )
@@ -306,7 +311,7 @@ class MainActivity : Activity() {
             .put(
                 "route",
                 JSONObject()
-                    .put("auto_detect_interface", true)
+                    .put("auto_detect_interface", false)
                     .put("final", "proxy")
                     .put("rules", JSONArray().put(JSONObject().put("action", "sniff")))
             )
@@ -314,10 +319,19 @@ class MainActivity : Activity() {
     }
 
     private fun disconnectVpn() {
-        stopService(Intent(this, NovaVpnService::class.java).apply {
+        val intent = Intent(this, NovaVpnService::class.java).apply {
             action = NovaVpnService.ACTION_STOP
-        })
-        showVpnState("DISCONNECTED", "Команда отключения отправлена")
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent)
+            } else {
+                startService(intent)
+            }
+            showVpnState("DISCONNECTED", "VPN отключается")
+        } catch (error: Exception) {
+            showVpnState("ERROR", error.message ?: "Не удалось остановить VPN")
+        }
     }
 
     private fun updateServerSpinner() {
