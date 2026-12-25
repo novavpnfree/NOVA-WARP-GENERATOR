@@ -5,6 +5,10 @@ plugins {
 
 android {
     namespace = "com.nova.vpn"
+
+    buildFeatures {
+        buildConfig = true
+    }
     compileSdk = 35
 
     defaultConfig {
