@@ -162,7 +162,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     ): Boolean {
         try {
             closeCoreInternal()
-            if (stopping.get()) return
+            if (stopping.get()) return false
 
             setupLibbox()
             Libbox.checkConfig(config)
@@ -226,8 +226,8 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                     }
                 }
             },
-            18L,
             12L,
+            10L,
             TimeUnit.SECONDS
         )
     }
