@@ -23,6 +23,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
+import android.text.Editable
+import android.text.TextWatcher
 import com.nova.vpn.core.NovaVpnService
 import com.nova.vpn.core.ServerProfile
 import com.nova.vpn.core.SubscriptionParser
@@ -55,14 +57,14 @@ class MainActivity : Activity() {
         private const val MAX_CONNECTION_ATTEMPTS = 8
     }
 
-    private val background = Color.rgb(9, 7, 22)
-    private val cardColor = Color.rgb(27, 22, 47)
-    private val accent = Color.rgb(164, 112, 255)
-    private val accentLight = Color.rgb(111, 82, 242)
-    private val muted = Color.rgb(173, 165, 198)
-    private val good = Color.rgb(91, 226, 164)
-    private val warning = Color.rgb(255, 190, 89)
-    private val danger = Color.rgb(255, 105, 125)
+    private val background = Color.rgb(8, 7, 19)
+    private val cardColor = Color.argb(155, 38, 32, 61)
+    private val accent = Color.rgb(190, 148, 255)
+    private val accentLight = Color.rgb(112, 93, 245)
+    private val muted = Color.rgb(177, 171, 198)
+    private val good = Color.rgb(104, 232, 180)
+    private val warning = Color.rgb(255, 198, 112)
+    private val danger = Color.rgb(255, 116, 143)
 
     private val worker = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "NovaUiWorker").apply { isDaemon = true }
@@ -70,16 +72,22 @@ class MainActivity : Activity() {
     private val workflowActive = AtomicBoolean(false)
 
     private lateinit var subscriptionInput: EditText
+    private lateinit var serverSearchInput: EditText
     private lateinit var serverSpinner: Spinner
     private lateinit var statusText: TextView
     private lateinit var stateTextSmall: TextView
     private lateinit var detailText: TextView
     private lateinit var countText: TextView
     private lateinit var latencyText: TextView
+    private lateinit var diagnosticsText: TextView
     private lateinit var refreshButton: Button
+    private lateinit var autoButton: Button
     private lateinit var connectButton: Button
+    private lateinit var favoriteButton: Button
+    private lateinit var diagnosticsButton: Button
 
     @Volatile private var profiles: List<ServerProfile> = emptyList()
+    @Volatile private var displayedProfileIndices: List<Int> = emptyList()
     @Volatile private var connectionState: String = "DISCONNECTED"
     @Volatile private var receiverRegistered = false
 
@@ -119,15 +127,21 @@ class MainActivity : Activity() {
             isFillViewport = true
             clipToPadding = false
             setBackgroundColor(this@MainActivity.background)
+            overScrollMode = View.OVER_SCROLL_NEVER
         }
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(20), dp(22), dp(20), dp(30))
+            setPadding(dp(18), dp(18), dp(18), dp(34))
             background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(24, 14, 49), this@MainActivity.background, Color.rgb(7, 6, 17))
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.rgb(43, 26, 76),
+                    Color.rgb(17, 14, 35),
+                    this@MainActivity.background,
+                    Color.rgb(10, 8, 22)
+                )
             )
         }
 
@@ -137,165 +151,269 @@ class MainActivity : Activity() {
         }
         val logo = TextView(this).apply {
             text = "N"
-            textSize = 24f
-            typeface = Typeface.DEFAULT_BOLD
+            textSize = 25f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(accent, accentLight)
-            ).apply { cornerRadius = dp(15).toFloat() }
+                intArrayOf(Color.rgb(207, 174, 255), Color.rgb(104, 79, 222))
+            ).apply {
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), Color.argb(145, 255, 255, 255))
+            }
+            elevation = dp(7).toFloat()
         }
-        header.addView(logo, LinearLayout.LayoutParams(dp(48), dp(48)))
+        header.addView(logo, LinearLayout.LayoutParams(dp(52), dp(52)))
 
         val brand = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), 0, 0, 0)
         }
         brand.addView(label("NOVA VPN", 22f, Color.WHITE, true))
-        brand.addView(label("SMART CONNECTION", 9f, accent, true).apply {
-            letterSpacing = 0.16f
-        })
+        brand.addView(label("NEXT-GEN CONNECTION", 9f, accent, true).apply {
+            gravity = Gravity.START
+            letterSpacing = 0.13f
+        }, margins(top = 2))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(label("BETA", 10f, Color.WHITE, true).apply {
+        header.addView(label("LIQUID GLASS", 8f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
-            background = rounded(Color.rgb(65, 43, 105), 18)
-            setPadding(dp(12), dp(7), dp(12), dp(7))
+            background = glassPill()
+            setPadding(dp(11), dp(8), dp(11), dp(8))
+            letterSpacing = 0.06f
         })
         content.addView(header, fullWidth())
 
         content.addView(
-            label("FAST  •  PRIVATE  •  AUTOMATIC", 10f, muted, true).apply {
+            label("ПОДКЛЮЧЕНИЕ БЕЗ ЛИШНИХ НАСТРОЕК", 10f, muted, true).apply {
                 gravity = Gravity.START
-                letterSpacing = 0.12f
+                letterSpacing = 0.1f
             },
-            margins(top = 22, bottom = 12)
+            margins(top = 26, bottom = 11)
         )
 
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(20), dp(24), dp(20), dp(24))
+        val hero = verticalCard().apply {
+            setPadding(dp(20), dp(22), dp(20), dp(22))
+            gravity = Gravity.CENTER_HORIZONTAL
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(65, 40, 112), Color.rgb(35, 26, 75), Color.rgb(25, 20, 49))
-            ).apply { cornerRadius = dp(26).toFloat() }
-            elevation = dp(5).toFloat()
+                intArrayOf(
+                    Color.argb(220, 94, 65, 145),
+                    Color.argb(190, 53, 43, 91),
+                    Color.argb(175, 31, 28, 54)
+                )
+            ).apply {
+                cornerRadius = dp(29).toFloat()
+                setStroke(dp(1), Color.argb(155, 255, 255, 255))
+            }
+            elevation = dp(8).toFloat()
         }
+
         val statusPill = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            background = rounded(Color.argb(48, 255, 255, 255), 20)
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = glassPill()
+            setPadding(dp(13), dp(9), dp(13), dp(9))
         }
-        statusPill.addView(label("●", 10f, warning, true))
-        stateTextSmall = label("  ГОТОВ К ПОДКЛЮЧЕНИЮ", 10f, Color.WHITE, true)
+        statusPill.addView(label("●", 9f, warning, true))
+        stateTextSmall = label("  ГОТОВ К ПОДКЛЮЧЕНИЮ", 9f, Color.WHITE, true)
         statusPill.addView(stateTextSmall)
         hero.addView(statusPill)
 
-        statusText = label("НЕ ПОДКЛЮЧЁН", 21f, Color.WHITE, true)
-        hero.addView(statusText, margins(top = 18))
+        hero.addView(label("NOVA", 34f, Color.WHITE, true).apply {
+            letterSpacing = 0.12f
+        }, margins(top = 20))
+        statusText = label("НЕ ПОДКЛЮЧЁН", 18f, Color.WHITE, true)
+        hero.addView(statusText, margins(top = 3))
         detailText = label(
-            "Нажми большую кнопку — NOVA найдёт лучший доступный сервер.",
+            "Автовыбор найдёт сервер с быстрым откликом и проверит, проходит ли через него интернет.",
             12f,
-            Color.rgb(218, 210, 239)
+            Color.rgb(224, 216, 242)
         ).apply {
             gravity = Gravity.CENTER
-            maxLines = 3
+            maxLines = 4
+            setLineSpacing(dp(3).toFloat(), 1f)
         }
-        hero.addView(detailText, margins(top = 8))
+        hero.addView(detailText, margins(top = 9))
         content.addView(hero, fullWidth())
 
-        connectButton = button("ПОДКЛЮЧИТЬ АВТО", 17f).apply {
+        autoButton = button("⚡  АВТОВЫБОР И ПОДКЛЮЧЕНИЕ", 15f).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(174, 119, 255), Color.rgb(116, 87, 246), Color.rgb(91, 78, 218))
-            ).apply { cornerRadius = dp(23).toFloat() }
-            elevation = dp(8).toFloat()
-            minHeight = dp(78)
-            letterSpacing = 0.035f
-            setOnClickListener { onMainButtonPressed() }
+                intArrayOf(Color.rgb(204, 166, 255), Color.rgb(139, 111, 255), Color.rgb(99, 91, 226))
+            ).apply {
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), Color.argb(180, 255, 255, 255))
+            }
+            elevation = dp(9).toFloat()
+            minHeight = dp(72)
+            letterSpacing = 0.01f
+            setOnClickListener { onAutoButtonPressed() }
         }
-        content.addView(connectButton, LinearLayout.LayoutParams(-1, dp(82)).apply {
-            topMargin = dp(18)
+        content.addView(autoButton, LinearLayout.LayoutParams(-1, dp(74)).apply {
+            topMargin = dp(17)
         })
-
         content.addView(
-            label("Автовыбор сравнивает задержку и проверяет интернет через туннель.", 11f, muted).apply {
+            label("ПРОВЕРИТЬ УЗЛЫ  ·  НАЙТИ ЛУЧШИЙ  ·  ПРОТЕСТИРОВАТЬ ТУННЕЛЬ", 8f, muted, true).apply {
                 gravity = Gravity.CENTER
+                letterSpacing = 0.025f
             },
-            margins(top = 10, bottom = 18)
+            margins(top = 9, bottom = 13)
         )
+
+        connectButton = button("ПОДКЛЮЧИТЬ ВЫБРАННЫЙ СЕРВЕР", 12f).apply {
+            background = glassButtonBackground()
+            minHeight = dp(54)
+            setOnClickListener { onManualButtonPressed() }
+        }
+        content.addView(connectButton, fullWidth())
 
         val metrics = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         val serversCard = metricCard("СЕРВЕРОВ", "—")
-        val pingCard = metricCard("ЛУЧШИЙ PING", "—")
-        metrics.addView(serversCard.first, LinearLayout.LayoutParams(0, dp(76), 1f))
-        metrics.addView(View(this), LinearLayout.LayoutParams(dp(10), 1))
-        metrics.addView(pingCard.first, LinearLayout.LayoutParams(0, dp(76), 1f))
+        val pingCard = metricCard("PING", "—")
+        metrics.addView(serversCard.first, LinearLayout.LayoutParams(0, dp(82), 1f))
+        metrics.addView(View(this), LinearLayout.LayoutParams(dp(9), 1))
+        metrics.addView(pingCard.first, LinearLayout.LayoutParams(0, dp(82), 1f))
         countText = serversCard.second
         latencyText = pingCard.second
-        content.addView(metrics, fullWidth())
+        content.addView(metrics, margins(top = 15))
 
-        content.addView(sectionTitle("РУЧНОЙ ВЫБОР"), margins(top = 24, bottom = 8))
+        content.addView(sectionTitle("УПРАВЛЕНИЕ СЕРВЕРАМИ"), margins(top = 26, bottom = 9))
         val serverCard = verticalCard()
         serverCard.addView(label(
-            "По умолчанию NOVA выбирает самый быстрый отвечающий узел.",
+            "Найди нужный узел или выбери его вручную. Автовыбор доступен отдельной кнопкой выше.",
             11f,
             muted
-        ).apply { gravity = Gravity.START })
-        serverSpinner = Spinner(this).apply {
-            background = rounded(Color.rgb(46, 36, 75), 14)
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+        ).apply {
+            gravity = Gravity.START
+            setLineSpacing(dp(2).toFloat(), 1f)
+        })
+
+        serverSearchInput = EditText(this).apply {
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.rgb(154, 145, 179))
+            textSize = 12f
+            isSingleLine = true
+            hint = "⌕  Поиск по названию или протоколу"
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = glassInputBackground()
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
         }
-        serverCard.addView(serverSpinner, margins(top = 12))
+        serverCard.addView(serverSearchInput, margins(top = 13))
+
+        serverSpinner = Spinner(this).apply {
+            background = glassInputBackground()
+            setPadding(dp(9), dp(7), dp(9), dp(7))
+            dropDownVerticalOffset = dp(5)
+        }
+        serverCard.addView(serverSpinner, margins(top = 10))
+
+        favoriteButton = button("☆  ДОБАВИТЬ В ИЗБРАННОЕ", 10f).apply {
+            background = glassButtonBackground()
+            minHeight = dp(47)
+            setOnClickListener { toggleFavoriteServer() }
+        }
+        serverCard.addView(favoriteButton, margins(top = 10))
         content.addView(serverCard, fullWidth())
 
-        content.addView(sectionTitle("ПОДПИСКА"), margins(top = 22, bottom = 8))
+        serverSearchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                updateServerSpinner()
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+
+        content.addView(sectionTitle("ПОДПИСКА NOVA"), margins(top = 23, bottom = 9))
         val subscriptionCard = verticalCard()
         subscriptionInput = EditText(this).apply {
             setTextColor(Color.WHITE)
-            setHintTextColor(muted)
-            textSize = 12f
+            setHintTextColor(Color.rgb(154, 145, 179))
+            textSize = 11f
             isSingleLine = true
-            hint = "URL подписки NOVA VPN"
+            hint = "HTTPS URL подписки"
             setPadding(dp(14), dp(13), dp(14), dp(13))
-            background = rounded(Color.rgb(46, 36, 75), 13)
+            background = glassInputBackground()
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_VARIATION_URI
         }
         subscriptionCard.addView(subscriptionInput, fullWidth())
 
-        refreshButton = button("ОБНОВИТЬ СПИСОК СЕРВЕРОВ", 12f).apply {
-            background = rounded(Color.rgb(68, 53, 103), 14)
+        refreshButton = button("↻  ОБНОВИТЬ СПИСОК СЕРВЕРОВ", 11f).apply {
+            background = glassButtonBackground()
+            minHeight = dp(50)
             setOnClickListener { refreshSubscription() }
         }
         subscriptionCard.addView(refreshButton, margins(top = 10))
         content.addView(subscriptionCard, fullWidth())
 
+        content.addView(sectionTitle("ДИАГНОСТИКА СОЕДИНЕНИЯ"), margins(top = 23, bottom = 9))
+        val diagnosticsCard = verticalCard()
+        diagnosticsText = label(
+            "Проверь доступность интернета и примерную скорость загрузки. При активном VPN проверка идёт через туннель.",
+            11f,
+            muted
+        ).apply {
+            gravity = Gravity.START
+            setLineSpacing(dp(3).toFloat(), 1f)
+        }
+        diagnosticsCard.addView(diagnosticsText, fullWidth())
+        diagnosticsButton = button("◉  ПРОВЕРИТЬ СЕТЬ И СКОРОСТЬ", 11f).apply {
+            background = glassButtonBackground()
+            minHeight = dp(50)
+            setOnClickListener { runNetworkDiagnostics() }
+        }
+        diagnosticsCard.addView(diagnosticsButton, margins(top = 12))
+        content.addView(diagnosticsCard, fullWidth())
+
         content.addView(
             label(
-                "sing-box 1.14.11  •  VLESS  •  VMess  •  Trojan  •  Shadowsocks  •  Hysteria2",
-                10f,
+                "SING-BOX 1.14.11  ·  VLESS  ·  VMESS  ·  TROJAN  ·  SHADOWSOCKS  ·  HYSTERIA2",
+                8f,
                 muted
             ).apply {
                 gravity = Gravity.CENTER
                 setLineSpacing(dp(3).toFloat(), 1f)
+                letterSpacing = 0.025f
             },
-            margins(top = 22)
+            margins(top = 23)
         )
         content.addView(
-            label("NOVA VPN  /  ANDROID", 9f, Color.rgb(112, 103, 139), true).apply {
+            label("NOVA VPN  /  ANDROID  /  ALPHA", 8f, Color.rgb(125, 115, 151), true).apply {
                 letterSpacing = 0.12f
             },
-            margins(top = 15)
+            margins(top = 13)
         )
 
         scroll.addView(content)
         return scroll
+    }
+
+    private fun glassPill(): GradientDrawable = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.argb(115, 255, 255, 255), Color.argb(48, 255, 255, 255))
+    ).apply {
+        cornerRadius = dp(30).toFloat()
+        setStroke(dp(1), Color.argb(115, 255, 255, 255))
+    }
+
+    private fun glassButtonBackground(): GradientDrawable = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(Color.argb(150, 108, 90, 151), Color.argb(105, 53, 45, 82))
+    ).apply {
+        cornerRadius = dp(17).toFloat()
+        setStroke(dp(1), Color.argb(140, 255, 255, 255))
+    }
+
+    private fun glassInputBackground(): GradientDrawable = GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(Color.argb(155, 48, 40, 71), Color.argb(125, 30, 26, 49))
+    ).apply {
+        cornerRadius = dp(15).toFloat()
+        setStroke(dp(1), Color.argb(95, 255, 255, 255))
     }
 
     private fun metricCard(title: String, value: String): Pair<LinearLayout, TextView> {
@@ -340,7 +458,7 @@ class MainActivity : Activity() {
                     connectTimeout = 15000
                     readTimeout = 20000
                     instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "NOVA-VPN-Android/0.3")
+                    setRequestProperty("User-Agent", "NOVA-VPN-Android/0.4")
                 }
 
                 val code = connection.responseCode
@@ -361,7 +479,7 @@ class MainActivity : Activity() {
                     updateServerSpinner()
                     countText.text = profiles.size.toString()
                     latencyText.text = "—"
-                    showVpnState("DISCONNECTED", "Подписка обновлена. Нажми «Подключить авто».")
+                    showVpnState("DISCONNECTED", "Список серверов обновлён. Автовыбор или ручное подключение доступны выше.")
                     setRefreshLoading(false)
                 }
             } catch (error: Exception) {
@@ -375,24 +493,44 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun onMainButtonPressed() {
+    private fun onAutoButtonPressed() {
         when {
             workflowActive.get() -> cancelConnectionWorkflow()
             connectionState == "CONNECTED" ||
                 connectionState == "VERIFYING" ||
                 connectionState == "CONNECTING" -> disconnectVpn()
-            else -> requestVpnPermissionAndConnect()
+            else -> requestVpnPermissionAndConnect(forceAuto = true)
         }
     }
 
-    private fun requestVpnPermissionAndConnect() {
+    private fun onManualButtonPressed() {
+        when {
+            workflowActive.get() -> cancelConnectionWorkflow()
+            connectionState == "CONNECTED" ||
+                connectionState == "VERIFYING" ||
+                connectionState == "CONNECTING" -> disconnectVpn()
+            else -> requestVpnPermissionAndConnect(forceAuto = false)
+        }
+    }
+
+    private fun selectedProfileIndex(): Int? {
+        val position = if (::serverSpinner.isInitialized) serverSpinner.selectedItemPosition else 0
+        if (position <= 0) return null
+        return displayedProfileIndices.getOrNull(position - 1)
+    }
+
+    private fun requestVpnPermissionAndConnect(forceAuto: Boolean) {
         if (profiles.isEmpty()) {
             showVpnState("ERROR", "Сначала обнови подписку.")
             return
         }
 
-        pendingAutoSelection = serverSpinner.selectedItemPosition <= 0
-        pendingManualIndex = if (pendingAutoSelection) -1 else serverSpinner.selectedItemPosition - 1
+        pendingAutoSelection = forceAuto
+        pendingManualIndex = if (forceAuto) -1 else selectedProfileIndex() ?: -1
+        if (!forceAuto && pendingManualIndex < 0) {
+            showVpnState("ERROR", "Сначала выбери сервер в списке или нажми «Автовыбор».")
+            return
+        }
 
         val permissionIntent = VpnService.prepare(this)
         if (permissionIntent != null) {
@@ -483,7 +621,10 @@ class MainActivity : Activity() {
                             } else {
                                 "UDP"
                             }
-                            serverSpinner.setSelection(probe.profileIndex + 1, false)
+                            if (serverSearchInput.text.isNotEmpty()) serverSearchInput.setText("")
+                            val visiblePosition = displayedProfileIndices.indexOf(probe.profileIndex)
+                            if (visiblePosition >= 0) serverSpinner.setSelection(visiblePosition + 1, false)
+                            updateFavoriteButton()
                         }
                         workflowActive.set(false)
                         return@execute
@@ -540,6 +681,14 @@ class MainActivity : Activity() {
                 val finished = completion.poll(remaining, TimeUnit.NANOSECONDS) ?: break
                 completed++
                 runCatching { finished.get() }.getOrNull()?.let(reachable::add)
+                if (completed % 8 == 0 || completed == futures.size) {
+                    val bestTcp = reachable.filter { it.tcpReachable }.minOfOrNull { it.latencyMs }
+                    runOnUiThread {
+                        if (bestTcp != null) latencyText.text = bestTcp.toString() + " мс"
+                        detailText.text = "Проверено узлов: " + completed + " из " + futures.size +
+                            ". Ищем быстрые и отвечающие серверы…"
+                    }
+                }
             }
         } finally {
             futures.forEach { it.cancel(true) }
@@ -741,11 +890,81 @@ class MainActivity : Activity() {
             .toString()
     }
 
+    private fun favoriteKey(profile: ServerProfile): String =
+        profile.name + "|" + profile.protocol + "|" + profile.outboundJson.hashCode()
+
+    private fun favoriteKeys(): MutableSet<String> {
+        val stored = getSharedPreferences(PREFS, MODE_PRIVATE)
+            .getStringSet("favorite_servers", emptySet()) ?: emptySet()
+        return stored.toMutableSet()
+    }
+
+    private fun toggleFavoriteServer() {
+        val index = selectedProfileIndex()
+        if (index == null) {
+            showVpnState("ERROR", "Выбери сервер, который нужно добавить в избранное.")
+            return
+        }
+        val profile = profiles.getOrNull(index) ?: return
+        val keys = favoriteKeys()
+        val key = favoriteKey(profile)
+        val added = if (keys.contains(key)) {
+            keys.remove(key)
+            false
+        } else {
+            keys.add(key)
+            true
+        }
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putStringSet("favorite_servers", keys)
+            .apply()
+        updateServerSpinner()
+        val currentPosition = displayedProfileIndices.indexOf(index)
+        if (currentPosition >= 0) serverSpinner.setSelection(currentPosition + 1, false)
+        updateFavoriteButton()
+        diagnosticsText.text = if (added) {
+            "Сервер «" + profile.name + "» добавлен в избранное."
+        } else {
+            "Сервер «" + profile.name + "» удалён из избранного."
+        }
+    }
+
+    private fun updateFavoriteButton() {
+        if (!::favoriteButton.isInitialized) return
+        val index = selectedProfileIndex()
+        val profile = index?.let { profiles.getOrNull(it) }
+        val isFavorite = profile != null && favoriteKeys().contains(favoriteKey(profile))
+        favoriteButton.text = if (isFavorite) {
+            "★  УБРАТЬ ИЗ ИЗБРАННОГО"
+        } else {
+            "☆  ДОБАВИТЬ В ИЗБРАННОЕ"
+        }
+        favoriteButton.isEnabled = profile != null && !workflowActive.get()
+        favoriteButton.alpha = if (favoriteButton.isEnabled) 1f else 0.55f
+    }
+
     private fun updateServerSpinner() {
-        val labels = ArrayList<String>(profiles.size + 1)
-        labels.add("⚡ Автовыбор — лучший живой сервер")
-        profiles.forEachIndexed { index, profile ->
-            labels.add((index + 1).toString() + ". " + profile.name + " · " + profile.protocol)
+        if (!::serverSpinner.isInitialized) return
+        val previousIndex = selectedProfileIndex()
+        val query = if (::serverSearchInput.isInitialized) {
+            serverSearchInput.text.toString().trim().lowercase()
+        } else ""
+        displayedProfileIndices = profiles.indices.filter { index ->
+            val profile = profiles[index]
+            query.isBlank() ||
+                profile.name.lowercase().contains(query) ||
+                profile.protocol.lowercase().contains(query)
+        }
+
+        val favorites = favoriteKeys()
+        val labels = ArrayList<String>(displayedProfileIndices.size + 1)
+        labels.add("⚡  Автовыбор — лучший рабочий сервер")
+        displayedProfileIndices.forEachIndexed { visibleIndex, profileIndex ->
+            val profile = profiles[profileIndex]
+            val star = if (favorites.contains(favoriteKey(profile))) "★ " else ""
+            labels.add(
+                star + (visibleIndex + 1) + ". " + profile.name + " · " + profile.protocol
+            )
         }
 
         val adapter = object : ArrayAdapter<String>(
@@ -760,7 +979,9 @@ class MainActivity : Activity() {
                 spinnerText(labels[position], true)
         }
         serverSpinner.adapter = adapter
-        serverSpinner.setSelection(0, false)
+        val restorePosition = previousIndex?.let { displayedProfileIndices.indexOf(it) + 1 } ?: 0
+        serverSpinner.setSelection(restorePosition.coerceAtLeast(0), false)
+        updateFavoriteButton()
     }
 
     private fun spinnerText(value: String, dropdown: Boolean): TextView =
@@ -880,17 +1101,31 @@ class MainActivity : Activity() {
     }
 
     private fun updateMainButton() {
-        if (!::connectButton.isInitialized) return
-        connectButton.text = when {
-            workflowActive.get() -> "ОТМЕНИТЬ ПОДКЛЮЧЕНИЕ"
-            connectionState == "CONNECTED" ||
-                connectionState == "VERIFYING" ||
-                connectionState == "CONNECTING" -> "ОТКЛЮЧИТЬ VPN"
-            connectionState == "DISCONNECTING" -> "ОТКЛЮЧЕНИЕ…"
-            else -> "ПОДКЛЮЧИТЬ АВТО"
+        if (!::connectButton.isInitialized || !::autoButton.isInitialized) return
+        val busy = workflowActive.get()
+        val connected = connectionState == "CONNECTED" ||
+            connectionState == "VERIFYING" ||
+            connectionState == "CONNECTING"
+        val disconnecting = connectionState == "DISCONNECTING"
+
+        autoButton.text = when {
+            busy -> "ОТМЕНИТЬ ПОИСК / ПОДКЛЮЧЕНИЕ"
+            connected -> "ОТКЛЮЧИТЬ VPN"
+            disconnecting -> "ОТКЛЮЧЕНИЕ…"
+            else -> "⚡  АВТОВЫБОР И ПОДКЛЮЧЕНИЕ"
         }
-        connectButton.isEnabled = connectionState != "DISCONNECTING"
-        connectButton.alpha = if (connectButton.isEnabled) 1f else 0.7f
+        connectButton.text = when {
+            busy -> "ОТМЕНИТЬ ТЕКУЩУЮ ОПЕРАЦИЮ"
+            connected -> "ОТКЛЮЧИТЬ VPN"
+            disconnecting -> "ОТКЛЮЧЕНИЕ…"
+            else -> "ПОДКЛЮЧИТЬ ВЫБРАННЫЙ СЕРВЕР"
+        }
+
+        autoButton.isEnabled = !disconnecting
+        connectButton.isEnabled = !disconnecting
+        autoButton.alpha = if (autoButton.isEnabled) 1f else 0.65f
+        connectButton.alpha = if (connectButton.isEnabled) 1f else 0.65f
+        updateFavoriteButton()
     }
 
     private fun setRefreshLoading(loading: Boolean) {
@@ -905,6 +1140,91 @@ class MainActivity : Activity() {
         updateMainButton()
     }
 
+    private fun runNetworkDiagnostics() {
+        if (workflowActive.get()) {
+            diagnosticsText.text = "Сначала заверши или отмени подключение."
+            return
+        }
+        diagnosticsButton.isEnabled = false
+        diagnosticsButton.alpha = 0.55f
+        diagnosticsText.text = "Проверяем HTTPS-доступ и загружаем тестовый файл…"
+
+        worker.execute {
+            val vpnActive = hasActiveVpnNetwork()
+            var latencyMs: Long? = null
+            var speedMbps: Double? = null
+            var failure = ""
+
+            try {
+                val started = System.nanoTime()
+                val pingConnection = URL("https://cp.cloudflare.com/generate_204")
+                    .openConnection() as HttpsURLConnection
+                pingConnection.connectTimeout = 5000
+                pingConnection.readTimeout = 5000
+                pingConnection.requestMethod = "GET"
+                pingConnection.useCaches = false
+                val response = pingConnection.responseCode
+                latencyMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)
+                pingConnection.disconnect()
+                if (response !in 200..299) throw IllegalStateException("HTTPS вернул код " + response)
+
+                val speedConnection = URL("https://speed.cloudflare.com/__down?bytes=500000")
+                    .openConnection() as HttpsURLConnection
+                speedConnection.connectTimeout = 7000
+                speedConnection.readTimeout = 7000
+                speedConnection.useCaches = false
+                val speedStart = System.nanoTime()
+                val speedCode = speedConnection.responseCode
+                if (speedCode !in 200..299) {
+                    speedConnection.disconnect()
+                    throw IllegalStateException("Тест загрузки вернул код " + speedCode)
+                }
+                var totalBytes = 0L
+                speedConnection.inputStream.use { input ->
+                    val buffer = ByteArray(16 * 1024)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        totalBytes += read
+                    }
+                }
+                val elapsedSeconds = ((System.nanoTime() - speedStart) / 1_000_000_000.0).coerceAtLeast(0.001)
+                speedConnection.disconnect()
+                if (totalBytes > 0L) {
+                    speedMbps = (totalBytes * 8.0 / elapsedSeconds) / 1_000_000.0
+                }
+            } catch (error: Exception) {
+                failure = error.message ?: "Сетевая проверка не завершилась."
+            }
+
+            val result = buildString {
+                append(if (vpnActive) "Проверка через активный VPN" else "Проверка обычной сети")
+                if (latencyMs != null) {
+                    append("\nHTTPS-отклик: ")
+                    append(latencyMs)
+                    append(" мс")
+                }
+                if (speedMbps != null) {
+                    append("\nСкорость загрузки: ")
+                    append(String.format(java.util.Locale.US, "%.2f Мбит/с", speedMbps))
+                }
+                if (failure.isNotBlank()) {
+                    append("\nПроблема: ")
+                    append(failure)
+                } else {
+                    append("\nИнтернет доступен.")
+                }
+                append("\nТест использует небольшой файл и даёт ориентировочную, а не гарантированную скорость тарифа.")
+            }
+
+            runOnUiThread {
+                diagnosticsText.text = result
+                diagnosticsButton.isEnabled = true
+                diagnosticsButton.alpha = 1f
+            }
+        }
+    }
+
     private fun sectionTitle(value: String) =
         label(value, 10f, accent, true).apply {
             gravity = Gravity.START
@@ -913,9 +1233,15 @@ class MainActivity : Activity() {
 
     private fun verticalCard() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(15), dp(15), dp(15), dp(15))
-        background = rounded(cardColor, 19)
-        elevation = dp(2).toFloat()
+        setPadding(dp(16), dp(16), dp(16), dp(16))
+        background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.argb(178, 54, 45, 79), Color.argb(140, 30, 26, 49))
+        ).apply {
+            cornerRadius = dp(22).toFloat()
+            setStroke(dp(1), Color.argb(105, 255, 255, 255))
+        }
+        elevation = dp(4).toFloat()
     }
 
     private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
