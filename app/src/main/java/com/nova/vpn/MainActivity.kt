@@ -149,7 +149,7 @@ class MainActivity : Activity() {
 
     private fun createScreen(): View {
         val root = FrameLayout(this).apply {
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
         }
         val scroll = ScrollView(this).apply {
             isFillViewport = true
@@ -998,12 +998,17 @@ class MainActivity : Activity() {
         val proxy = JSONObject(profile.outboundJson)
             .put("tag", "proxy")
             .put("domain_resolver", "dns-local")
-        val dnsLocal = JSONObject().put("type", "local").put("tag", "dns-local")
+        val dnsLocal = JSONObject()
+            .put("type", "local")
+            .put("tag", "dns-local")
+        // DoH is carried inside the selected proxy rather than relying on UDP/53.
+        // This often behaves better on mobile networks that filter or mishandle DNS/UDP.
         val dnsRemote = JSONObject()
-            .put("type", "udp")
+            .put("type", "https")
             .put("tag", "dns-remote")
             .put("server", "1.1.1.1")
-            .put("server_port", 53)
+            .put("server_port", 443)
+            .put("path", "/dns-query")
             .put("detour", "proxy")
 
         return JSONObject()
@@ -1025,7 +1030,7 @@ class MainActivity : Activity() {
                             "address",
                             JSONArray().put("172.19.0.1/30").put("fdfe:dcba:9876::1/126")
                         )
-                        .put("mtu", 1400)
+                        .put("mtu", 1280)
                         .put("auto_route", true)
                         .put("strict_route", true)
                 )
