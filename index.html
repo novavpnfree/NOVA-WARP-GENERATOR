@@ -249,13 +249,12 @@ body:after{content:"";position:fixed;z-index:0;inset:-15%;pointer-events:none;op
    <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option>
    <option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option>
    <option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option>
-   <option value="9.9.9.9, 149.112.112.112, 2620:fe::fe, 2620:fe::9">Quad9 · Защита от угроз</option>
-   <option value="9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10">Quad9 · Без фильтра угроз</option>
-   <option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard · Блокировка рекламы</option>
-   <option value="94.140.14.15, 94.140.15.16, 2a10:50c0::bad1:ff, 2a10:50c0::bad2:ff">AdGuard · Семейный</option>
-   <option value="94.140.14.140, 94.140.14.141, 2a10:50c0::1:ff, 2a10:50c0::2:ff">AdGuard · Без фильтрации</option>
+   <option value="9.9.9.9, 149.112.112.112, 2620:fe::fe, 2620:fe::9">Quad9</option>
+   <option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard</option>
+   <option value="193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241">GeoHide</option>
+   <option value="83.220.169.155, 212.109.195.93">Comss</option>
   </select><small>Выбери профиль или впиши адреса вручную ниже.</small></div>
-  <div class="field"><label for="dns">Свои DNS-адреса</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="1.1.1.1, 1.0.0.1"><small>До четырёх IP-адресов IPv4/IPv6 через запятую. DoH-ссылки сюда не вставляются. DNS не снимает блокировки сайтов.</small></div>
+  <div class="field"><label for="dns">Свои DNS-адреса</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="1.1.1.1, 1.0.0.1"><small>До шести IP-адресов IPv4/IPv6 через запятую. DoH-ссылки сюда не вставляются.</small></div>
   <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
  </div>
  <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Полный туннель направляет весь IP-трафик через WARP.</small></div></div>
@@ -479,7 +478,7 @@ function validIPv6(value){
 function normalizeDns(value){
  const servers=String(value||"").split(",").map(item=>item.trim()).filter(Boolean);
  if(!servers.length)throw new Error("Укажи хотя бы один DNS-сервер.");
- if(servers.length>4)throw new Error("Можно указать не более четырёх DNS-серверов.");
+ if(servers.length>6)throw new Error("Можно указать не более шести DNS-серверов.");
  for(const server of servers){
   if(!validIPv4(server)&&!validIPv6(server))throw new Error("Некорректный DNS: "+server+". Вводи IPv4 или IPv6 адреса, разделённые запятыми.");
  }
