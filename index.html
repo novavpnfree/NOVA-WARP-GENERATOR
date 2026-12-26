@@ -175,6 +175,41 @@ body:after{content:"";position:fixed;z-index:0;inset:-15%;pointer-events:none;op
 @media(max-width:560px){.snowfall span:nth-child(n+10){display:none}.holiday-garland i{width:5px;height:8px}.card{backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}}
 @media(prefers-reduced-motion:reduce){body,body:after,.snowfall span,.holiday-garland i,.hero h1,.primary,.primary:after{animation:none!important}.snowfall{display:none}}
 
+
+/* NOVA 2.0 — glass workflow, compact history and accessible preview */
+.flow-steps{display:flex;align-items:center;gap:7px;margin:0 0 16px;padding:12px;border:1px solid rgba(222,233,255,.14);border-radius:16px;background:rgba(255,255,255,.035)}
+.flow-step{display:flex;align-items:center;gap:7px;min-width:0;color:#8f8ba6;font-size:10px;white-space:nowrap}
+.flow-step span{width:25px;height:25px;display:grid;place-items:center;border-radius:9px;border:1px solid rgba(205,219,255,.17);font-size:9px;font-weight:900}
+.flow-step b{font-weight:800}
+.flow-step.active{color:#e6e1ff}
+.flow-step.active span{color:#171129;background:linear-gradient(145deg,#e6d8ff,#a9cfff);border-color:transparent;box-shadow:0 0 20px rgba(171,191,255,.28)}
+.flow-step.done span{background:linear-gradient(145deg,#a8f4d5,#8fc7ff);color:#101a22}
+.flow-line{height:1px;flex:1;min-width:10px;background:linear-gradient(90deg,rgba(174,158,255,.5),rgba(160,208,255,.18))}
+.profile-summary{display:flex;align-items:center;gap:11px;margin:0 0 17px;padding:12px 13px;border-radius:15px;border:1px solid rgba(206,223,255,.18);background:linear-gradient(110deg,rgba(177,149,255,.11),rgba(153,217,255,.055));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.profile-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#d9c5ff,#9acaff);color:#1d1730;font-size:18px}
+.profile-summary b{display:block;font-size:11px}
+.profile-summary small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.profile-tag{margin-left:auto;font-size:9px;letter-spacing:.12em;color:#d4c9ff;border:1px solid rgba(195,174,255,.25);border-radius:99px;padding:5px 8px}
+.compat-note{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 13px;border:1px solid rgba(190,209,255,.16);border-radius:14px;background:rgba(255,255,255,.035)}
+.compat-mark{width:20px;height:20px;display:grid;place-items:center;flex:0 0 auto;border-radius:50%;background:rgba(178,197,255,.16);color:#d6dfff;font-size:12px;font-weight:900}
+.compat-note b{font-size:11px}
+.compat-note p{margin:4px 0 0;font-size:10px;line-height:1.55;color:var(--muted)}
+.connect-check{margin-top:13px;padding-top:12px;border-top:1px solid rgba(220,231,255,.12)}
+.connect-check>b{font-size:11px}
+.connect-feedback{display:none;margin-top:9px;padding:10px 11px;border:1px solid rgba(183,211,255,.16);border-radius:11px;background:rgba(255,255,255,.035);color:#c9c5db;font-size:10px;line-height:1.55}
+.connect-feedback.show{display:block;animation:resultAppear .28s ease both}
+.history-list{display:grid;gap:8px}
+.history-item{display:flex;align-items:center;gap:9px;width:100%;padding:10px;border:1px solid rgba(215,225,255,.12);border-radius:12px;background:rgba(255,255,255,.035);color:var(--text);text-align:left;cursor:pointer}
+.history-item:hover{border-color:rgba(190,166,255,.35);background:rgba(177,138,255,.08)}
+.history-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:rgba(164,184,255,.12);color:#cfc5ff;flex:0 0 auto}
+.history-item b{display:block;font-size:10px}
+.history-item small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.history-empty{padding:15px 10px;border:1px dashed rgba(215,225,255,.15);border-radius:12px;color:var(--muted);font-size:10px;text-align:center}
+.history-clear{margin-top:10px;width:100%;flex:auto}
+.result.show{border-color:rgba(139,235,199,.32);box-shadow:0 16px 48px rgba(25,92,79,.12),inset 0 1px 0 rgba(255,255,255,.09)}
+.output{min-height:205px}
+@media(max-width:560px){.flow-steps{gap:5px;padding:9px}.flow-step{gap:5px;font-size:9px}.flow-step span{width:22px;height:22px}.profile-summary{padding:10px}.history-card{grid-column:auto!important}}
+
 </style>
 </head>
 <body>
@@ -198,17 +233,23 @@ body:after{content:"";position:fixed;z-index:0;inset:-15%;pointer-events:none;op
 <main class="layout">
 <section class="card">
  <div class="card-head"><div><h2>Параметры конфигурации</h2><p class="sub">Настрой профиль перед регистрацией.</p></div><span class="mini">NOVA · 1.1</span></div>
+ <div class="flow-steps" aria-label="Этапы генерации">
+  <div class="flow-step active" id="flowStep1"><span>01</span><b>Устройство</b></div>
+  <i class="flow-line"></i>
+  <div class="flow-step active" id="flowStep2"><span>02</span><b>Параметры</b></div>
+  <i class="flow-line"></i>
+  <div class="flow-step" id="flowStep3"><span>03</span><b>Готовый файл</b></div>
+ </div>
+ <div class="profile-summary"><span class="profile-icon">◈</span><div><b>Cloudflare WARP · WireGuard</b><small>Стандартный профиль · без подмены протокола</small></div><span class="profile-tag">FREE</span></div>
  <div class="grid">
   <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
   <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · Совместимый</option><option value="1320">1320 · Сбалансированный</option><option value="1420">1420 · Стандартный</option></select></div>
   <div class="field"><label for="dnsPreset">DNS-пресеты</label><select id="dnsPreset">
    <option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option>
-   <option value="77.88.8.8, 77.88.8.1, 2a02:6b8::feed:0ff, 2a02:6b8:0:1::feed:0ff">Яндекс · Базовый</option>
+   <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option>
    <option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option>
    <option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option>
    <option value="77.88.8.8, 77.88.8.1, 2a02:6b8::feed:0ff, 2a02:6b8:0:1::feed:0ff">Яндекс · Базовый</option>
-   <option value="77.88.8.88, 77.88.8.2, 2a02:6b8::feed:bad, 2a02:6b8:0:1::feed:bad">Яндекс · Безопасный</option>
-   <option value="77.88.8.7, 77.88.8.3, 2a02:6b8::feed:a11, 2a02:6b8:0:1::feed:a11">Яндекс · Семейный</option>
    <option value="9.9.9.9, 149.112.112.112, 2620:fe::fe, 2620:fe::9">Quad9 · Защита от угроз</option>
    <option value="9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10">Quad9 · Без фильтра угроз</option>
    <option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard · Блокировка рекламы</option>
@@ -219,16 +260,16 @@ body:after{content:"";position:fixed;z-index:0;inset:-15%;pointer-events:none;op
   <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
  </div>
  <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Полный туннель направляет весь IP-трафик через WARP.</small></div></div>
- <div class="options"><div class="options-title">Формат подключения</div><div class="fine" style="margin-top:0">Этот генератор создаёт Cloudflare WARP в формате обычного WireGuard. У некоторых AWG-клиентов есть ограниченные клиентские режимы совместимости с WARP, но не все параметры AWG 3.1 подходят обычному WARP-серверу: несовместимые поля могут полностью сломать соединение. Этот сайт пока экспортирует только проверяемый стандартный WARP-профиль, а не AWG 3.1.</div><div class="source"><div><b>Версии AWG и совместимость</b><small>Официальная инструкция Amnezia</small></div><a href="https://docs.amnezia.org/documentation/instructions/new-amneziawg-selfhosted/" target="_blank" rel="noopener">Подробнее ↗</a></div></div>
- <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и разрешаю создать новую регистрацию WARP.</span></label>
+ <div class="compat-note"><span class="compat-mark">i</span><div><b>Формат профиля</b><p>Этот генератор создаёт стандартный Cloudflare WARP / WireGuard. Параметры других VPN-протоколов нельзя подставлять в этот файл без совместимого сервера и клиента.</p></div></div> <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и разрешаю создать новую регистрацию WARP.</span></label>
  <button class="primary" id="generate"><span id="generateLabel">✦ СОЗДАТЬ WARP-КОНФИГ</span></button>
  <div class="tip"><strong>Важно:</strong> генератор создаёт регистрацию WARP Free, а не WARP+. Новая регистрация создаётся при каждом успешном запуске. Не публикуй полученный файл: в нём находится приватный ключ.</div>
  <div class="msg" id="message" role="status" aria-live="polite"></div>
  <section class="result" id="result">
   <div class="result-title">✓ Конфигурация готова</div><div class="meta" id="resultMeta">WireGuard · WARP Free</div>
-  <textarea class="output" id="configOutput" readonly spellcheck="false" aria-label="Сгенерированная конфигурация"></textarea>
-  <div class="actions"><button class="btn purple" id="copy">Копировать конфиг</button><button class="btn" id="download">Скачать .conf</button></div>
-  <div class="result-warning">Конфиг содержит приватный ключ. Не отправляй его посторонним и не загружай в публичные чаты.</div>
+  <textarea class="output" id="configOutput" readonly spellcheck="false" aria-label="Предварительный просмотр конфигурации"></textarea>
+  <div class="actions"><button class="btn" id="toggleKeyVisibility">Показать приватный ключ</button><button class="btn purple" id="copy">Копировать полный конфиг</button><button class="btn" id="download">Скачать .conf</button></div>
+  <div class="result-warning" id="keyPreviewNote">Приватный ключ скрыт в предпросмотре. Полный ключ будет добавлен в скачанный файл и при копировании.</div>
+  <div class="connect-check"><b>Удалось подключиться?</b><div class="actions"><button class="btn" id="connectedYes">Да, работает</button><button class="btn" id="connectedNo">Нет, не работает</button></div><div class="connect-feedback" id="connectFeedback" aria-live="polite"></div></div>
  </section>
 </section>
 <aside class="side">
@@ -248,6 +289,11 @@ body:after{content:"";position:fixed;z-index:0;inset:-15%;pointer-events:none;op
   <div class="api-state" id="apiState"><i class="status-dot"></i><span>Адрес Worker сохранён в настройках сайта.</span></div>
   <p class="fine">На Worker отправляется только публичный ключ, выбранное устройство и подтверждение условий. Приватный ключ остаётся в браузере.</p>
  </section>
+ <section class="card history-card">
+  <div class="card-head"><div><h2>История генерации</h2><p class="sub">До 10 последних профилей · только в этом браузере</p></div><span class="mini" id="historyCount">0 / 10</span></div>
+  <div id="historyList" class="history-list"><div class="history-empty">Пока нет созданных профилей.</div></div>
+  <button class="btn history-clear" id="clearHistory" type="button">Очистить историю</button>
+ </section>
  <section class="card">
   <div class="card-head"><div><h2>Полезные ссылки</h2><p class="sub">Документация и исходный код.</p></div></div>
   <div class="source"><div><b>Cloudflare WARP</b><small>Официальная документация</small></div><a href="https://developers.cloudflare.com/warp-client/" target="_blank" rel="noopener">Открыть ↗</a></div>
@@ -264,8 +310,74 @@ body:after{content:"";position:fixed;z-index:0;inset:-15%;pointer-events:none;op
 const DEFAULT_API="https://nova-warp-generator-api.ivanbabov14.workers.dev";
 const STORE="nova_warp_api_url_v2";
 const $=id=>document.getElementById(id);
-let configText="",fileName="NOVA-WARP.conf",busy=false;
+let configText="",fileName="NOVA-WARP.conf",busy=false,privateKeyVisible=false;
+const HISTORY_KEY="nova_warp_history_v2";
+
 function showMessage(message,type){const el=$("message");el.textContent=message;el.className="msg show "+type;}
+function setFlow(step){
+ ["flowStep1","flowStep2","flowStep3"].forEach((id,index)=>{
+  const node=$(id);
+  if(!node)return;
+  node.classList.toggle("active",index<step);
+  node.classList.toggle("done",index+1<step);
+ });
+}
+function readHistory(){
+ try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");return Array.isArray(raw)?raw.slice(0,10):[];}catch(_){return [];}
+}
+function renderHistory(){
+ const entries=readHistory(),list=$("historyList");
+ $("historyCount").textContent=entries.length+" / 10";
+ if(!entries.length){list.innerHTML='<div class="history-empty">Пока нет созданных профилей.</div>';return;}
+ list.innerHTML="";
+ entries.forEach(entry=>{
+  const button=document.createElement("button");
+  button.type="button";button.className="history-item";
+  const icon=document.createElement("span");icon.className="history-icon";icon.textContent="◈";
+  const details=document.createElement("span");
+  const title=document.createElement("b");title.textContent=(entry.device||"Устройство")+" · "+(entry.dnsName||"DNS");
+  const sub=document.createElement("small");sub.textContent=new Date(entry.created).toLocaleString("ru-RU")+" · MTU "+entry.mtu;
+  details.append(title,sub);button.append(icon,details);
+  button.addEventListener("click",()=>{
+   $("deviceType").value=entry.device||"Android";
+   $("mtu").value=String(entry.mtu||1280);
+   $("dns").value=entry.dns||"1.1.1.1, 1.0.0.1";
+   const match=Array.from($("dnsPreset").options).find(o=>o.value===$("dns").value);
+   $("dnsPreset").value=match?match.value:"";
+   $("keepalive").value=String(entry.keepalive||25);
+   $("routes").value=entry.routes||"0.0.0.0/0, ::/0";
+   showMessage("Параметры истории загружены. Создай новую регистрацию, чтобы получить новый ключ.","info");
+   $("generate").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  list.appendChild(button);
+ });
+}
+function saveHistory(){
+ const selected=$("dnsPreset").selectedOptions[0];
+ const entry={
+  created:new Date().toISOString(),
+  device:$("deviceType").value,
+  mtu:Number($("mtu").value),
+  dns:$("dns").value,
+  dnsName:selected?selected.textContent.trim():"Свой DNS",
+  keepalive:Number($("keepalive").value),
+  routes:$("routes").value
+ };
+ const entries=[entry,...readHistory()].slice(0,10);
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(entries));}catch(_){}
+ renderHistory();
+}
+function renderConfigPreview(){
+ const match=configText.match(/^PrivateKey\s*=\s*(.+)$/m);
+ if(!match){$("configOutput").value=configText;return;}
+ const masked=privateKeyVisible?match[0]:"PrivateKey = ••••••••••••••••••••••••••••••••";
+ $("configOutput").value=configText.replace(match[0],masked);
+ $("toggleKeyVisibility").textContent=privateKeyVisible?"Скрыть приватный ключ":"Показать приватный ключ";
+ $("keyPreviewNote").textContent=privateKeyVisible
+  ?"Приватный ключ виден на экране. Не делай скриншоты и не показывай конфиг другим."
+  :"Приватный ключ скрыт в предпросмотре. Полный ключ добавляется в файл и при копировании.";
+}
+
 function normalizeApi(value){
  const raw=String(value||"").trim();
  if(!raw)throw new Error("Вставь адрес Worker.");
@@ -412,12 +524,16 @@ async function generate(){
   configText=result;
   const now=new Date();
   fileName="NOVA-WARP-"+now.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z")+".conf";
-  $("configOutput").value=result;
+  privateKeyVisible=false;
+  renderConfigPreview();
   $("resultMeta").textContent="WireGuard · WARP Free · "+now.toLocaleString("ru-RU")+(registration.id?" · ID "+registration.id:"");
   $("result").classList.add("show");
+  setFlow(3);
+  saveHistory();
   showMessage("Готово. Новая регистрация создана, конфиг собран в браузере.","ok");
   $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
  }catch(error){
+  setFlow(2);
   showMessage(error&&error.message?error.message:"Неизвестная ошибка генерации.","error");
  }finally{
   busy=false;
@@ -489,7 +605,13 @@ function downloadConfig(){
  setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 $("generate").addEventListener("click",generate);
-$("dnsPreset").addEventListener("change",()=>{$("dns").value=$("dnsPreset").value;});
+$("deviceType").addEventListener("change",()=>setFlow(1));
+$("dnsPreset").addEventListener("change",()=>{$("dns").value=$("dnsPreset").value;setFlow(2);});
+$("dns").addEventListener("input",()=>setFlow(2));
+$("toggleKeyVisibility").addEventListener("click",()=>{privateKeyVisible=!privateKeyVisible;renderConfigPreview();});
+$("connectedYes").addEventListener("click",()=>{$("connectFeedback").textContent="Отлично. Сохрани файл в надёжном месте и не передавай приватный ключ другим людям.";$("connectFeedback").classList.add("show");});
+$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Проверь, что клиент поддерживает стандартный WireGuard, затем проверь дату и время устройства, выбранный DNS, AllowedIPs и MTU. Если интерфейс сообщает об ошибке импорта, пришли только текст ошибки — не отправляй конфиг или ключ.";$("connectFeedback").classList.add("show");});
+$("clearHistory").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(_){}renderHistory();showMessage("История очищена. Ключи и файлы история не хранит.","info");});
 $("saveApi").addEventListener("click",saveApi);
 $("resetApi").addEventListener("click",resetApi);
 $("checkApi").addEventListener("click",checkApi);
@@ -498,6 +620,8 @@ $("download").addEventListener("click",downloadConfig);
 const initialApi=getApi();
 $("apiUrl").value=initialApi;
 updateApiState("Используется NOVA Worker: "+initialApi,true);
+renderHistory();
+setFlow(1);
 })();
 </script>
 </body>
