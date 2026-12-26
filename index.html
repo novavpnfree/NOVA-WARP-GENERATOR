@@ -360,6 +360,47 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .amnezia-warning:before{right:11px;top:10px;font-size:22px}
 }
 
+
+/* Extra Android rendering profile: prioritize stable scrolling and low GPU load */
+@media(max-width:760px) and (pointer:coarse){
+ html{scroll-behavior:auto!important}
+ body{
+  animation:none!important;background-color:#080611!important;background-image:
+   radial-gradient(ellipse at 12% 0%,rgba(255,90,122,.10),transparent 36%),
+   radial-gradient(ellipse at 88% 90%,rgba(95,227,161,.07),transparent 32%),
+   #080611!important;background-size:auto!important;
+ }
+ body:after{display:none!important;animation:none!important}
+ body:before{opacity:.018}
+ .card{
+  background:rgba(25,20,38,.97)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.30)!important;
+  transform:none!important;transition:border-color .12s ease!important;
+ }
+ .card:before,.card:after,.card .card-head:before{display:none!important}
+ .tags span,.status-pill,.top-link,.mini,.options,.api-box,.stat,.source,.api-state,
+ .result,.flow-steps,.profile-summary,.compat-note,.history-item,.btn{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+ .brand .logo,.hero h1,.primary{animation:none!important}
+ .primary:after{display:none!important}
+ .primary{background:linear-gradient(105deg,#ffd86b,#ff5a7a 62%,#5fe3a1)!important;box-shadow:0 5px 14px rgba(255,90,122,.15)!important}
+ .snowfall span{filter:none!important;text-shadow:none!important;will-change:auto!important}
+ .snowfall span:nth-child(n+7){display:none!important}
+ .holiday-garland i{animation:none!important;filter:none!important;box-shadow:0 0 5px currentColor!important}
+ .holiday-bokeh span{animation:none!important;filter:none!important;opacity:.10!important}
+ .holiday-tree{filter:none!important;opacity:.13!important}
+ .holiday-gift{animation:none!important;filter:none!important;opacity:.15!important}
+ .holiday-bauble{animation:none!important;filter:none!important;box-shadow:none!important}
+ .holiday-bauble:after{filter:none!important}
+ .result.show,.connect-feedback.show{animation:none!important}
+ .btn,.primary,.history-item{transition:transform .12s ease,background .12s ease!important}
+ .btn:active,.primary:active,.history-item:active{transform:scale(.985)!important}
+ .ripple{display:none!important}
+ .side{content-visibility:visible}
+}
+
 </style>
 </head>
 <body>
@@ -681,7 +722,7 @@ async function generate(){
   setFlow(3);
   saveHistory();
   showMessage("Готово. Новая регистрация создана, конфиг собран в браузере.","ok");
-  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+  $("result").scrollIntoView({behavior:window.matchMedia("(max-width:760px) and (pointer:coarse)").matches?"auto":"smooth",block:"nearest"});
  }catch(error){
   setFlow(2);
   showMessage(error&&error.message?error.message:"Неизвестная ошибка генерации.","error");
@@ -769,12 +810,12 @@ $("copy").addEventListener("click",copyConfig);
 $("download").addEventListener("click",downloadConfig);
 
 function createHolidayAtmosphere(){
+ const mobileDevice=window.matchMedia("(max-width:760px) and (pointer:coarse)").matches;
  const snow=document.querySelector(".snowfall");
  if(snow){
   snow.textContent="";
   const flakes=["❄","✦","❅","✧"];
-  const mobileDevice=window.matchMedia("(max-width:600px) and (pointer:coarse)").matches;
-  const snowCount=mobileDevice?10:28;
+  const snowCount=mobileDevice?6:28;
   for(let i=0;i<snowCount;i++){
    const flake=document.createElement("span");
    flake.className=i<10?"depth-near":i<19?"depth-mid":"depth-far";
@@ -789,8 +830,9 @@ function createHolidayAtmosphere(){
  }
  const garland=document.querySelector(".holiday-garland");
  if(garland){
-  while(garland.querySelectorAll("i").length<14)garland.appendChild(document.createElement("i"));
-  while(garland.querySelectorAll("i").length>14)garland.lastElementChild.remove();
+  const lampCount=mobileDevice?8:14;
+  while(garland.querySelectorAll("i").length<lampCount)garland.appendChild(document.createElement("i"));
+  while(garland.querySelectorAll("i").length>lampCount)garland.lastElementChild.remove();
  }
  if(!document.querySelector(".holiday-atmosphere")){
   const decor=document.createElement("div");
@@ -834,6 +876,7 @@ function initHolidayInteractions(){
  }
 }
 function launchHolidayConfetti(){
+ const mobileDevice=window.matchMedia("(max-width:760px) and (pointer:coarse)").matches;
  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const result=$("result"),rect=result.getBoundingClientRect();
  const centerX=Math.min(window.innerWidth-20,Math.max(20,rect.left+rect.width/2));
@@ -841,8 +884,9 @@ function launchHolidayConfetti(){
  const layer=document.createElement("div");
  layer.className="holiday-confetti";layer.setAttribute("aria-hidden","true");
  const icons=["🎉","⭐","🎊","❄️","✨","🎁","✦"];
- for(let i=0;i<14;i++){
-  const bit=document.createElement("span"),angle=(Math.PI*2*i)/14,distance=72+(i%4)*29;
+ const confettiCount=mobileDevice?8:14;
+ for(let i=0;i<confettiCount;i++){
+  const bit=document.createElement("span"),angle=(Math.PI*2*i)/confettiCount,distance=mobileDevice?58+(i%3)*18:72+(i%4)*29;
   bit.textContent=icons[i%icons.length];bit.style.left=centerX+"px";bit.style.top=centerY+"px";
   bit.style.setProperty("--dx",(Math.cos(angle)*distance)+"px");
   bit.style.setProperty("--dy",(Math.sin(angle)*distance)+"px");
