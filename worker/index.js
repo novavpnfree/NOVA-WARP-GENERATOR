@@ -221,6 +221,23 @@ export default {
       }, upstream.status === 429 ? 429 : 502, origin);
     }
 
+    // Включаем WARP на новом устройстве: иначе туннель может подключаться, но не пропускать трафик.
+    if (data.id && data.token) {
+      try {
+        await fetch(WARP_REGISTER_URL + "/" + encodeURIComponent(data.id), {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json; charset=UTF-8",
+            "Authorization": "Bearer " + data.token,
+            "User-Agent": WARP_USER_AGENT,
+            "CF-Client-Version": WARP_CLIENT_VERSION
+          },
+          body: JSON.stringify({ warp_enabled: true }),
+          signal: AbortSignal.timeout(8000)
+        });
+      } catch (_) {}
+    }
+
     const config = data.config || {};
     const iface = config.interface || {};
     const peer = (config.peers || [])[0] || {};
