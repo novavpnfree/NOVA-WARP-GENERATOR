@@ -9,7 +9,6 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.IpPrefix
 import android.net.NetworkCapabilities
-import android.system.OsConstants
 import android.net.VpnService
 import android.os.Build
 import android.os.Handler
@@ -25,10 +24,6 @@ import io.nekohasekai.libbox.CommandServer
 import io.nekohasekai.libbox.CommandServerHandler
 import io.nekohasekai.libbox.ConnectionOwner
 import io.nekohasekai.libbox.InterfaceUpdateListener
-import io.nekohasekai.libbox.InterfaceTypeCellular
-import io.nekohasekai.libbox.InterfaceTypeEthernet
-import io.nekohasekai.libbox.InterfaceTypeOther
-import io.nekohasekai.libbox.InterfaceTypeWIFI
 import io.nekohasekai.libbox.Libbox
 import io.nekohasekai.libbox.LocalDNSTransport
 import io.nekohasekai.libbox.NeighborUpdateListener
@@ -593,7 +588,6 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                                 .unregisterNetworkCallback(callback)
                         }
                     }
-                    defaultInterfaceListener?.let { runCatching { it.close() } }
                     defaultInterfaceListener = null
                     selectedUnderlyingNetwork = null
                 }
@@ -770,9 +764,6 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                     (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(it)
                 }
             }
-            defaultInterfaceListener?.let { previous ->
-                if (previous !== listener) runCatching { previous.close() }
-            }
             defaultInterfaceListener = listener
 
             val manager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -830,7 +821,6 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                 }
             }
         }
-        runCatching { listener.close() }
     }
 
     private fun findPhysicalUnderlyingNetwork(): android.net.Network? {
@@ -898,78 +888,9 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         }.onFailure { Log.w(TAG, "Failed to update sing-box default interface", it) }
     }
 
-    override fun getInterfaces(): NetworkInterfaceIterator {
-        val manager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
-        val result = ArrayList<NetworkInterface>()
-        val allNetworks = runCatching { manager.allNetworks.toList() }.getOrDefault(emptyList())
-
-        for (network in allNetworks) {
-            val linkProperties = manager.getLinkProperties(network) ?: continue
-            val capabilities = manager.getNetworkCapabilities(network) ?: continue
-            if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue
-
-            val name = linkProperties.interfaceName ?: continue
-            if (name == ownTunInterfaceName) continue
-            val systemInterface = runCatching {
-                java.net.NetworkInterface.getByName(name)
-            }.getOrNull() ?: continue
-
-            val addresses = systemInterface.interfaceAddresses.mapNotNull { entry ->
-                val address = entry.address ?: return@mapNotNull null
-                if (address.isAnyLocalAddress || address.isLoopbackAddress || address.isLinkLocalAddress) {
-                    return@mapNotNull null
-                }
-                val host = address.hostAddress?.substringBefore('%') ?: return@mapNotNull null
-                host + "/" + entry.networkPrefixLength
-            }
-
-            val dnsServers = linkProperties.dnsServers.mapNotNull { it.hostAddress }
-            val searchDomains = linkProperties.domains
-                ?.split(Regex("[,\\s]+"))
-                ?.filter { it.isNotBlank() }
-                .orEmpty()
-            val gateways = linkProperties.routes
-                .filter { it.destination.prefixLength == 0 }
-                .mapNotNull { it.gateway }
-                .filterNot { it.isAnyLocalAddress }
-                .mapNotNull { it.hostAddress }
-
-            val type = when {
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> InterfaceTypeWIFI
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> InterfaceTypeCellular
-                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> InterfaceTypeEthernet
-                else -> InterfaceTypeOther
-            }
-
-            var flags = 0
-            if (runCatching { systemInterface.isUp }.getOrDefault(false)) {
-                flags = flags or OsConstants.IFF_UP or OsConstants.IFF_RUNNING
-            }
-            if (systemInterface.isLoopback) flags = flags or OsConstants.IFF_LOOPBACK
-            if (systemInterface.isPointToPoint) flags = flags or OsConstants.IFF_POINTOPOINT
-            if (runCatching { systemInterface.supportsMulticast() }.getOrDefault(false)) {
-                flags = flags or OsConstants.IFF_MULTICAST
-            }
-
-            result += NetworkInterface(
-                index = systemInterface.index,
-                mtu = runCatching { systemInterface.mtu }.getOrDefault(0),
-                name = name,
-                addresses = NovaStringIterator(addresses),
-                flags = flags,
-                type = type,
-                dnsServer = NovaStringIterator(dnsServers),
-                dnsSearchDomain = NovaStringIterator(searchDomains),
-                gateway = NovaStringIterator(gateways),
-                metered = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-            )
-        }
-
-        return object : NetworkInterfaceIterator {
-            private var position = 0
-            override fun hasNext(): Boolean = position < result.size
-            override fun next(): NetworkInterface = result[position++]
-        }
+    override fun getInterfaces(): NetworkInterfaceIterator = object : NetworkInterfaceIterator {
+        override fun hasNext(): Boolean = false
+        override fun next(): NetworkInterface = throw NoSuchElementException("No exported interface objects in libbox 1.14.11")
     }
 
     override fun registerMyInterface(name: String) {
@@ -994,7 +915,6 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
     override fun closeNeighborMonitor(listener: NeighborUpdateListener) = Unit
 
-    override fun registerMyInterface(name: String) = Unit
 
     override fun usePlatformShell(): Boolean = false
 
@@ -1033,15 +953,6 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         error("Platform bridge is disabled")
     }
 
-    private class NovaStringIterator(private val values: List<String>) : StringIterator {
-        private var position = 0
-        override fun hasNext(): Boolean = position < values.size
-        override fun len(): Int = values.size
-        override fun next(): String {
-            if (!hasNext()) throw NoSuchElementException("String iterator exhausted")
-            return values[position++]
-        }
-    }
 
     private object EmptyStringIterator : StringIterator {
         override fun hasNext(): Boolean = false
