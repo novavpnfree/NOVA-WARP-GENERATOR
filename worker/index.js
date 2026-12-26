@@ -360,6 +360,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .side{content-visibility:visible}
 }
 
+
+/* Подсказки «Рекомендую» и блок защиты */
+.rec{display:inline-block;margin:0 0 7px;padding:3px 9px;border-radius:99px;border:1px solid rgba(255,216,107,.4);background:rgba(255,216,107,.1);color:#ffe9a4;font-size:9px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+.safe-list{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.safe-list li{position:relative;padding-left:16px;font-size:10px;line-height:1.5;color:var(--muted)}
+.safe-list li:before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:900}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -392,25 +400,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  </div>
  <div class="profile-summary"><span class="profile-icon">◈</span><div><b>Cloudflare WARP · WireGuard</b><small>Стандартный профиль · без подмены протокола</small></div><span class="profile-tag">FREE</span></div>
  <div class="grid">
-  <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select><small>Влияет только на регистрацию, не на содержимое файла.</small></div>
-  <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · рекомендуется</option><option value="1320">1320 · запасной</option><option value="1420">1420 · если сеть стабильна</option></select><small>1280 — самый безопасный вариант для мобильных сетей.</small></div>
-  <div class="field"><label for="dnsPreset">DNS-пресеты</label><select id="dnsPreset">
-   <option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option>
-   <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option>
+  <div class="field"><span class="rec">Рекомендую</span><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select><small>Выбери своё устройство. Передаётся при регистрации.</small></div>
+  <div class="field"><span class="rec">Рекомендую</span><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильный интернет</option><option value="1412">1412 · домашний PPPoE</option><option value="1420">1420 · Wi-Fi и кабель</option><option value="1320">1320 · запасной</option></select><small>Мобильный интернет — 1280. Wi-Fi дома — 1420. PPPoE — 1412. Если сайты зависают, ставь 1280.</small></div>
+  <div class="field"><span class="rec">Рекомендую</span><label for="dnsPreset">DNS-пресеты</label><select id="dnsPreset">
+   <option value="77.88.8.8, 77.88.8.1" selected>Яндекс DNS · для России</option>
+   <option value="1.1.1.1, 1.0.0.1">Cloudflare · IPv4</option>
    <option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option>
    <option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option>
    <option value="9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10">Quad9</option>
    <option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard</option>
    <option value="193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241">GeoHide</option>
    <option value="83.220.169.155, 212.109.195.93">Comss</option>
-  </select><small>Рекомендуется Cloudflare · IPv4. Другой профиль или свои адреса ниже.</small></div>
-  <div class="field"><label for="dns">Свои DNS-адреса</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="1.1.1.1, 1.0.0.1"><small>До шести IP-адресов IPv4/IPv6 через запятую. DoH-ссылки сюда не вставляются.</small></div>
-  <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд · рекомендуется</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select><small>25 секунд держит соединение через NAT телефона.</small></div>
-  <div class="field"><label for="endpointPort">Порт сервера</label><select id="endpointPort"><option value="2408" selected>2408 · рекомендуется</option><option value="500">500</option><option value="1701">1701</option><option value="4500">4500</option><option value="854">854</option></select><small>Не подключается? Смени порт: файл пересоберётся с тем же ключом.</small></div>
+  </select><small>Иностранные DNS у части провайдеров не отвечают. Цена Яндекса: DNS-запросы уходят к нему.</small></div>
+  <div class="field"><span class="rec">Рекомендую</span><label for="dns">Свои DNS-адреса</label><input id="dns" type="text" value="77.88.8.8, 77.88.8.1" spellcheck="false" autocomplete="off" placeholder="77.88.8.8, 77.88.8.1"><small>Оставь пресет. Свои адреса: до шести IPv4 или IPv6 через запятую. DoH-ссылки сюда не вставляются.</small></div>
+  <div class="field"><span class="rec">Рекомендую</span><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select><small>Телефон на мобильном интернете: 25 секунд. Помогает не терять соединение за NAT, когда трафика нет. Дома на Wi-Fi можно выключить.</small></div>
+  <div class="field"><span class="rec">Рекомендую</span><label for="endpointPort">Порт сервера</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный WARP</option><option value="500">500</option><option value="4500">4500</option><option value="1701">1701</option><option value="854">854</option></select><small>Не подключается — попробуй 500 или 4500. Смена порта пересоберёт файл с тем же ключом.</small></div>
  </div>
  <div class="actions"><button class="btn purple" id="useRecommended" type="button">Вернуть рекомендуемые настройки</button></div>
- <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · рекомендуется</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Полный туннель: весь IP-трафик идёт через WARP.</small></div></div>
- <div class="compat-note"><span class="compat-mark">!</span><div><b>Если не подключается</b><p>Попробуй другой порт. Если не работает ни один, провайдер, скорее всего, блокирует WireGuard: этот файл такую блокировку не обходит. Обфускация (AmneziaWG) требует другого клиента и другого конфига.</p></div></div>
+ <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><span class="rec">Рекомендую</span><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Весь трафик — полный туннель. Если сайты по IPv6 зависают, выбери «Только IPv4»: тогда IPv6-трафик пойдёт мимо туннеля.</small></div></div>
+ <div class="compat-note"><span class="compat-mark">!</span><div><b>Если не подключается</b><p>Смени порт, затем MTU на 1280. Если не работает ни один вариант, этот файл не рассчитан на обход блокировок WireGuard.</p></div></div>
  <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и разрешаю создать новую регистрацию WARP.</span></label>
  <button class="primary" id="generate"><span id="generateLabel">✦ СОЗДАТЬ WARP-КОНФИГ</span></button>
  <div class="tip"><strong>Важно:</strong> генератор создаёт регистрацию WARP Free, а не WARP+. Регистрация создаётся только по кнопке «Создать». Смена порта и других параметров пересобирает файл с тем же ключом. Не публикуй файл: в нём приватный ключ.</div>
@@ -430,6 +438,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="step"><span class="num">02</span><div><b>Создай регистрацию</b><small>Приватный ключ остаётся в памяти браузера.</small></div></div>
   <div class="step"><span class="num">03</span><div><b>Скачай файл</b><small>Импортируй .conf в приложение WireGuard.</small></div></div>
   <div class="stats"><div class="stat"><b>32 байта</b><span>приватный ключ X25519</span></div><div class="stat"><b>0</b><span>приватных ключей на Worker</span></div></div>
+ </section>
+ <section class="card">
+  <div class="card-head"><div><h2>Защита</h2><p class="sub">Что сайт делает и чего не делает</p></div></div>
+  <ul class="safe-list">
+   <li>Приватный ключ создаётся в браузере и не отправляется на сервер.</li>
+   <li>Worker получает только публичный ключ, тип устройства и подтверждение условий. Ничего не сохраняет.</li>
+   <li>История хранит параметры без ключей и конфигов.</li>
+   <li>Ключ живёт в памяти вкладки. Закроешь страницу, ключ пропадёт: файл скачай заранее.</li>
+  </ul>
  </section>
  <section class="card" hidden aria-hidden="true">
   <div class="card-head"><div><h2>Подключение API</h2><p class="sub">Адрес твоего Worker уже добавлен.</p></div><span class="mini">CLOUDFLARE</span></div>
@@ -463,7 +480,7 @@ const STORE="nova_warp_api_url_v2";
 const HISTORY_KEY="nova_warp_history_v2";
 const PORTS=[2408,500,1701,4500,854];
 const DEFAULT_PORT=2408;
-const RECOMMENDED={deviceType:"Android",mtu:"1280",dnsPreset:"1.1.1.1, 1.0.0.1",dns:"1.1.1.1, 1.0.0.1",keepalive:"25",endpointPort:"2408",routes:"0.0.0.0/0, ::/0"};
+const RECOMMENDED={deviceType:"Android",mtu:"1280",dnsPreset:"77.88.8.8, 77.88.8.1",dns:"77.88.8.8, 77.88.8.1",keepalive:"25",endpointPort:"2408",routes:"0.0.0.0/0, ::/0"};
 const $=id=>document.getElementById(id);
 let configText="",fileName="NOVA-WARP.conf",busy=false,privateKeyVisible=false;
 // Последняя регистрация хранится только в памяти страницы.
@@ -500,7 +517,7 @@ function renderHistory(){
   button.addEventListener("click",()=>{
    $("deviceType").value=entry.device||"Android";
    $("mtu").value=String(entry.mtu||1280);
-   $("dns").value=entry.dns||"1.1.1.1, 1.0.0.1";
+   $("dns").value=entry.dns||"77.88.8.8, 77.88.8.1";
    const match=Array.from($("dnsPreset").options).find(o=>o.value===$("dns").value);
    if(match)$("dnsPreset").value=match.value;
    $("keepalive").value=String(entry.keepalive??25);
@@ -845,7 +862,7 @@ $("endpointPort").addEventListener("change",afterSettingsChanged);
 $("useRecommended").addEventListener("click",applyRecommended);
 $("toggleKeyVisibility").addEventListener("click",()=>{privateKeyVisible=!privateKeyVisible;renderConfigPreview();});
 $("connectedYes").addEventListener("click",()=>{$("connectFeedback").textContent="Отлично. Сохрани файл в надёжном месте и не передавай приватный ключ другим людям.";$("connectFeedback").classList.add("show");});
-$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Смени порт: файл пересоберётся с тем же ключом. Затем проверь дату и время на телефоне, DNS, Allowed IPs и MTU (рекомендуется 1280). Если клиент пишет об ошибке импорта, пришли только текст ошибки — без конфига и ключа.";$("connectFeedback").classList.add("show");});
+$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Смени порт (500 или 4500) или MTU на 1280. Файл пересоберётся с тем же ключом. Проверь дату и время на телефоне. Если клиент пишет об ошибке импорта, пришли только текст ошибки, без конфига и ключа.";$("connectFeedback").classList.add("show");});
 $("clearHistory").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(_){}renderHistory();showMessage("История очищена. Ключи и файлы история не хранит.","info");});
 $("saveApi").addEventListener("click",saveApi);
 $("resetApi").addEventListener("click",resetApi);
