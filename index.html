@@ -470,7 +470,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="step"><span class="num">03</span><div><b>Скачай файл</b><small>Импортируй .conf в приложение WireGuard.</small></div></div>
   <div class="stats"><div class="stat"><b>32 байта</b><span>приватный ключ X25519</span></div><div class="stat"><b>0</b><span>приватных ключей на Worker</span></div></div>
  </section>
- <section class="card">
+ <section class="card" hidden aria-hidden="true">
   <div class="card-head"><div><h2>Подключение API</h2><p class="sub">Адрес твоего Worker уже добавлен.</p></div><span class="mini">CLOUDFLARE</span></div>
   <div class="api-box"><h3>Worker URL</h3><p>Адрес используется для регистрации. Его можно изменить, если ты развернёшь другой Worker.</p>
    <div class="field"><label for="apiUrl">Адрес API</label><input id="apiUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://имя.workers.dev"></div>
@@ -484,7 +484,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div id="historyList" class="history-list"><div class="history-empty">Пока нет созданных профилей.</div></div>
   <button class="btn history-clear" id="clearHistory" type="button">Очистить историю</button>
  </section>
- <section class="card">
+ <section class="card" hidden aria-hidden="true">
   <div class="card-head"><div><h2>Полезные ссылки</h2><p class="sub">Документация и исходный код.</p></div></div>
   <div class="source"><div><b>Cloudflare WARP</b><small>Официальная документация</small></div><a href="https://developers.cloudflare.com/warp-client/" target="_blank" rel="noopener">Открыть ↗</a></div>
   <div class="source"><div><b>WireGuard</b><small>Установка и импорт конфигов</small></div><a href="https://www.wireguard.com/install/" target="_blank" rel="noopener">Открыть ↗</a></div>
