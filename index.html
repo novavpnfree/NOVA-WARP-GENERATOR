@@ -500,6 +500,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 (function(){
 "use strict";
 const DEFAULT_API="https://nova-warp-generator-api.ivanbabov14.workers.dev";
+const EXPECTED_API_VERSION="1.3.0";
 const STORE="nova_warp_api_url_v2";
 const HISTORY_KEY="nova_warp_history_v2";
 const PORTS=[2408,500,1701,4500,854];
@@ -678,11 +679,21 @@ function normalizeAddress(value,prefix,label){
  if(parts.length===2&&!/^\d{1,3}$/.test(parts[1]))throw new Error("Cloudflare вернул некорректную маску адреса.");
  return raw.includes("/")?raw:raw+"/"+prefix;
 }
+// Принимает оба формата: объект {host, port} (Worker 1.3.0)
+// и строку "host:port" или "[ipv6]:port" (старый Worker 1.1.0 / 1.2.0).
 function formatEndpoint(endpoint){
- const host=String(endpoint.host||"");
- const port=Number(endpoint.port);
- if(!validHost(host))throw new Error("Cloudflare вернул некорректный адрес сервера.");
- if(!PORTS.includes(port))throw new Error("Порт сервера не поддерживается.");
+ let host="",port=DEFAULT_PORT;
+ if(typeof endpoint==="string"){
+  const match=endpoint.match(/^\[([0-9A-Fa-f:]+)\]:(\d{1,5})$|^([A-Za-z0-9.-]+):(\d{1,5})$/);
+  if(!match)throw new Error("Cloudflare вернул некорректный адрес сервера. Обнови Worker до версии 1.3.0.");
+  host=match[1]||match[3];
+  port=Number(match[2]||match[4]);
+ }else if(endpoint&&typeof endpoint==="object"){
+  host=String(endpoint.host||"");
+  port=Number(endpoint.port);
+ }
+ if(!validHost(host))throw new Error("Cloudflare вернул некорректный адрес сервера. Обнови Worker до версии 1.3.0.");
+ if(!PORTS.includes(port))throw new Error("Порт сервера не поддерживается. Обнови Worker до версии 1.3.0.");
  return host.includes(":")?"["+host+"]:"+port:host+":"+port;
 }
 function normalizeDns(value){
@@ -777,7 +788,10 @@ async function checkApi(){
   if(!response.ok||!data||data.ok!==true){
    throw new Error(data&&data.error?data.error:"Worker вернул неожиданный ответ.");
   }
-  updateApiState("Worker отвечает · версия "+(data.version||"OK"),true);
+  if(data.version!==EXPECTED_API_VERSION){
+   throw new Error("Worker отвечает, но это версия "+(data.version||"?")+". Нужна "+EXPECTED_API_VERSION+": вставь актуальный worker/index.js в Cloudflare и нажми Deploy.");
+  }
+  updateApiState("Worker отвечает · версия "+data.version,true);
   showMessage("Связь с NOVA API работает. Можно генерировать конфиг.","ok");
  }catch(error){
   const message=error&&error.name==="AbortError"?"Worker не ответил за 10 секунд.":(error&&error.message?error.message:"Не удалось проверить API. Проверь Worker URL и CORS.");
