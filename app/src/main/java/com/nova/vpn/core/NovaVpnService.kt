@@ -105,10 +105,16 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     private data class HealthProbeResult(val group: String, val reachable: Boolean)
     private data class TunnelHealth(
         val internetReachable: Boolean,
-        val telegramReachable: Boolean
+        val telegramReachable: Boolean,
+        val youtubeReachable: Boolean,
+        val geminiReachable: Boolean
     )
 
+    private val cooldownStore by lazy { ServerCooldownStore(this) }
     private val failoverInProgress = AtomicBoolean(false)
+
+    @Volatile
+    private var lastServiceHealthSummary: String = ""
 
     @Volatile
     private var fallbackConfigs: List<String> = emptyList()
@@ -225,19 +231,32 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
             lastCoreFailure = ""
             activeConfig = config
-            Log.i(TAG, "sing-box service and Android TUN started")
-            publishState(
-                "CONNECTED",
-                "Ядро sing-box запущено, TUN создан. Проверяем интернет и Telegram в фоне."
-            )
+            if (!keepServiceOnFailure) {
+                cooldownStore.markSuccess(config)
+                Log.i(TAG, "sing-box service and Android TUN started")
+                publishState(
+                    "CONNECTED",
+                    "Ядро sing-box запущено, TUN создан. Проверяем сервисы в фоне."
+                )
+            } else {
+                Log.i(TAG, "Fallback core and TUN started; traffic validation is pending")
+                publishState(
+                    "SWITCHING",
+                    "Резерв поднял ядро и TUN. Проверяем реальный интернет перед подтверждением."
+                )
+            }
 
             val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            manager.notify(NOTIFICATION_ID, buildNotification("VPN работает · проверяем трафик"))
+            manager.notify(
+                NOTIFICATION_ID,
+                buildNotification(if (keepServiceOnFailure) "Проверяем резервный сервер…" else "VPN работает · проверяем трафик")
+            )
             startHealthMonitor()
             return true
         } catch (error: Throwable) {
             val detail = error.message ?: error.javaClass.simpleName
             lastCoreFailure = detail
+            runCatching { cooldownStore.markFailure(config) }
             Log.e(TAG, "VPN core startup failed: " + detail, error)
 
             if (server != null && commandServer === server) {
@@ -270,40 +289,64 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         healthTask = healthExecutor.scheduleWithFixedDelay(
             {
                 if (stopping.get() || failoverInProgress.get()) return@scheduleWithFixedDelay
-                // A missing Wi-Fi/mobile uplink is not a bad VPN server. Do not rotate
-                // through every node while the phone itself has no validated network.
+
+                // Physical-network arbitration: never rotate servers while the phone itself
+                // has no validated uplink (airplane mode, elevator, Wi-Fi handover, etc.).
                 if (!hasValidatedUnderlyingNetwork()) {
                     healthFailureStreak = 0
-                    Log.d(TAG, "No validated underlying network; failover check paused")
+                    Log.d(TAG, "No validated underlying network; heartbeat paused")
                     return@scheduleWithFixedDelay
                 }
 
                 val health = checkTunnelAndTelegram()
-                if (health.internetReachable && health.telegramReachable) {
+                val serviceSummary = "Telegram HTTPS=" + health.telegramReachable +
+                    ", YouTube HTTPS=" + health.youtubeReachable +
+                    ", Gemini HTTPS=" + health.geminiReachable
+                if (serviceSummary != lastServiceHealthSummary) {
+                    lastServiceHealthSummary = serviceSummary
+                    Log.i(TAG, "Service availability: " + serviceSummary)
+                    if (health.internetReachable &&
+                        (!health.telegramReachable || !health.youtubeReachable || !health.geminiReachable)
+                    ) {
+                        publishState(
+                            "CONNECTED",
+                            "Интернет через VPN доступен. Проверка отдельных сервисов: " +
+                                listOfNotNull(
+                                    if (health.telegramReachable) null else "Telegram HTTPS",
+                                    if (health.youtubeReachable) null else "YouTube HTTPS",
+                                    if (health.geminiReachable) null else "Gemini HTTPS"
+                                ).joinToString(", ") +
+                                " не прошла. Это не доказывает отказ всего туннеля, поэтому сервер не переключаем."
+                        )
+                    } else if (health.internetReachable) {
+                        publishState(
+                            "CONNECTED",
+                            "Интернет через VPN подтверждён; проверки Telegram, YouTube и Gemini отвечают."
+                        )
+                    }
+                }
+
+                // The key distinction from the previous implementation:
+                // a single blocked service must NOT be treated as a dead VPN node.
+                // Fail over only after repeated failures of independent general Internet probes.
+                if (health.internetReachable) {
                     healthFailureStreak = 0
                 } else {
                     healthFailureStreak += 1
                     Log.w(
                         TAG,
-                        "Tunnel health check failed: internet=" + health.internetReachable +
-                            ", telegramHttps=" + health.telegramReachable +
-                            ", streak=" + healthFailureStreak
+                        "General tunnel Internet check failed, streak=" + healthFailureStreak +
+                            "; services: " + serviceSummary
                     )
                     if (healthFailureStreak >= 3) {
-                        val reason = when {
-                            !health.internetReachable && !health.telegramReachable ->
-                                "Две проверки подряд не подтвердили доступ к интернету и Telegram."
-                            !health.internetReachable ->
-                                "Две проверки подряд не подтвердили доступ к интернету."
-                            else ->
-                                "Интернет доступен, но Telegram HTTPS-узлы не отвечают в двух проверках подряд."
-                        }
-                        requestAutomaticFailover(reason)
+                        requestAutomaticFailover(
+                            "Три последовательные проверки не подтвердили общий доступ к интернету через текущий узел."
+                        )
                     }
                 }
             },
-            6L,
-            12L,
+            10L,
+            30L,
             TimeUnit.SECONDS
         )
     }
@@ -321,15 +364,16 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         }.getOrDefault(true)
 
     private fun checkTunnelAndTelegram(): TunnelHealth {
-        // Run independent endpoints concurrently and cap the whole health round. This is
-        // faster and less dependent on one CDN/provider than the previous sequential test.
+        // Independent checks run concurrently. General Internet and individual apps are
+        // tracked separately, so a Telegram-only restriction cannot cause server ping-pong.
         val endpoints = listOf(
             "internet" to "https://cp.cloudflare.com/generate_204",
             "internet" to "https://www.google.com/generate_204",
             "internet" to "https://www.microsoft.com/",
             "telegram" to "https://telegram.org/",
             "telegram" to "https://api.telegram.org/",
-            "telegram" to "https://t.me/"
+            "youtube" to "https://www.youtube.com/generate_204",
+            "gemini" to "https://gemini.google.com/"
         )
         val completion = ExecutorCompletionService<HealthProbeResult>(healthProbeExecutor)
         endpoints.forEach { (group, endpoint) ->
@@ -340,20 +384,30 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
         var internetReachable = false
         var telegramReachable = false
+        var youtubeReachable = false
+        var geminiReachable = false
         var completed = 0
-        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(4800)
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(5200)
 
         while (completed < endpoints.size && System.nanoTime() < deadline) {
             val remaining = deadline - System.nanoTime()
             val future = completion.poll(remaining, TimeUnit.NANOSECONDS) ?: break
             completed++
             val result = runCatching { future.get() }.getOrNull() ?: continue
-            if (result.reachable && result.group == "internet") internetReachable = true
-            if (result.reachable && result.group == "telegram") telegramReachable = true
-            if (internetReachable && telegramReachable) break
+            when (result.group) {
+                "internet" -> internetReachable = internetReachable || result.reachable
+                "telegram" -> telegramReachable = telegramReachable || result.reachable
+                "youtube" -> youtubeReachable = youtubeReachable || result.reachable
+                "gemini" -> geminiReachable = geminiReachable || result.reachable
+            }
         }
 
-        return TunnelHealth(internetReachable, telegramReachable)
+        return TunnelHealth(
+            internetReachable = internetReachable,
+            telegramReachable = telegramReachable,
+            youtubeReachable = youtubeReachable,
+            geminiReachable = geminiReachable
+        )
     }
 
     private fun isHttpsEndpointReachable(endpoint: String): Boolean {
@@ -379,43 +433,102 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     private fun requestAutomaticFailover(reason: String) {
         if (!failoverInProgress.compareAndSet(false, true)) return
         healthFailureStreak = 0
-        publishState("SWITCHING", reason + " Переключаемся на резервный сервер…")
+        publishState("SWITCHING", reason + " Ищем резерв без повторного запуска недавно отказавших узлов…")
 
         coreExecutor.execute {
             try {
-                var connected = false
-                val nextIndex = activeFallbackIndex + 1
+                val orderedIndices = fallbackConfigs.indices
+                    .filter { it != activeFallbackIndex }
+                    .sortedBy { cooldownStore.remainingMs(fallbackConfigs[it]) }
 
-                for (index in nextIndex until fallbackConfigs.size) {
+                val eligibleIndices = orderedIndices.filter {
+                    cooldownStore.remainingMs(fallbackConfigs[it]) <= 0L
+                }
+
+                if (eligibleIndices.isEmpty()) {
+                    val earliestRetryMs = orderedIndices
+                        .map { cooldownStore.remainingMs(fallbackConfigs[it]) }
+                        .filter { it > 0L }
+                        .minOrNull()
+                    publishState(
+                        "CONNECTED",
+                        if (earliestRetryMs != null) {
+                            "Резервные серверы временно на cooldown после ошибок. Текущий туннель сохранён; повторная проверка продолжится автоматически."
+                        } else {
+                            "Других резервных серверов нет. Текущий туннель сохранён."
+                        }
+                    )
+                    Log.w(TAG, "Failover postponed: every alternative candidate is cooling down")
+                    return@execute
+                }
+
+                var connected = false
+                for (index in eligibleIndices) {
                     if (stopping.get()) break
                     val candidateName = fallbackNames.getOrNull(index)
                         ?: "резервный сервер " + (index + 1)
+                    val candidateConfig = fallbackConfigs[index]
+
                     publishState(
                         "SWITCHING",
-                        "Проверяем резерв " + index + "/" + fallbackConfigs.size +
+                        "Проверяем резерв " + (index + 1) + "/" + fallbackConfigs.size +
                             ": " + candidateName
                     )
 
-                    val candidateConfig = fallbackConfigs[index]
-                    if (startCore(candidateConfig, lastStartId, keepServiceOnFailure = true)) {
-                        activeFallbackIndex = index
-                        activeConfig = candidateConfig
-                        publishState(
-                            "CONNECTED",
-                            "NOVA переключила туннель на " + candidateName +
-                                ". Продолжается фоновая проверка интернет-доступа и Telegram."
-                        )
-                        connected = true
-                        break
+                    val coreStarted = startCore(
+                        candidateConfig,
+                        lastStartId,
+                        keepServiceOnFailure = true
+                    )
+                    if (!coreStarted) {
+                        Log.w(TAG, "Fallback core rejected for " + candidateName + ": " + lastCoreFailure)
+                        continue
                     }
-                    Log.w(TAG, "Fallback startup failed for " + candidateName + ": " + lastCoreFailure)
+
+                    // Do not accept a reserve just because its TUN was created.
+                    // Confirm general Internet through the newly established tunnel first.
+                    val candidateHealth = checkTunnelAndTelegram()
+                    if (!candidateHealth.internetReachable) {
+                        lastCoreFailure = "Ядро и TUN запущены, но общий доступ к интернету через резерв не подтвердился."
+                        cooldownStore.markFailure(candidateConfig)
+                        closeCoreInternal()
+                        Log.w(TAG, "Fallback traffic validation failed for " + candidateName)
+                        continue
+                    }
+
+                    cooldownStore.markSuccess(candidateConfig)
+                    activeFallbackIndex = index
+                    activeConfig = candidateConfig
+                    lastServiceHealthSummary = ""
+                    publishState(
+                        "CONNECTED",
+                        "NOVA переключилась на " + candidateName +
+                            ". Интернет через туннель подтверждён. Telegram HTTPS=" +
+                            candidateHealth.telegramReachable +
+                            ", YouTube HTTPS=" + candidateHealth.youtubeReachable +
+                            ", Gemini HTTPS=" + candidateHealth.geminiReachable +
+                            "."
+                    )
+                    connected = true
+                    break
                 }
 
                 if (!connected && !stopping.get()) {
                     publishState(
                         "ERROR",
-                        "Все резервные узлы отклонены ядром. Последняя ошибка: " + lastCoreFailure
+                        "Резервные узлы не прошли запуск или проверку трафика. Последняя причина: " +
+                            lastCoreFailure
                     )
+                    mainHandler.post {
+                        stopForeground(STOP_FOREGROUND_REMOVE)
+                        stopSelf(lastStartId)
+                    }
+                }
+            } catch (error: Throwable) {
+                lastCoreFailure = error.message ?: error.javaClass.simpleName
+                Log.e(TAG, "Automatic failover failed", error)
+                if (!stopping.get()) {
+                    publishState("ERROR", "Ошибка автоматического переключения: " + lastCoreFailure)
                     mainHandler.post {
                         stopForeground(STOP_FOREGROUND_REMOVE)
                         stopSelf(lastStartId)

@@ -1842,16 +1842,73 @@ class MainActivity : Activity() {
     }
 
     private fun copyDiagnosticReport() {
-        val report = diagnosticsText.text?.toString().orEmpty().trim()
-        if (report.isBlank()) {
-            android.widget.Toast.makeText(this, "Сначала запусти диагностику.", android.widget.Toast.LENGTH_SHORT).show()
-            return
+        val networkSummary = runCatching {
+            val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            manager.allNetworks.mapNotNull { network ->
+                val caps = manager.getNetworkCapabilities(network) ?: return@mapNotNull null
+                val transport = when {
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Мобильная сеть"
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+                    else -> "Другая"
+                }
+                transport + " / internet=" +
+                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) +
+                    " / validated=" +
+                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            }.distinct().joinToString("; ").ifBlank { "Нет активных сетевых интерфейсов" }
+        }.getOrDefault("Не удалось прочитать сетевые интерфейсы")
+
+        val statePrefs = getSharedPreferences(STATE_PREFS, MODE_PRIVATE)
+        val serviceState = statePrefs.getString(NovaVpnService.EXTRA_STATE, "UNKNOWN").orEmpty()
+        val serviceMessage = statePrefs.getString(NovaVpnService.EXTRA_MESSAGE, "").orEmpty()
+        val stateUpdatedAt = statePrefs.getLong("state_updated_at", 0L)
+        val baseReport = diagnosticsText.text?.toString().orEmpty().trim()
+
+        val report = buildString {
+            if (baseReport.isNotBlank()) {
+                append(baseReport)
+                append("\n\n")
+            }
+            append("=== NOVA VPN CORE REPORT ===")
+            append("\nApp: ")
+            append(BuildConfig.VERSION_NAME)
+            append(" (")
+            append(BuildConfig.VERSION_CODE)
+            append(")")
+            append("\nAndroid: ")
+            append(Build.VERSION.RELEASE)
+            append(" / SDK ")
+            append(Build.VERSION.SDK_INT)
+            append("\nDevice: ")
+            append(Build.MANUFACTURER)
+            append(" ")
+            append(Build.MODEL)
+            append("\nProfiles cached: ")
+            append(profiles.size)
+            append("\nVPN interface active: ")
+            append(hasActiveVpnNetwork())
+            append("\nService state: ")
+            append(serviceState)
+            append("\nService state updated: ")
+            append(if (stateUpdatedAt > 0L) java.text.SimpleDateFormat(
+                "yyyy-MM-dd HH:mm:ss",
+                java.util.Locale.US
+            ).format(java.util.Date(stateUpdatedAt)) else "unknown")
+            append("\nService message: ")
+            append(serviceMessage.ifBlank { "none" })
+            append("\nNetworks: ")
+            append(networkSummary)
+            append("\nCore: sing-box 1.14.11")
+            append("\nNote: HTTPS checks are reachability hints, not a full Telegram MTProto session test.")
         }
+
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
         clipboard.setPrimaryClip(
             android.content.ClipData.newPlainText("NOVA VPN — диагностика", report)
         )
-        android.widget.Toast.makeText(this, "Отчёт скопирован. Проверь его перед отправкой.", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(this, "Расширенный отчёт скопирован. Перед отправкой проверь его содержимое.", android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun clearLocalData() {

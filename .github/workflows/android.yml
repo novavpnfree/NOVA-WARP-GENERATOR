@@ -36,19 +36,19 @@ jobs:
           done
           echo "All four ABIs are included in the universal APK."
       - name: Prepare release APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk NOVA-VPN-0.10.0-alpha-universal.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk NOVA-VPN-0.11.0-alpha-universal.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-VPN-0.10.0-alpha-universal
-          path: NOVA-VPN-0.10.0-alpha-universal.apk
+          name: NOVA-VPN-0.11.0-alpha-universal
+          path: NOVA-VPN-0.11.0-alpha-universal.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.10.0-alpha
-          name: NOVA VPN v0.9 Alpha — Core Ready-State Fix and Connection Reliability
+          tag_name: v0.11.0-alpha
+          name: NOVA VPN v0.11 Alpha — Smart Failover, Network Arbitration and Health Diagnostics
           body: |
             NOVA VPN Android alpha powered by sing-box 1.14.11.
 
@@ -69,10 +69,16 @@ jobs:
             - Timestamped service state updates and reject pre-session state when waiting for core readiness.
             - Kept HTTPS checks optional: a slow or filtered test endpoint no longer decides whether the core itself started.
             - Added detailed startup failure reporting and reset stale state before each connection attempt.
+            - Added a 10-second tunnel warmup and a 30-second heartbeat, following the robust monitoring approach used by mature VPN clients.
+            - Separated general Internet availability from per-service checks (Telegram HTTPS, YouTube HTTPS and Gemini HTTPS). Failure of one service no longer triggers a whole-server failover.
+            - Automatic failover now verifies real Internet traffic through the candidate before accepting it.
+            - Added persistent per-node cooldown with increasing retry delays to prevent server ping-pong and repeated restarts.
+            - Added an expanded diagnostic report with Android/device details, network capabilities, VPN state and service error message. It does not export server credentials or raw configuration.
+            - The scanner remains a lightweight Kotlin TCP pre-check plus native sing-box protocol validation; the Xray-specific v2w-core engine was not copied into this sing-box project.
             - Universal APK: arm64-v8a, armeabi-v7a, x86_64 and x86.
 
             Some source entries may be stale, unavailable, unsupported or invalid. A successful import does not mean a node is currently online. Physical-device and real-node testing is still required.
-          files: NOVA-VPN-0.10.0-alpha-universal.apk
+          files: NOVA-VPN-0.11.0-alpha-universal.apk
           prerelease: true
           make_latest: false
           fail_on_unmatched_files: true
