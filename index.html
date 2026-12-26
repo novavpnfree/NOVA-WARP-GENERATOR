@@ -368,6 +368,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .safe-list li:before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:900}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 
+.flow-steps,.profile-summary,.side .card:first-child{display:none}
+.easy{margin:0;padding-left:20px;font-size:13px;line-height:1.55}.easy li{margin-bottom:8px}.easy a{text-decoration:underline}
+.adv{margin-top:12px}.adv>summary{cursor:pointer;font-size:12px;color:var(--muted);padding:9px 0}
 </style>
 </head>
 <body>
@@ -390,7 +393,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </section>
 <main class="layout">
 <section class="card">
- <div class="card-head"><div><h2>Параметры конфигурации</h2><p class="sub">Рекомендуемые значения уже выбраны. Меняй, только если знаешь зачем.</p></div><span class="mini">NOVA · 2.0</span></div>
+ <div class="card-head"><div><h2>Подключение за 3 шага</h2><p class="sub">Выбирать ничего не нужно.</p></div><span class="mini">NOVA · 2.0</span></div>
  <div class="flow-steps" aria-label="Этапы генерации">
   <div class="flow-step active" id="flowStep1"><span>01</span><b>Устройство</b></div>
   <i class="flow-line"></i>
@@ -399,6 +402,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="flow-step" id="flowStep3"><span>03</span><b>Готовый файл</b></div>
  </div>
  <div class="profile-summary"><span class="profile-icon">◈</span><div><b>Cloudflare WARP · WireGuard</b><small>AmneziaWG-маскировка начала соединения</small></div><span class="profile-tag">FREE</span></div>
+ <ol class="easy">
+  <li>Поставь приложение AmneziaWG (обычный WireGuard не подойдёт): <a href="https://play.google.com/store/apps/details?id=org.amnezia.awg" target="_blank" rel="noopener">Android</a>, <a href="https://apps.apple.com/app/amneziawg/id6478942365" target="_blank" rel="noopener">iPhone</a>, <a href="https://github.com/amnezia-vpn/amneziawg-windows-client/releases/latest" target="_blank" rel="noopener">Windows</a>.</li>
+  <li>Поставь галочку ниже и нажми «Скачать настройки».</li>
+  <li>В AmneziaWG нажми «+», выбери файл nova-warp.zip и включай nova-1, nova-2… по одному, пока не откроются сайты.</li>
+ </ol>
+ <details class="adv"><summary>Настройки для опытных (всё уже выставлено)</summary>
  <div class="grid">
   <div class="field"><span class="rec">Рекомендую</span><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select><small>Выбери своё устройство. Передаётся при регистрации.</small></div>
   <div class="field"><span class="rec">Рекомендую</span><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильный интернет</option><option value="1412">1412 · домашний PPPoE</option><option value="1420">1420 · только если 1280 медленно</option><option value="1320">1320 · запасной</option></select><small>Для WARP надёжнее всего 1280, на любой сети.</small></div>
@@ -417,22 +426,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="field"><span class="rec">Рекомендую</span><label for="endpointPort">Порт сервера</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный WARP</option><option value="500">500</option><option value="4500">4500</option><option value="1701">1701</option><option value="854">854</option></select><small>Не подключается — попробуй 500 или 4500. Смена порта пересоберёт файл с тем же ключом.</small></div>
   <div class="field"><label for="proto">Режим</label><select id="proto"><option value="awg">AmneziaWG · маскировка</option><option value="wg">Обычный WireGuard · без маскировки</option></select><small>AmneziaWG-файл открывается в AmneziaWG или AmneziaVPN, не в WireGuard.</small></div>
   <div class="field"><label for="net">Твоя сеть</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильный интернет</option></select><small>Меняет порт и Keepalive.</small></div>
-  <div class="field"><label for="endpointHost">Адрес сервера</label><select id="endpointHost"><option value="162.159.195.1">162.159.195.1</option><option value="162.159.192.1">162.159.192.1</option><option value="162.159.193.1">162.159.193.1</option><option value="188.114.96.1">188.114.96.1</option><option value="188.114.97.1">188.114.97.1</option><option value="">Домен от Cloudflare</option></select><small>Не подключается — перебирай адреса.</small></div>
-  <div class="field"><label for="i1Type">Маскировка первого пакета</label><select id="i1Type"><option value="quic">Похож на QUIC</option><option value="dns">DNS-запрос</option><option value="">Только мусорные пакеты</option></select><small>Действует только в режиме AmneziaWG.</small></div>
+  <div class="field"><label for="endpointHost">Адрес сервера</label><select id="endpointHost"><option value="162.159.195.1">162.159.195.1</option><option value="162.159.192.1">162.159.192.1</option><option value="162.159.193.1">162.159.193.1</option><option value="188.114.96.1">188.114.96.1</option><option value="188.114.97.1">188.114.97.1</option><option value="">Адрес от Cloudflare</option></select><small>Не подключается — перебирай адреса.</small></div>
+  <div class="field"><label for="i1Type">Маскировка первого пакета</label><select id="i1Type"><option value="quic">QUIC (настоящий пакет)</option><option value="dns">DNS-запрос</option><option value="">Только мусорные пакеты</option></select><small>Действует только в режиме AmneziaWG.</small></div>
   <div class="field"><label for="i1Custom">Свой I1 (необязательно)</label><input id="i1Custom" type="text" spellcheck="false" autocomplete="off" placeholder="&lt;b 0x...&gt;"><small>Пакет, записанный в Wireshark.</small></div>
  </div>
  <div class="actions"><button class="btn purple" id="useRecommended" type="button">Вернуть рекомендуемые настройки</button></div>
  <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><span class="rec">Рекомендую</span><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Весь трафик — полный туннель. Если сайты по IPv6 зависают, выбери «Только IPv4»: тогда IPv6-трафик пойдёт мимо туннеля.</small></div></div>
  <div class="compat-note"><span class="compat-mark">!</span><div><b>Если не подключается</b><p>Смени порт, затем MTU на 1280. Если не работает ни один вариант, смени адрес сервера и тип I1. WARP не даёт полной невидимости, а при «белых списках» не поможет ни один вариант.</p></div></div>
+ </details>
  <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и разрешаю создать новую регистрацию WARP.</span></label>
- <button class="primary" id="generate"><span id="generateLabel">✦ СОЗДАТЬ WARP-КОНФИГ</span></button>
+ <button class="primary" id="generate"><span id="generateLabel">Скачать настройки</span></button>
  <div class="tip"><strong>Важно:</strong> генератор создаёт регистрацию WARP Free, а не WARP+. Регистрация создаётся только по кнопке «Создать». Смена порта и других параметров пересобирает файл с тем же ключом. Не публикуй файл: в нём приватный ключ.</div>
  <div class="msg" id="message" role="status" aria-live="polite"></div>
  <section class="result" id="result">
   <div class="result-title">✓ Конфигурация готова</div><div class="meta" id="resultMeta">WireGuard · WARP Free</div>
+  <button class="primary" id="zipBtn" type="button">Скачать архив ещё раз (8 вариантов)</button>
+  <details class="adv"><summary>Показать один конфиг</summary>
   <textarea class="output" id="configOutput" readonly spellcheck="false" aria-label="Предварительный просмотр конфигурации"></textarea>
   <div class="actions"><button class="btn" id="toggleKeyVisibility">Показать приватный ключ</button><button class="btn purple" id="copy">Копировать полный конфиг</button><button class="btn" id="download">Скачать .conf</button></div>
   <div class="result-warning" id="keyPreviewNote">Приватный ключ скрыт в предпросмотре. Полный ключ будет добавлен в скачанный файл и при копировании.</div>
+  </details>
   <div class="connect-check"><b>Удалось подключиться?</b><div class="actions"><button class="btn" id="connectedYes">Да, работает</button><button class="btn" id="connectedNo">Нет, не работает</button></div><div class="connect-feedback" id="connectFeedback" aria-live="polite"></div></div>
  </section>
 </section>
@@ -483,7 +496,7 @@ const DEFAULT_API="https://nova-warp-generator-api.ivanbabov14.workers.dev";
 const EXPECTED_API_VERSION="1.3.0";
 const STORE="nova_warp_api_url_v2";
 const HISTORY_KEY="nova_warp_history_v2";
-const PORTS=[2408,500,1701,4500,854];
+const PORTS=[2408,500,1701,4500,854,878,8886];
 const DEFAULT_PORT=2408;
 const RECOMMENDED={deviceType:"Android",proto:"awg",net:"wifi",endpointHost:"162.159.195.1",i1Type:"quic",i1Custom:"",mtu:"1280",dnsPreset:"1.1.1.1, 1.0.0.1",dns:"1.1.1.1, 1.0.0.1",keepalive:"25",endpointPort:"2408",routes:"0.0.0.0/0, ::/0"};
 const EXTRA=["proto","net","endpointHost","i1Type","i1Custom"];
@@ -694,22 +707,77 @@ function normalizeDns(value){
  return servers.join(", ");
 }
 function rnd(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,"0")).join("");}
-function buildI1(){
- const custom=$("i1Custom").value.trim();
+const VARIANTS=[["162.159.195.1",4500,"www.google.com"],["162.159.192.1",500,"ozon.ru"],["188.114.97.1",1701,"vk.com"],["162.159.193.1",854,"yandex.ru"],["188.114.96.1",878,"www.google.com"],["188.114.98.1",8886,"dns"],["engage.cloudflareclient.com",2408,"ozon.ru"],["162.159.195.1",2408,""]];
+let quic={};
+const bytesOf=s=>Array.from(new TextEncoder().encode(s));
+const be16=v=>[v>>8&255,v&255],vec=a=>[...be16(a.length),...a];
+function clientHello(sni){
+ const rand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n))),ext=(t,d)=>[...be16(t),...vec(d)];
+ const params=[1,4,128,0,117,48,4,4,128,240,0,0,5,4,128,96,0,0,6,4,128,96,0,0,7,4,128,96,0,0,8,2,64,100,9,2,64,100,15,0];
+ const exts=[...ext(0,vec([0,...vec(bytesOf(sni))])),...ext(10,vec(be16(29))),...ext(13,vec([4,3,8,4,4,1])),...ext(16,vec([2,104,51])),...ext(43,[2,3,4]),...ext(45,[1,1]),...ext(51,vec([...be16(29),...vec(rand(32))])),...ext(57,params)];
+ const body=[3,3,...rand(32),0,...vec([19,1,19,2,19,3]),1,0,...vec(exts)];
+ return [1,0,...be16(body.length),...body];
+}
+async function hmac(key,data){
+ const k=await crypto.subtle.importKey("raw",new Uint8Array(key),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ return new Uint8Array(await crypto.subtle.sign("HMAC",k,new Uint8Array(data)));
+}
+async function label(secret,name,len){const l=bytesOf("tls13 "+name);return (await hmac(secret,[0,len,l.length,...l,0,1])).slice(0,len);}
+// Настоящий QUIC v1 Initial (RFC 9001) с ClientHello внутри.
+async function quicI1(sni){
+ const dcid=crypto.getRandomValues(new Uint8Array(8));
+ const salt="38762cf7f55934b34d179ae6a4c80cadccbb7f0a".match(/../g).map(h=>parseInt(h,16));
+ const secret=await label(await hmac(salt,dcid),"client in",32);
+ const key=await crypto.subtle.importKey("raw",await label(secret,"quic key",16),"AES-GCM",false,["encrypt"]);
+ const hp=await crypto.subtle.importKey("raw",await label(secret,"quic hp",16),"AES-CTR",false,["encrypt"]);
+ const iv=await label(secret,"quic iv",12);
+ const head=new Uint8Array([195,0,0,0,1,8,...dcid,0,0,68,208,0,0,0,0]);
+ const hello=clientHello(sni),plain=new Uint8Array(1212);
+ plain.set([6,0,64|hello.length>>8,hello.length&255,...hello]);
+ const body=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:head},key,plain));
+ const mask=new Uint8Array(await crypto.subtle.encrypt({name:"AES-CTR",counter:body.slice(0,16),length:64},hp,new Uint8Array(16)));
+ head[0]^=mask[0]&15;
+ for(let i=0;i<4;i++)head[18+i]^=mask[1+i];
+ return "<b 0x"+Array.from([...head,...body],b=>b.toString(16).padStart(2,"0")).join("")+">";
+}
+async function prepareQuic(){for(const s of ["www.google.com","ozon.ru","vk.com","yandex.ru"])quic[s]=await quicI1(s);}
+function zip(files){
+ const le16=v=>[v&255,v>>>8&255],le32=v=>[...le16(v),...le16(v>>>16)];
+ const crc=d=>{let c=~0;for(const b of d){c^=b;for(let i=0;i<8;i++)c=c>>>1^0xedb88320&-(c&1);}return ~c>>>0;};
+ const parts=[],dir=[];let off=0,size=0;
+ for(const [name,text] of files){
+  const n=new TextEncoder().encode(name),d=new TextEncoder().encode(text);
+  const meta=[20,0,0,0,0,0,0,0,33,0,...le32(crc(d)),...le32(d.length),...le32(d.length),...le16(n.length),0,0];
+  parts.push(new Uint8Array([80,75,3,4,...meta]),n,d);
+  dir.push(new Uint8Array([80,75,1,2,20,0,...meta,0,0,0,0,0,0,0,0,0,0,...le32(off)]),n);
+  off+=30+n.length+d.length;size+=46+n.length;
+ }
+ const c=le16(files.length);
+ return new Blob([...parts,...dir,new Uint8Array([80,75,5,6,0,0,0,0,...c,...c,...le32(size),...le32(off),0,0])],{type:"application/zip"});
+}
+function downloadZip(){
+ if(!lastKey||!lastRegistration)return;
+ try{
+  const url=URL.createObjectURL(zip(VARIANTS.map((v,i)=>["nova-"+(i+1)+".conf",buildConfig(lastKey,lastRegistration,v[1],v)])));
+  const a=document.createElement("a");a.href=url;a.download="nova-warp.zip";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1200);
+ }catch(e){showMessage(e.message,"error");}
+}
+function buildI1(kind,custom){
  if(custom){
   if(!/^(<(b 0x([0-9a-fA-F]{2})+|r \d+|rc \d+|rd \d+|t)>)+$/.test(custom))throw new Error("Свой I1: нужен формат вида <b 0x...><r 16>.");
   return custom;
  }
- // Заголовок QUIC Initial + случайное тело: только внешнее сходство.
- if($("i1Type").value==="quic")return "<b 0xc30000000108"+rnd(8)+"000044d0"+rnd(1232)+">";
- if($("i1Type").value==="dns")return "<b 0x"+rnd(2)+"01000001000000000000037777770679616e6465780272750000010001>";
+ if(kind&&kind!=="dns")return quic[kind==="quic"?"www.google.com":kind]||"";
+ if(kind==="dns")return "<b 0x"+rnd(2)+"01000001000000000000037777770679616e6465780272750000010001>";
  return "";
 }
 function modeName(){return $("proto").value==="awg"?"AmneziaWG":"WireGuard";}
-function buildConfig(key,registration,port){
+function buildConfig(key,registration,port,v){
  const addresses=registration.addresses||{},peer=registration.peer||{};
  if(!validBase64Key(peer.publicKey))throw new Error("Cloudflare вернул некорректный публичный ключ сервера.");
- const endpoint=formatEndpoint($("endpointHost").value||endpointParts(registration.endpoint).host,port);
+ const endpoint=formatEndpoint((v?v[0]:$("endpointHost").value)||endpointParts(registration.endpoint).host,port);
  const addressList=[normalizeAddress(addresses.v4,32,"IPv4")];
  if(addresses.v6)addressList.push(normalizeAddress(addresses.v6,128,"IPv6"));
  const lines=[
@@ -724,9 +792,9 @@ function buildConfig(key,registration,port){
   "AllowedIPs = "+$("routes").value,
   "Endpoint = "+endpoint
  ];
- if($("proto").value==="awg"){
+ if(v||$("proto").value==="awg"){
   const extra=["Jc = 4","Jmin = 40","Jmax = 70","S1 = 0","S2 = 0","H1 = 1","H2 = 2","H3 = 3","H4 = 4"];
-  const i1=buildI1();if(i1)extra.push("I1 = "+i1);
+  const i1=v?buildI1(v[2]):buildI1($("i1Type").value,$("i1Custom").value.trim());if(i1)extra.push("I1 = "+i1);
   lines.splice(lines.indexOf("[Peer]")-1,0,...extra);
  }
  const keepalive=Number($("keepalive").value);
@@ -779,6 +847,7 @@ async function generate(){
   const key=await createKeyPair();
   const port=currentPort();
   const registration=await registerDevice(key.publicKey,$("deviceType").value,port);
+  await prepareQuic();
   const built=buildConfig(key,registration,port);
   const now=new Date();
   lastKey=key;
@@ -793,7 +862,8 @@ async function generate(){
   launchHolidayConfetti();
   setFlow(3);
   saveHistory();
-  showMessage("Готово. Регистрация создана. Если не подключается, смени порт: файл пересоберётся с тем же ключом.","ok");
+  downloadZip();
+  showMessage("Готово: архив nova-warp.zip скачан. Импортируй его в AmneziaWG и включай nova-1, nova-2… по одному.","ok");
   $("result").scrollIntoView({behavior:window.matchMedia("(max-width:760px) and (pointer:coarse)").matches?"auto":"smooth",block:"nearest"});
  }catch(error){
   setFlow(2);
@@ -801,7 +871,7 @@ async function generate(){
  }finally{
   busy=false;
   $("generate").disabled=false;
-  $("generateLabel").textContent="✦ СОЗДАТЬ WARP-КОНФИГ";
+  $("generateLabel").textContent="Скачать настройки";
  }
 }
 function saveApi(){
@@ -871,6 +941,7 @@ function downloadConfig(){
  setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 $("generate").addEventListener("click",generate);
+$("zipBtn").addEventListener("click",downloadZip);
 $("net").addEventListener("change",()=>{const m=$("net").value==="mobile";$("endpointPort").value=m?"4500":"2408";$("keepalive").value=m?"15":"25";afterSettingsChanged();});
 ["proto","endpointHost","i1Type","i1Custom"].forEach(id=>$(id).addEventListener("change",afterSettingsChanged));
 $("deviceType").addEventListener("change",()=>{if(!lastKey)setFlow(1);});
@@ -884,7 +955,7 @@ $("endpointPort").addEventListener("change",afterSettingsChanged);
 $("useRecommended").addEventListener("click",applyRecommended);
 $("toggleKeyVisibility").addEventListener("click",()=>{privateKeyVisible=!privateKeyVisible;renderConfigPreview();});
 $("connectedYes").addEventListener("click",()=>{$("connectFeedback").textContent="Отлично. Сохрани файл в надёжном месте и не передавай приватный ключ другим людям.";$("connectFeedback").classList.add("show");});
-$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Смени адрес сервера, порт или тип I1. Файл пересоберётся с тем же ключом. Проверь дату и время на телефоне. Если клиент пишет об ошибке импорта, пришли только текст ошибки, без конфига и ключа.";$("connectFeedback").classList.add("show");});
+$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Выключи туннель и включи следующий, до nova-8. Проверь и на Wi-Fi, и на мобильном. Проверь дату и время на телефоне. Если клиент пишет об ошибке импорта, пришли только текст ошибки, без конфига и ключа.";$("connectFeedback").classList.add("show");});
 $("clearHistory").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(_){}renderHistory();showMessage("История очищена. Ключи и файлы история не хранит.","info");});
 $("saveApi").addEventListener("click",saveApi);
 $("resetApi").addEventListener("click",resetApi);
@@ -983,6 +1054,8 @@ initHolidayInteractions();
 const initialApi=getApi();
 $("apiUrl").value=initialApi;
 updateApiState("Используется NOVA Worker: "+initialApi,true);
+const ua=navigator.userAgent;
+$("deviceType").value=/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac/i.test(ua)?"macOS":"Linux";
 renderHistory();
 setFlow(1);
 })();
