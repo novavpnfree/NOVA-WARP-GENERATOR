@@ -6,6 +6,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 // Настройки регистрации Cloudflare WARP.
+// Если регистрация перестала работать, поменяй значения здесь и задеплой Worker заново.
 const WARP_REGISTER_URL = "https://api.cloudflareclient.com/v0a737/reg";
 const WARP_CLIENT_VERSION = "a-6.30-3596";
 const WARP_USER_AGENT = "okhttp/3.12.1";
