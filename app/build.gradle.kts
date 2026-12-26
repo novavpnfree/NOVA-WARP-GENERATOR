@@ -10,8 +10,8 @@ android {
         applicationId = "com.nova.vpn"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.7.0-alpha"
+        versionCode = 8
+        versionName = "0.8.0-alpha"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }
     }
     buildTypes {
@@ -28,4 +28,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     packaging { jniLibs { useLegacyPackaging = true } }
 }
-dependencies { implementation("com.github.singbox-libbox:libbox-android:1.14.11") }
+dependencies {
+    implementation("com.github.singbox-libbox:libbox-android:1.14.11")
+    implementation("androidx.work:work-runtime:2.12.0")
+}

@@ -193,25 +193,40 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             }
             server.startOrReloadService(config, overrides)
 
+            // A running sing-box service is not proof that the proxy carries traffic.
+            publishState("CONNECTING", "Туннель создан. Проверяем интернет и Telegram через него…")
+            val health = checkTunnelAndTelegram()
+            if (!health.internetReachable) {
+                throw IllegalStateException(
+                    "Туннель создан, но HTTPS-трафик через сервер не проходит. Проверяем следующий сервер."
+                )
+            }
+            if (!health.telegramReachable) {
+                throw IllegalStateException(
+                    "Интернет проходит, но Telegram HTTPS-узлы недоступны через этот сервер. Проверяем следующий сервер."
+                )
+            }
+
             if (!stopping.get() && commandServer === server) {
                 activeConfig = config
-                publishState("VERIFYING", "Туннель запущен. Запускаем проверку Telegram и интернета…")
+                publishState("VERIFYING", "Интернет и Telegram HTTPS подтверждены через VPN.")
                 val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-                manager.notify(NOTIFICATION_ID, buildNotification("VPN активен"))
+                manager.notify(NOTIFICATION_ID, buildNotification("VPN активен · трафик проверен"))
                 startHealthMonitor()
                 return true
             }
             return false
         } catch (error: Throwable) {
-            Log.e(TAG, "VPN start failed", error)
+            Log.e(TAG, "VPN start/traffic verification failed", error)
             closeCoreInternal()
             if (keepServiceOnFailure) {
+                Log.w(TAG, "Rejected failover candidate: " + (error.message ?: error.javaClass.simpleName))
                 return false
             }
             if (!stopping.get()) {
                 stopping.set(true)
                 mainHandler.post {
-                    publishState("ERROR", error.message ?: "Ошибка запуска sing-box")
+                    publishState("ERROR", error.message ?: "Ошибка запуска или проверки трафика sing-box")
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf(startId)
                 }
@@ -322,7 +337,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
             connection.instanceFollowRedirects = true
             connection.useCaches = false
             connection.setRequestProperty("Cache-Control", "no-cache")
-            connection.setRequestProperty("User-Agent", "NOVA-VPN-Health/0.6")
+            connection.setRequestProperty("User-Agent", "NOVA-VPN-Health/0.8")
             val response = connection.responseCode
             response in 200..499
         } catch (_: Exception) {
