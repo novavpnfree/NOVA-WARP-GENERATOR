@@ -20,13 +20,7 @@ https://novavpnfree.github.io/NOVA-WARP-GENERATOR/
 
 ## API
 
-Сайт использует Cloudflare Worker:
-
-```text
-https://nova-warp-generator-api.ivanbabov14.workers.dev
-```
-
-Адрес можно изменить в блоке API на сайте.
+Сайт использует Cloudflare Worker. Его адрес задаётся в конфигурации сайта и может быть изменён в блоке API на странице генератора.
 
 ## DNS
 
