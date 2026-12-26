@@ -124,10 +124,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  <div class="grid">
   <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
   <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · Совместимый</option><option value="1320">1320 · Сбалансированный</option><option value="1420">1420 · Стандартный</option></select></div>
-  <div class="field"><label for="dns">DNS-серверы</label><select id="dns"><option value="1.1.1.1, 1.0.0.1" selected>Cloudflare IPv4</option><option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare IPv4 + IPv6</option><option value="8.8.8.8, 8.8.4.4">Google DNS</option><option value="9.9.9.9, 149.112.112.112">Quad9 DNS</option></select></div>
+  <div class="field"><label for="dnsPreset">DNS-пресет</label><select id="dnsPreset"><option value="1.1.1.1, 1.0.0.1" selected>Cloudflare IPv4</option><option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare IPv4 + IPv6</option><option value="8.8.8.8, 8.8.4.4">Google DNS</option><option value="9.9.9.9, 149.112.112.112">Quad9 DNS</option></select></div>
+  <div class="field"><label for="dns">Свой DNS</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="1.1.1.1, 1.0.0.1"><small>Можно указать IPv4 или IPv6 через запятую.</small></div>
   <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
  </div>
  <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Полный туннель направляет весь IP-трафик через WARP.</small></div></div>
+ <div class="options"><div class="options-title">AmneziaWG — важная совместимость</div><div class="fine" style="margin-top:0">Этот генератор регистрирует устройство в Cloudflare WARP и создаёт обычный WireGuard-конфиг. AWG 1.0, 1.5, 2.0 и 3.1 — отдельные версии протокола: для них нужен собственный AWG-сервер той же версии. Простое добавление строки AWG в WARP-файл не сделает его совместимым. Поэтому текущий файл не будет ошибочно помечаться как AWG.</div><div class="source"><div><b>Версии AWG и совместимость</b><small>Официальная инструкция Amnezia</small></div><a href="https://docs.amnezia.org/documentation/instructions/new-amneziawg-selfhosted/" target="_blank" rel="noopener">Подробнее ↗</a></div></div>
  <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и разрешаю создать новую регистрацию WARP.</span></label>
  <button class="primary" id="generate"><span id="generateLabel">✦ СОЗДАТЬ WARP-КОНФИГ</span></button>
  <div class="tip"><strong>Важно:</strong> генератор создаёт регистрацию WARP Free, а не WARP+. Новая регистрация создаётся при каждом успешном запуске. Не публикуй полученный файл: в нём находится приватный ключ.</div>
@@ -207,11 +209,20 @@ async function createKeyPair(){
  if(!window.crypto||!crypto.subtle)throw new Error("В браузере недоступна безопасная генерация ключей. Открой сайт через HTTPS в актуальном браузере.");
  let pair;
  try{pair=await crypto.subtle.generateKey({name:"X25519"},true,["deriveBits"]);}
- catch(_){throw new Error("Этот браузер не поддерживает генерацию X25519 через Web Crypto. Попробуй актуальный Chrome, Edge или Firefox.");}
- const publicBytes=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey));
+ catch(_){throw new Error("Этот браузер не поддерживает X25519 через Web Crypto. Обнови браузер и попробуй снова.");}
+ const publicJwk=await crypto.subtle.exportKey("jwk",pair.publicKey);
  const privateJwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
- if(publicBytes.length!==32||!privateJwk.d)throw new Error("Браузер вернул ключи в неизвестном формате.");
- return {publicKey:bytesToBase64(publicBytes),privateKey:bytesToBase64(base64UrlToBytes(privateJwk.d))};
+ if(!publicJwk.x||!privateJwk.d)throw new Error("Браузер не смог экспортировать X25519-ключи.");
+ const publicBytes=base64UrlToBytes(publicJwk.x);
+ const privateBytes=base64UrlToBytes(privateJwk.d);
+ if(publicBytes.length!==32||privateBytes.length!==32)throw new Error("Неверная длина X25519-ключа.");
+ // Store the private scalar in the clamped WireGuard representation.
+ privateBytes[0]&=248;
+ privateBytes[31]&=127;
+ privateBytes[31]|=64;
+ const rawPublic=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey));
+ if(rawPublic.length!==32||rawPublic.some((byte,index)=>byte!==publicBytes[index]))throw new Error("Пара ключей X25519 не прошла внутреннюю проверку.");
+ return {publicKey:bytesToBase64(publicBytes),privateKey:bytesToBase64(privateBytes)};
 }
 async function registerDevice(publicKey,deviceType){
  const url=getApi()+"/api/register";
@@ -252,6 +263,27 @@ function validEndpoint(endpoint){
  const match=value.match(/^(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+\]):(\d{1,5})$/);
  return !!match&&Number(match[1])>0&&Number(match[1])<=65535;
 }
+function validIPv4(value){
+ const parts=value.split(".");
+ return parts.length===4&&parts.every(part=>/^\\d{1,3}$/.test(part)&&Number(part)>=0&&Number(part)<=255);
+}
+function validIPv6(value){
+ if(!value.includes(":")||/[^0-9a-fA-F:]/.test(value))return false;
+ if((value.match(/::/g)||[]).length>1)return false;
+ const compressed=value.includes("::");
+ const groups=value.split(":").filter(Boolean);
+ if(groups.some(group=>group.length>4))return false;
+ return compressed?groups.length<8:groups.length===8;
+}
+function normalizeDns(value){
+ const servers=String(value||"").split(",").map(item=>item.trim()).filter(Boolean);
+ if(!servers.length)throw new Error("Укажи хотя бы один DNS-сервер.");
+ if(servers.length>4)throw new Error("Можно указать не более четырёх DNS-серверов.");
+ for(const server of servers){
+  if(!validIPv4(server)&&!validIPv6(server))throw new Error("Некорректный DNS: "+server+". Вводи IPv4 или IPv6 адреса, разделённые запятыми.");
+ }
+ return servers.join(", ");
+}
 function buildConfig(key,data){
  const addresses=data.addresses||{},peer=data.peer||{};
  if(!validBase64Key(peer.publicKey))throw new Error("Cloudflare вернул некорректный публичный ключ сервера.");
@@ -262,7 +294,7 @@ function buildConfig(key,data){
   "[Interface]",
   "PrivateKey = "+key.privateKey,
   "Address = "+addressList.join(", "),
-  "DNS = "+$("dns").value,
+  "DNS = "+normalizeDns($("dns").value),
   "MTU = "+$("mtu").value,
   "",
   "[Peer]",
@@ -277,7 +309,7 @@ function buildConfig(key,data){
 async function generate(){
  if(busy)return;
  if(!$("terms").checked){showMessage("Поставь галочку, чтобы подтвердить условия Cloudflare.", "error");$("terms").focus();return;}
- try{normalizeApi(getApi());}catch(error){showMessage(error.message,"error");return;}
+ try{normalizeApi(getApi());normalizeDns($("dns").value);}catch(error){showMessage(error.message,"error");return;}
  busy=true;
  $("generate").disabled=true;
  $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ РЕГИСТРАЦИЮ…';
@@ -367,6 +399,7 @@ function downloadConfig(){
  setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 $("generate").addEventListener("click",generate);
+$("dnsPreset").addEventListener("change",()=>{$("dns").value=$("dnsPreset").value;});
 $("saveApi").addEventListener("click",saveApi);
 $("resetApi").addEventListener("click",resetApi);
 $("checkApi").addEventListener("click",checkApi);
