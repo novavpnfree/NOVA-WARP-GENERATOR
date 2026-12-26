@@ -1,117 +1,351 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090711"><meta name="description" content="NOVA WARP GENERATOR — создание новой регистрации WARP и WireGuard-конфига.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090711">
+<meta name="description" content="NOVA WARP GENERATOR — создай конфигурацию Cloudflare WARP в несколько нажатий.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>NOVA WARP GENERATOR</title>
 <style>
-:root{color-scheme:dark;--bg:#090711;--panel:rgba(26,20,42,.88);--line:rgba(190,160,255,.17);--text:#f7f2ff;--muted:#aaa1bc;--purple:#ad82ff;--pink:#e3a0ff;--green:#78e7b5;--red:#ff8198}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -10%,#39245f 0,transparent 40%),radial-gradient(ellipse at 94% 15%,#261642 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(#000,transparent 76%)}
-a{color:#c7aaff;text-decoration:none}a:hover{color:white}.shell{width:min(1120px,calc(100% - 32px));margin:auto;position:relative;padding:22px 0 44px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:48px}.brand{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:950;letter-spacing:.15em}.logo{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;color:#170d29;font-size:20px;background:linear-gradient(145deg,#e2c6ff,#a16bfa 60%,#7444cd);box-shadow:0 8px 28px #a879ff55}.brand small{display:block;color:#988cae;font-size:9px;letter-spacing:.27em}.chip{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:#ffffff08;color:#cfc1e9;font-size:10px;white-space:nowrap}
-.hero{text-align:center;max-width:780px;margin:0 auto 32px}.eyebrow{color:#c4a1ff;text-transform:uppercase;letter-spacing:.24em;font-size:10px;font-weight:900}.hero h1{font-size:clamp(37px,6.5vw,68px);line-height:.99;letter-spacing:-.065em;margin:15px 0;background:linear-gradient(100deg,#fff 12%,#e4d4ff 47%,#ab7cff 78%,#eda7ff);background-clip:text;-webkit-background-clip:text;color:transparent}.hero p{max-width:620px;color:var(--muted);margin:0 auto;font-size:13px}.tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:17px}.tags span{padding:6px 10px;border:1px solid var(--line);border-radius:99px;background:#ffffff07;color:#c9bbdf;font-size:10px}
-.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.82fr);gap:17px;align-items:start}.card{background:linear-gradient(145deg,rgba(31,24,49,.94),rgba(16,13,27,.92));border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 22px 70px #0007;backdrop-filter:blur(16px)}.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}.card h2{font-size:17px;margin:0}.sub{font-size:12px;color:var(--muted);margin:4px 0 0}.mini{color:#c9b2f4;font-size:9px;letter-spacing:.15em;border:1px solid #b18aff38;border-radius:99px;padding:5px 8px;white-space:nowrap}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:11px;color:#d6cde4;font-weight:750;margin:0 0 7px}.field select,.field input{width:100%;background:#100d1a;color:#f6f0ff;border:1px solid #ffffff17;border-radius:12px;padding:11px 12px;min-height:43px;outline:none}.field select:focus,.field input:focus{border-color:#a879ff;box-shadow:0 0 0 3px #a879ff18}.field small{display:block;color:#857b98;font-size:10px;margin-top:5px}
-.options{margin-top:16px;padding:14px;border:1px solid #ffffff12;border-radius:16px;background:#ffffff04}.options-title{font-size:11px;font-weight:800;color:#e4d8f4;margin-bottom:12px}.terms{display:flex;gap:9px;align-items:flex-start;color:#aaa1bc;font-size:11px;margin-top:16px}.terms input{accent-color:#a879ff;margin:2px 0 0;flex:0 0 auto}.terms a{text-decoration:underline;text-underline-offset:2px}
-.primary{width:100%;border:0;border-radius:15px;padding:15px 18px;margin-top:18px;background:linear-gradient(105deg,#d4b7ff,#a879ff 55%,#de9dff);color:#1b102c;font-size:14px;font-weight:950;cursor:pointer;box-shadow:0 10px 28px #9b68ee3c;transition:transform .18s,filter .18s}.primary:hover{transform:translateY(-1px);filter:brightness(1.08)}.primary:disabled{opacity:.58;cursor:wait;transform:none}.spinner{width:15px;height:15px;border:2px solid #2a1943;border-right-color:transparent;border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:8px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.notice{padding:12px 13px;border:1px solid #e6b56b2b;border-radius:13px;background:#e6b56b0b;color:#c8b9a2;font-size:11px;margin-top:14px}.notice strong{color:#f3d4a3}
-.result{margin-top:19px;border:1px solid #83e2b33b;background:#70e5b20b;border-radius:17px;padding:15px;display:none}.result.show{display:block}.result-title{font-size:13px;font-weight:900;color:#a6f0cb}.meta{font-size:10px;color:#9eafaa;margin:3px 0 10px}.output{width:100%;min-height:220px;resize:vertical;border:1px solid #ffffff16;border-radius:12px;background:#0a0812;color:#e8dcff;padding:13px;font:11px/1.6 ui-monospace,Consolas,monospace}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{flex:1 1 120px;border:1px solid var(--line);border-radius:12px;background:#ffffff09;color:#e9dfff;padding:10px 12px;font-size:11px;font-weight:800;cursor:pointer}.btn:hover{background:#a879ff1d;border-color:#a879ff70}.btn.purple{border-color:#b993ff55;background:#a879ff1b;color:#e6d5ff}
-.side{display:grid;gap:15px}.step{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff0d}.step:last-child{border:0;padding-bottom:0}.num{width:26px;height:26px;display:grid;place-items:center;border:1px solid #b18aff49;border-radius:9px;color:#d2b5ff;font-size:10px;font-weight:900;flex:0 0 auto;background:#a879ff12}.step b{display:block;font-size:11px}.step small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{padding:12px;border:1px solid #ffffff12;border-radius:14px;background:#ffffff05}.stat b{display:block;font-size:18px}.stat span{font-size:10px;color:var(--muted)}
-.api{margin-top:12px;border:1px solid #a879ff39;border-radius:15px;padding:13px;background:#a879ff0b}.api h3{margin:0 0 5px;font-size:12px}.api p{font-size:10px;color:var(--muted);margin:0 0 10px}.api .field input{font-size:11px}.fine{font-size:10px;color:#8d849d;line-height:1.6;margin-top:13px}
-.msg{display:none;margin-top:12px;border-radius:12px;padding:11px 12px;font-size:11px;line-height:1.5}.msg.show{display:block}.msg.error{color:#ffb5c1;border:1px solid #ff849844;background:#ff84980c}.msg.ok{color:#9aebc5;border:1px solid #71e6b244;background:#71e6b20c}.msg.info{color:#cdb8f7;border:1px solid #aa83f744;background:#aa83f70c}
-.source{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff04;margin-top:9px}.source b{font-size:11px}.source small{display:block;color:var(--muted);font-size:9px}.source a{font-size:10px;font-weight:850;white-space:nowrap}
-.footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;border-top:1px solid #ffffff10;padding-top:17px;margin-top:28px;color:#746c82;font-size:10px}
-@media(max-width:820px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}}@media(max-width:560px){.shell{width:calc(100% - 22px);padding-top:14px}.top{margin-bottom:35px}.hero h1{font-size:43px}.hero p{font-size:12px}.card{padding:17px;border-radius:20px}.grid{gap:9px}.field select,.field input{padding:10px;font-size:12px}.side{grid-template-columns:1fr}.footer{justify-content:center;text-align:center}.output{min-height:210px}}
+:root{color-scheme:dark;--bg:#090711;--panel:rgba(25,19,40,.88);--panel2:#100d1b;--line:rgba(199,164,255,.17);--text:#f8f4ff;--muted:#a69bb8;--purple:#b18aff;--pink:#efa7ff;--green:#7ce7b5;--red:#ff8b9e;--amber:#f1ca88}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% -12%,#40245f 0,transparent 38%),radial-gradient(ellipse at 100% 25%,#291744 0,transparent 33%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.09;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(#000,transparent 78%)}
+button,input,select,textarea{font:inherit}
+a{color:#cfb4ff;text-decoration:none}
+a:hover{color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #c8a6ff;outline-offset:3px}
+.shell{width:min(1160px,calc(100% - 34px));margin:auto;position:relative;padding:20px 0 34px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:42px}
+.brand{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:950;letter-spacing:.15em}
+.logo{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#ecd9ff,#ad7cff 58%,#7145c6);box-shadow:0 8px 28px #a879ff55;color:#1a0e2a}
+.logo svg{width:25px;height:25px}
+.brand small{display:block;color:#978aa9;font-size:9px;letter-spacing:.27em}
+.top-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.status-pill,.top-link{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:#ffffff08;color:#cfc2e7;font-size:10px;white-space:nowrap}
+.status-dot{display:inline-block;width:7px;height:7px;background:var(--amber);border-radius:50%;margin-right:7px;box-shadow:0 0 10px currentColor}
+.status-pill.ready .status-dot{background:var(--green)}
+.top-link:hover{border-color:#b18aff77;background:#b18aff12}
+.hero{text-align:center;max-width:820px;margin:0 auto 30px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#c6a6ff;text-transform:uppercase;letter-spacing:.22em;font-size:10px;font-weight:900}
+.eyebrow:before,.eyebrow:after{content:"";width:22px;height:1px;background:#b18aff77}
+.hero h1{font-size:clamp(38px,7vw,76px);line-height:.96;letter-spacing:-.07em;margin:16px 0 14px;background:linear-gradient(100deg,#fff 10%,#e7d7ff 48%,#b18aff 78%,#f0a8ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{max-width:640px;color:var(--muted);margin:0 auto;font-size:13px}
+.tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:17px}
+.tags span{padding:6px 10px;border:1px solid var(--line);border-radius:99px;background:#ffffff07;color:#cbbde0;font-size:10px}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.82fr);gap:17px;align-items:start}
+.card{background:linear-gradient(145deg,rgba(31,24,49,.94),rgba(15,12,25,.94));border:1px solid var(--line);border-radius:23px;padding:21px;box-shadow:0 22px 65px #0006;backdrop-filter:blur(15px)}
+.card+.card{margin-top:15px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.card h2{font-size:17px;line-height:1.25;margin:0}
+.sub{font-size:11px;color:var(--muted);margin:5px 0 0}
+.mini{color:#d4baff;font-size:9px;letter-spacing:.14em;border:1px solid #b18aff43;border-radius:99px;padding:5px 8px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:11px;color:#ded3ec;font-weight:800;margin:0 0 7px}
+.field select,.field input{width:100%;min-width:0;background:#100d1a;color:#f6f0ff;border:1px solid #ffffff1b;border-radius:12px;padding:11px 12px;min-height:44px;outline:none}
+.field select:focus,.field input:focus{border-color:#b18aff;box-shadow:0 0 0 3px #a879ff18}
+.field small{display:block;color:#887e99;font-size:10px;margin-top:5px}
+.options{margin-top:15px;padding:14px;border:1px solid #ffffff12;border-radius:16px;background:#ffffff04}
+.options-title{font-size:11px;font-weight:850;color:#e8ddf5;margin-bottom:11px}
+.terms{display:flex;gap:9px;align-items:flex-start;color:#aaa1bc;font-size:11px;margin-top:16px}
+.terms input{accent-color:#a879ff;margin:3px 0 0;flex:0 0 auto}
+.terms a{text-decoration:underline;text-underline-offset:2px}
+.primary{width:100%;border:0;border-radius:15px;padding:15px 18px;margin-top:17px;background:linear-gradient(105deg,#dbc4ff,#ad82ff 55%,#e9a6ff);color:#1b102b;font-size:14px;font-weight:950;cursor:pointer;box-shadow:0 10px 28px #9b68ee3c;transition:transform .16s,filter .16s}
+.primary:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.primary:disabled{opacity:.58;cursor:wait;transform:none}
+.spinner{width:15px;height:15px;border:2px solid #2a1943;border-right-color:transparent;border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:8px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tip{padding:12px 13px;border:1px solid #e6b56b2b;border-radius:13px;background:#e6b56b0b;color:#c9bda9;font-size:10px;margin-top:13px}
+.tip strong{color:#f3d4a3}
+.msg{display:none;margin-top:12px;border-radius:12px;padding:11px 12px;font-size:11px;line-height:1.5}
+.msg.show{display:block}
+.msg.error{color:#ffbac5;border:1px solid #ff849844;background:#ff84980c}
+.msg.ok{color:#9aebc5;border:1px solid #71e6b244;background:#71e6b20c}
+.msg.info{color:#d2bef9;border:1px solid #aa83f744;background:#aa83f70c}
+.result{display:none;margin-top:17px;border:1px solid #83e2b33b;background:#70e5b20b;border-radius:17px;padding:14px}
+.result.show{display:block}
+.result-title{font-size:13px;font-weight:900;color:#a6f0cb}
+.meta{font-size:10px;color:#9eafaa;margin:3px 0 9px}
+.output{width:100%;min-height:220px;resize:vertical;border:1px solid #ffffff18;border-radius:12px;background:#090711;color:#e8dcff;padding:12px;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{flex:1 1 115px;border:1px solid var(--line);border-radius:12px;background:#ffffff09;color:#e9dfff;padding:10px 12px;font-size:11px;font-weight:850;cursor:pointer}
+.btn:hover{background:#a879ff1d;border-color:#a879ff70}
+.btn.purple{border-color:#b993ff66;background:#a879ff1b;color:#e8d9ff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.result-warning{font-size:10px;color:#d5b9a0;margin-top:9px}
+.side{display:grid;gap:15px}
+.step{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid #ffffff0d}
+.step:last-child{border:0;padding-bottom:0}
+.num{width:27px;height:27px;display:grid;place-items:center;border:1px solid #b18aff49;border-radius:9px;color:#d2b5ff;font-size:10px;font-weight:900;flex:0 0 auto;background:#a879ff12}
+.step b{display:block;font-size:11px}
+.step small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.stat{padding:11px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff05}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:9px;color:var(--muted)}
+.api-box{margin-top:12px;border:1px solid #a879ff39;border-radius:15px;padding:13px;background:#a879ff0b}
+.api-box h3{margin:0 0 5px;font-size:12px}
+.api-box p{font-size:10px;color:var(--muted);margin:0 0 10px}
+.api-box .field input{font-size:11px}
+.api-actions{display:flex;gap:7px;margin-top:9px}
+.api-actions .btn{flex:1}
+.api-state{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff05;margin-top:10px;color:#bdb1d0;font-size:10px}
+.api-state .status-dot{flex:0 0 auto;margin-top:4px}
+.fine{font-size:10px;color:#8d849d;line-height:1.6;margin-top:12px}
+.source{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff04;margin-top:9px}
+.source b{font-size:11px}
+.source small{display:block;color:var(--muted);font-size:9px}
+.source a{font-size:10px;font-weight:850;white-space:nowrap}
+.footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #ffffff10;padding-top:16px;margin-top:26px;color:#746c82;font-size:10px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:1/-1}}
+@media(max-width:560px){.shell{width:calc(100% - 22px);padding-top:13px}.top{margin-bottom:32px}.brand{font-size:11px}.logo{width:40px;height:40px;border-radius:13px}.status-pill{font-size:9px;padding:7px 9px}.top-link{display:none}.hero h1{font-size:43px}.hero p{font-size:12px}.card{padding:16px;border-radius:19px}.grid{gap:9px}.field select,.field input{padding:10px;font-size:12px}.side{grid-template-columns:1fr}.side .card:last-child{grid-column:auto}.output{min-height:205px}.footer{justify-content:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body><div class="shell">
-<header class="top"><div class="brand"><div class="logo">N</div><div>NOVA WARP<small>CONFIG GENERATOR</small></div></div><div class="chip" id="apiBadge">● API НЕ НАСТРОЕН</div></header>
-<section class="hero"><div class="eyebrow">Fresh registration · WireGuard profile</div><h1>GENERATE YOUR<br>WARP CONFIG</h1><p>Создай новую регистрацию Cloudflare WARP и получи собственную WireGuard-конфигурацию. Приватный ключ создаётся прямо в браузере.</p><div class="tags"><span>Локальный ключ</span><span>Новая регистрация</span><span>Экспорт .conf</span></div></section>
+<body>
+<div class="shell">
+<header class="top">
+ <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18 12 4l7 14h-4l-3-6-3 6H5Z" fill="currentColor"/><path d="M8 18h8" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg></div><div>NOVA WARP<small>CONFIG GENERATOR</small></div></div>
+ <div class="top-right"><div class="status-pill" id="apiBadge"><i class="status-dot"></i><span id="apiBadgeText">API НАСТРОЕН</span></div><a class="top-link" href="https://github.com/novavpnfree/NOVA-WARP-GENERATOR" target="_blank" rel="noopener">GitHub ↗</a></div>
+</header>
+<section class="hero">
+ <div class="eyebrow">Private key stays on your device</div>
+ <h1>WARP.<br>БЕЗ ЛИШНИХ ШАГОВ.</h1>
+ <p>Создай новую регистрацию Cloudflare WARP и получи WireGuard-конфигурацию. Ключ генерируется в браузере — на сервер уходит только публичная часть.</p>
+ <div class="tags"><span>Локальная генерация ключа</span><span>WARP Free</span><span>Экспорт .conf</span><span>Удобно на телефоне</span></div>
+</section>
 <main class="layout">
 <section class="card">
- <div class="head"><div><h2>Настройки генерации</h2><p class="sub">Каждое нажатие создаёт отдельную регистрацию WARP.</p></div><span class="mini">WARP FREE</span></div>
+ <div class="card-head"><div><h2>Параметры конфигурации</h2><p class="sub">Настрой профиль перед регистрацией.</p></div><span class="mini">NOVA · 1.1</span></div>
  <div class="grid">
-  <div class="field"><label for="deviceType">Тип устройства</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iOS</option></select></div>
-  <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 — совместимый</option><option value="1320">1320 — средний</option><option value="1420">1420 — стандартный</option></select></div>
-  <div class="field"><label for="dns">DNS</label><select id="dns"><option value="1.1.1.1, 1.0.0.1" selected>Cloudflare IPv4</option><option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare IPv4 + IPv6</option><option value="8.8.8.8, 8.8.4.4">Google DNS</option><option value="9.9.9.9, 149.112.112.112">Quad9 DNS</option></select></div>
-  <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="0">Выключен</option><option value="15">15 секунд</option><option value="30">30 секунд</option></select></div>
+  <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
+  <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · Совместимый</option><option value="1320">1320 · Сбалансированный</option><option value="1420">1420 · Стандартный</option></select></div>
+  <div class="field"><label for="dns">DNS-серверы</label><select id="dns"><option value="1.1.1.1, 1.0.0.1" selected>Cloudflare IPv4</option><option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare IPv4 + IPv6</option><option value="8.8.8.8, 8.8.4.4">Google DNS</option><option value="9.9.9.9, 149.112.112.112">Quad9 DNS</option></select></div>
+  <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
  </div>
- <div class="options"><div class="options-title">Маршрутизация трафика</div><div class="field"><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Полный туннель — IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Полный туннель направляет через WARP весь IP-трафик.</small></div></div>
- <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и понимаю, что регистрация выполняется через клиентский API Cloudflare.</span></label>
- <button class="primary" id="generate"><span id="generateLabel">✦ Сгенерировать WARP-конфиг</span></button>
- <div class="notice"><strong>Важно:</strong> создаётся новая регистрация WARP Free. WARP+ не активируется без действующей лицензии. Успешная регистрация не гарантирует одинаковую скорость во всех сетях.</div>
+ <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Полный туннель направляет весь IP-трафик через WARP.</small></div></div>
+ <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и разрешаю создать новую регистрацию WARP.</span></label>
+ <button class="primary" id="generate"><span id="generateLabel">✦ СОЗДАТЬ WARP-КОНФИГ</span></button>
+ <div class="tip"><strong>Важно:</strong> генератор создаёт регистрацию WARP Free, а не WARP+. Новая регистрация создаётся при каждом успешном запуске. Не публикуй полученный файл: в нём находится приватный ключ.</div>
  <div class="msg" id="message" role="status" aria-live="polite"></div>
- <section class="result" id="result"><div class="result-title">✓ Конфигурация получена</div><div class="meta" id="resultMeta">WireGuard · WARP Free</div><textarea class="output" id="configOutput" readonly spellcheck="false" aria-label="Сгенерированная конфигурация"></textarea><div class="actions"><button class="btn purple" id="copy">Копировать конфиг</button><button class="btn" id="download">Скачать .conf</button></div><div class="fine" id="accountInfo"></div></section>
+ <section class="result" id="result">
+  <div class="result-title">✓ Конфигурация готова</div><div class="meta" id="resultMeta">WireGuard · WARP Free</div>
+  <textarea class="output" id="configOutput" readonly spellcheck="false" aria-label="Сгенерированная конфигурация"></textarea>
+  <div class="actions"><button class="btn purple" id="copy">Копировать конфиг</button><button class="btn" id="download">Скачать .conf</button></div>
+  <div class="result-warning">Конфиг содержит приватный ключ. Не отправляй его посторонним и не загружай в публичные чаты.</div>
+ </section>
 </section>
 <aside class="side">
- <section class="card"><div class="head"><div><h2>Как это работает</h2><p class="sub">Без случайных или заготовленных ключей.</p></div></div>
-  <div class="step"><span class="num">01</span><div><b>Ключ создаётся локально</b><small>Приватный ключ остаётся в браузере.</small></div></div>
-  <div class="step"><span class="num">02</span><div><b>Регистрация Cloudflare</b><small>На API отправляется только публичный ключ.</small></div></div>
-  <div class="step"><span class="num">03</span><div><b>Сборка WireGuard</b><small>Параметры собираются в готовый .conf.</small></div></div>
-  <div class="stats"><div class="stat"><b>1×</b><span>новая регистрация за запуск</span></div><div class="stat"><b>0</b><span>приватных ключей в хранилище</span></div></div>
+ <section class="card">
+  <div class="card-head"><div><h2>Три шага</h2><p class="sub">Больше ничего устанавливать не нужно.</p></div></div>
+  <div class="step"><span class="num">01</span><div><b>Выбери параметры</b><small>Устройство, DNS, MTU и маршруты.</small></div></div>
+  <div class="step"><span class="num">02</span><div><b>Создай регистрацию</b><small>Приватный ключ остаётся в памяти браузера.</small></div></div>
+  <div class="step"><span class="num">03</span><div><b>Скачай файл</b><small>Импортируй .conf в приложение WireGuard.</small></div></div>
+  <div class="stats"><div class="stat"><b>32 байта</b><span>приватный ключ X25519</span></div><div class="stat"><b>0</b><span>приватных ключей на Worker</span></div></div>
  </section>
- <section class="card"><div class="head"><div><h2>API подключения</h2><p class="sub">Нужен адрес Cloudflare Worker.</p></div></div>
-  <div class="api"><h3>Адрес NOVA API</h3><p>Вставь адрес развернутого Worker, например https://nova-warp-api.example.workers.dev. Адрес сохраняется только в этом браузере.</p><div class="field"><label for="apiUrl">Worker URL</label><input id="apiUrl" type="url" inputmode="url" placeholder="https://....workers.dev"></div><div class="actions"><button class="btn purple" id="saveApi">Сохранить адрес</button><button class="btn" id="clearApi">Сбросить</button></div></div>
-  <div class="msg info show" id="apiHint">Сначала разверни API из папки worker по инструкции в README.</div>
-  <p class="fine">Приватный ключ не отправляется на Worker. Worker возвращает только параметры туннеля, без токена регистрации.</p>
+ <section class="card">
+  <div class="card-head"><div><h2>Подключение API</h2><p class="sub">Адрес твоего Worker уже добавлен.</p></div><span class="mini">CLOUDFLARE</span></div>
+  <div class="api-box"><h3>Worker URL</h3><p>Адрес используется для регистрации. Его можно изменить, если ты развернёшь другой Worker.</p>
+   <div class="field"><label for="apiUrl">Адрес API</label><input id="apiUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://имя.workers.dev"></div>
+   <div class="api-actions"><button class="btn purple" id="saveApi">Сохранить</button><button class="btn" id="resetApi">Вернуть мой адрес</button></div>
+  </div>
+  <div class="api-state" id="apiState"><i class="status-dot"></i><span>Адрес Worker сохранён в настройках сайта.</span></div>
+  <p class="fine">На Worker отправляется только публичный ключ, выбранное устройство и подтверждение условий. Приватный ключ остаётся в браузере.</p>
  </section>
- <section class="card"><div class="head"><div><h2>Документация</h2><p class="sub">Источники и формат.</p></div></div>
-  <div class="source"><div><b>Cloudflare WARP</b><small>Официальная документация клиента</small></div><a href="https://developers.cloudflare.com/warp-client/" target="_blank" rel="noopener">Открыть ↗</a></div>
-  <div class="source"><div><b>WireGuard</b><small>Формат конфигурации</small></div><a href="https://www.wireguard.com/quickstart/" target="_blank" rel="noopener">Открыть ↗</a></div>
-  <div class="source"><div><b>Исходный код</b><small>Репозиторий проекта</small></div><a href="https://github.com/novavpnfree/NOVA-WARP-GENERATOR" target="_blank" rel="noopener">GitHub ↗</a></div>
+ <section class="card">
+  <div class="card-head"><div><h2>Полезные ссылки</h2><p class="sub">Документация и исходный код.</p></div></div>
+  <div class="source"><div><b>Cloudflare WARP</b><small>Официальная документация</small></div><a href="https://developers.cloudflare.com/warp-client/" target="_blank" rel="noopener">Открыть ↗</a></div>
+  <div class="source"><div><b>WireGuard</b><small>Установка и импорт конфигов</small></div><a href="https://www.wireguard.com/install/" target="_blank" rel="noopener">Открыть ↗</a></div>
+  <div class="source"><div><b>Исходный код NOVA</b><small>GitHub-репозиторий</small></div><a href="https://github.com/novavpnfree/NOVA-WARP-GENERATOR" target="_blank" rel="noopener">GitHub ↗</a></div>
  </section>
-</aside></main>
-<footer class="footer"><span>© NOVA WARP GENERATOR · Independent community project</span><span>Not affiliated with Cloudflare or WireGuard.</span></footer>
+</aside>
+</main>
+<footer class="footer"><span>© NOVA WARP GENERATOR · Independent community project</span><span>Не связан с Cloudflare или WireGuard.</span></footer>
 </div>
 <script>
 (function(){
 "use strict";
-const $=id=>document.getElementById(id), STORE="nova_warp_api_url";let configText="",fileName="NOVA-WARP.conf",busy=false;
-function showMessage(text,type){const el=$("message");el.textContent=text;el.className="msg show "+type;}
-function normalizeApi(value){const raw=String(value||"").trim();if(!raw)return "";const u=new URL(raw);if(u.protocol!=="https:")throw new Error("Worker должен использовать HTTPS.");if(u.username||u.password||u.search||u.hash)throw new Error("Укажи базовый URL Worker без параметров.");return u.origin+u.pathname.replace(/\/+$/,"");}
-function getApi(){try{return normalizeApi(localStorage.getItem(STORE)||"");}catch(_){return "";}}
-function badge(){const ready=!!getApi();$("apiBadge").textContent=ready?"● API НАСТРОЕН":"● API НЕ НАСТРОЕН";}
-function b64(bytes){let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary);}
-function fromB64Url(s){const n=s.replace(/-/g,"+").replace(/_/g,"/"),p=n+"=".repeat((4-n.length%4)%4),b=atob(p);return Uint8Array.from(b,c=>c.charCodeAt(0));}
-async function keyPair(){
- if(!crypto||!crypto.subtle)throw new Error("Web Crypto недоступен. Открой сайт через HTTPS в актуальном браузере.");
- let pair;try{pair=await crypto.subtle.generateKey({name:"X25519"},true,["deriveBits"]);}catch(e){throw new Error("Браузер не смог создать X25519-ключ. Обнови браузер. "+(e.message||""));}
- const pub=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey)),priv=await crypto.subtle.exportKey("jwk",pair.privateKey);
- if(!priv.d||pub.length!==32)throw new Error("Неподдерживаемый формат ключа.");
- return {publicKey:b64(pub),privateKey:b64(fromB64Url(priv.d))};
+const DEFAULT_API="https://nova-warp-generator-api.ivanbabov14.workers.dev";
+const STORE="nova_warp_api_url_v2";
+const $=id=>document.getElementById(id);
+let configText="",fileName="NOVA-WARP.conf",busy=false;
+function showMessage(message,type){const el=$("message");el.textContent=message;el.className="msg show "+type;}
+function normalizeApi(value){
+ const raw=String(value||"").trim();
+ if(!raw)throw new Error("Вставь адрес Worker.");
+ let u;try{u=new URL(raw);}catch(_){throw new Error("Проверь адрес Worker. Нужна полная ссылка https://...workers.dev");}
+ if(u.protocol!=="https:")throw new Error("Worker должен использовать HTTPS.");
+ if(u.username||u.password||u.search||u.hash)throw new Error("Укажи только адрес Worker, без логина, параметров и якоря.");
+ if(u.pathname!=="/"&&u.pathname!=="")throw new Error("Удали путь после домена. Нужен только основной адрес Worker.");
+ return u.origin;
 }
-async function register(publicKey,deviceType){
- const base=getApi();if(!base)throw new Error("Сначала укажи URL Worker в блоке «API подключения».");
- const r=await fetch(base+"/api/register",{method:"POST",mode:"cors",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:true})});
- let data;try{data=await r.json();}catch(_){throw new Error("Worker вернул не JSON. Проверь адрес и развёртывание API.");}
- if(!r.ok||data.ok!==true)throw new Error(data&&data.error?String(data.error):"Ошибка API: HTTP "+r.status);
+function storedApi(){try{return localStorage.getItem(STORE)||"";}catch(_){return "";}}
+function getApi(){try{return normalizeApi(storedApi()||DEFAULT_API);}catch(_){return DEFAULT_API;}}
+function setBadge(text,ready){
+ $("apiBadgeText").textContent=text;
+ $("apiBadge").classList.toggle("ready",!!ready);
+}
+function updateApiState(text,ready){
+ $("apiState").querySelector("span").textContent=text;
+ $("apiState").querySelector(".status-dot").style.background=ready?"var(--green)":"var(--amber)";
+ setBadge(ready?"АДРЕС СОХРАНЁН":"ПРОВЕРЬ АДРЕС",ready);
+}
+function bytesToBase64(bytes){
+ let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary);
+}
+function base64UrlToBytes(value){
+ const normalized=value.replace(/-/g,"+").replace(/_/g,"/");
+ const padded=normalized+"=".repeat((4-normalized.length%4)%4);
+ const binary=atob(padded);
+ return Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+}
+async function createKeyPair(){
+ if(!window.crypto||!crypto.subtle)throw new Error("В браузере недоступна безопасная генерация ключей. Открой сайт через HTTPS в актуальном браузере.");
+ let pair;
+ try{pair=await crypto.subtle.generateKey({name:"X25519"},true,["deriveBits"]);}
+ catch(_){throw new Error("Этот браузер не поддерживает генерацию X25519 через Web Crypto. Попробуй актуальный Chrome, Edge или Firefox.");}
+ const publicBytes=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey));
+ const privateJwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
+ if(publicBytes.length!==32||!privateJwk.d)throw new Error("Браузер вернул ключи в неизвестном формате.");
+ return {publicKey:bytesToBase64(publicBytes),privateKey:bytesToBase64(base64UrlToBytes(privateJwk.d))};
+}
+async function registerDevice(publicKey,deviceType){
+ const url=getApi()+"/api/register";
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),28000);
+ let response;
+ try{
+  response=await fetch(url,{method:"POST",mode:"cors",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:$("terms").checked}),signal:controller.signal});
+ }catch(error){
+  if(error&&error.name==="AbortError")throw new Error("Worker не ответил за 28 секунд. Попробуй ещё раз.");
+  throw new Error("Не удалось связаться с Worker. Проверь адрес API и то, что Worker опубликован.");
+ }finally{clearTimeout(timeout);}
+ let data;
+ try{data=await response.json();}catch(_){throw new Error("Worker вернул неправильный ответ. Проверь, что в Cloudflare опубликован код NOVA.");}
+ if(response.status===429)throw new Error("Слишком много запросов. Подожди немного и попробуй снова.");
+ if(!response.ok||!data||data.ok!==true)throw new Error(data&&data.error?String(data.error):"Ошибка API: HTTP "+response.status);
  return data;
 }
-function buildConfig(key,r){
- const v4=r.addresses&&r.addresses.v4,v6=r.addresses&&r.addresses.v6,p=r.peer||{},ep=String(r.endpoint||"");
- if(!v4||!p.publicKey||!ep)throw new Error("Cloudflare вернул неполные параметры туннеля.");
- if(!/^[A-Za-z0-9+/]{43}=$/.test(p.publicKey))throw new Error("Некорректный публичный ключ сервера.");
- if(!/^[A-Za-z0-9.-]+:\d{1,5}$/.test(ep)&&!/^\[[0-9a-fA-F:]+\]:\d{1,5}$/.test(ep))throw new Error("Некорректный Endpoint.");
- const addr=[v4+"/32"];if(v6)addr.push(v6+"/128");
- let s="[Interface]\nPrivateKey = "+key.privateKey+"\nAddress = "+addr.join(", ")+"\nDNS = "+$("dns").value+"\nMTU = "+$("mtu").value+"\n\n[Peer]\nPublicKey = "+p.publicKey+"\nAllowedIPs = "+$("routes").value+"\nEndpoint = "+ep;
- const k=Number($("keepalive").value);if(k>0)s+="\nPersistentKeepalive = "+k;return s+"\n";
+function validBase64Key(value){
+ if(typeof value!=="string"||! /^[A-Za-z0-9+/]{43}=$/.test(value))return false;
+ try{return atob(value).length===32;}catch(_){return false;}
+}
+function normalizeAddress(value,prefix,label){
+ const raw=String(value||"").trim();
+ if(!raw)throw new Error("Cloudflare не вернул адрес "+label+".");
+ const parts=raw.split("/");
+ const ip=parts[0];
+ if(parts.length>2)throw new Error("Cloudflare вернул некорректный адрес "+label+".");
+ if(prefix===32){
+  const octets=ip.split(".");
+  if(octets.length!==4||octets.some(part=>!/^\d{1,3}$/.test(part)||Number(part)>255))throw new Error("Cloudflare вернул некорректный IPv4-адрес.");
+ }else if(!/^[0-9a-fA-F:]+$/.test(ip)||!ip.includes(":"))throw new Error("Cloudflare вернул некорректный IPv6-адрес.");
+ if(parts.length===2&&!/^\d{1,3}$/.test(parts[1]))throw new Error("Cloudflare вернул некорректную маску адреса.");
+ return raw.includes("/")?raw:raw+"/"+prefix;
+}
+function validEndpoint(endpoint){
+ const value=String(endpoint||"").trim();
+ const match=value.match(/^(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+\]):(\d{1,5})$/);
+ return !!match&&Number(match[1])>0&&Number(match[1])<=65535;
+}
+function buildConfig(key,data){
+ const addresses=data.addresses||{},peer=data.peer||{};
+ if(!validBase64Key(peer.publicKey))throw new Error("Cloudflare вернул некорректный публичный ключ сервера.");
+ if(!validEndpoint(data.endpoint))throw new Error("Cloudflare вернул некорректный адрес сервера.");
+ const addressList=[normalizeAddress(addresses.v4,32,"IPv4")];
+ if(addresses.v6)addressList.push(normalizeAddress(addresses.v6,128,"IPv6"));
+ const lines=[
+  "[Interface]",
+  "PrivateKey = "+key.privateKey,
+  "Address = "+addressList.join(", "),
+  "DNS = "+$("dns").value,
+  "MTU = "+$("mtu").value,
+  "",
+  "[Peer]",
+  "PublicKey = "+peer.publicKey,
+  "AllowedIPs = "+$("routes").value,
+  "Endpoint = "+data.endpoint
+ ];
+ const keepalive=Number($("keepalive").value);
+ if(keepalive>0)lines.push("PersistentKeepalive = "+keepalive);
+ return lines.join("\n")+"\n";
 }
 async function generate(){
- if(busy)return;if(!$("terms").checked){showMessage("Подтверди принятие условий Cloudflare перед регистрацией.","error");return;}
- if(!getApi()){showMessage("Сначала настрой API Worker. Это обязательная часть регистрации.","error");$("apiUrl").focus();return;}
- busy=true;$("generate").disabled=true;$("generateLabel").innerHTML='<span class="spinner"></span>Создаём регистрацию…';$("result").classList.remove("show");showMessage("Создаём ключ в браузере и отправляем только публичную часть на Worker…","info");
- try{const key=await keyPair(),r=await register(key.publicKey,$("deviceType").value),conf=buildConfig(key,r);configText=conf;const d=new Date();fileName="NOVA-WARP-"+d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z")+".conf";$("configOutput").value=conf;$("resultMeta").textContent="WireGuard · WARP Free · "+d.toLocaleString("ru-RU");$("accountInfo").textContent="Device ID: "+(r.id||"нет данных")+" · Created: "+(r.created||"нет данных")+". Приватный ключ не сохраняется после закрытия вкладки.";$("result").classList.add("show");showMessage("Новая регистрация получена. Конфигурация собрана в браузере.","ok");}
- catch(e){showMessage(e&&e.message?e.message:"Неизвестная ошибка регистрации.","error");}
- finally{busy=false;$("generate").disabled=false;$("generateLabel").textContent="✦ Сгенерировать WARP-конфиг";}
+ if(busy)return;
+ if(!$("terms").checked){showMessage("Поставь галочку, чтобы подтвердить условия Cloudflare.", "error");$("terms").focus();return;}
+ try{normalizeApi(getApi());}catch(error){showMessage(error.message,"error");return;}
+ busy=true;
+ $("generate").disabled=true;
+ $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ РЕГИСТРАЦИЮ…';
+ $("result").classList.remove("show");
+ showMessage("Создаём ключ на устройстве и регистрируем его в Cloudflare…","info");
+ try{
+  const key=await createKeyPair();
+  const registration=await registerDevice(key.publicKey,$("deviceType").value);
+  const result=buildConfig(key,registration);
+  configText=result;
+  const now=new Date();
+  fileName="NOVA-WARP-"+now.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z")+".conf";
+  $("configOutput").value=result;
+  $("resultMeta").textContent="WireGuard · WARP Free · "+now.toLocaleString("ru-RU")+(registration.id?" · ID "+registration.id:"");
+  $("result").classList.add("show");
+  showMessage("Готово. Новая регистрация создана, конфиг собран в браузере.","ok");
+  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }catch(error){
+  showMessage(error&&error.message?error.message:"Неизвестная ошибка генерации.","error");
+ }finally{
+  busy=false;
+  $("generate").disabled=false;
+  $("generateLabel").textContent="✦ СОЗДАТЬ WARP-КОНФИГ";
+ }
 }
-function saveApi(){try{const v=normalizeApi($("apiUrl").value);if(!v)throw new Error("Вставь URL Worker.");localStorage.setItem(STORE,v);$("apiUrl").value=v;badge();$("apiHint").textContent="Адрес API сохранён. Теперь можно создавать новые регистрации.";showMessage("Адрес API сохранён в этом браузере.","ok");}catch(e){showMessage(e.message||"Не удалось сохранить адрес.","error");}}
-function clearApi(){localStorage.removeItem(STORE);$("apiUrl").value="";badge();$("apiHint").textContent="Адрес API сброшен. Для генерации укажи URL Worker.";showMessage("Адрес API сброшен.","info");}
-async function copy(){if(!configText)return;try{await navigator.clipboard.writeText(configText);showMessage("Конфигурация скопирована.","ok");}catch(_){$("configOutput").select();showMessage("Автокопирование недоступно. Текст выделен для ручного копирования.","info");}}
-function download(){if(!configText)return;const u=URL.createObjectURL(new Blob([configText],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-$("generate").addEventListener("click",generate);$("saveApi").addEventListener("click",saveApi);$("clearApi").addEventListener("click",clearApi);$("copy").addEventListener("click",copy);$("download").addEventListener("click",download);
-$("apiUrl").value=getApi();badge();if(getApi())$("apiHint").textContent="Адрес Worker уже сохранён в этом браузере.";
+function saveApi(){
+ try{
+  const value=normalizeApi($("apiUrl").value);
+  localStorage.setItem(STORE,value);
+  $("apiUrl").value=value;
+  updateApiState("Адрес сохранён в этом браузере: "+value,true);
+  showMessage("Адрес Worker сохранён. Можно создавать конфигурацию.","ok");
+ }catch(error){showMessage(error.message||"Не удалось сохранить адрес.","error");}
+}
+function resetApi(){
+ try{localStorage.removeItem(STORE);}catch(_){}
+ $("apiUrl").value=DEFAULT_API;
+ updateApiState("Используется твой основной NOVA Worker.",true);
+ showMessage("Основной адрес NOVA Worker восстановлен.","info");
+}
+async function copyConfig(){
+ if(!configText)return;
+ try{
+  await navigator.clipboard.writeText(configText);
+  showMessage("Конфигурация скопирована. Береги приватный ключ.","ok");
+ }catch(_){
+  $("configOutput").focus();$("configOutput").select();
+  showMessage("Автокопирование недоступно. Текст выделен — скопируй его вручную.","info");
+ }
+}
+function downloadConfig(){
+ if(!configText)return;
+ const blob=new Blob([configText],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;link.download=fileName;
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+$("generate").addEventListener("click",generate);
+$("saveApi").addEventListener("click",saveApi);
+$("resetApi").addEventListener("click",resetApi);
+$("copy").addEventListener("click",copyConfig);
+$("download").addEventListener("click",downloadConfig);
+const initialApi=getApi();
+$("apiUrl").value=initialApi;
+updateApiState("Используется NOVA Worker: "+initialApi,true);
 })();
-</script></body></html>
+</script>
+</body>
+</html>
