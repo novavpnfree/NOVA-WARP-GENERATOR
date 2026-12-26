@@ -1,100 +1,69 @@
 # NOVA WARP GENERATOR
 
-Адаптивный генератор конфигураций Cloudflare WARP Free в формате WireGuard. Интерфейс работает на GitHub Pages, регистрация устройства выполняется отдельным Cloudflare Worker.
+Адаптивный генератор профилей Cloudflare WARP Free в формате WireGuard. Сайт размещён на GitHub Pages, регистрация устройства выполняется отдельным Cloudflare Worker.
 
 ## Сайт
 
 https://novavpnfree.github.io/NOVA-WARP-GENERATOR/
 
-## Возможности
+## Возможности сайта
 
-- Создание пары X25519 в браузере с WireGuard-совместимым представлением приватного ключа.
-- Передача Worker только публичного ключа, типа устройства и отметки о принятии условий.
-- Сборка WireGuard-конфига в браузере.
-- DNS-пресеты: Cloudflare, Google Public DNS, Яндекс (базовый/безопасный/семейный), Quad9 и AdGuard.
-- Ручной ввод до четырёх IPv4/IPv6 DNS-адресов.
+- Выбор DNS-провайдера: Cloudflare, Google Public DNS, Яндекс DNS, Quad9 и AdGuard DNS.
+- Ручной ввод до четырёх IP-адресов IPv4/IPv6.
 - Настройка MTU, Keepalive и Allowed IPs.
-- Скачивание файла \`.conf\` и копирование конфига.
-- Поддержка Android, Windows, Linux, macOS и iOS.
-- Анимированный liquid-glass интерфейс с поддержкой \`prefers-reduced-motion\`.
+- Адаптивный зимний интерфейс NOVA Winter Edition 2027 с лёгким CSS-снегом, анимированной подсветкой и liquid-glass карточками.
+- Поддержка настройки уменьшения анимации устройства.
+- Скачивание файла \`.conf\` и копирование профиля.
 
-## Настроенный Worker
+## Исправления проверки DNS
 
-Сайт заранее использует NOVA Worker:
+Проверка IPv4 использует корректное выражение для цифр в каждом октете. Примеры валидных адресов: \`9.9.9.9\`, \`77.88.8.8\`, \`1.0.0.1\`. Адреса с октетами больше 255 и неправильным числом октетов отклоняются.
 
-\`\`\`text
-https://nova-warp-generator-api.ivanbabov14.workers.dev
-\`\`\`
+В поле DNS указываются IP-адреса DNS-резолверов, не URL DoH/DoT. Выбор публичного DNS сам по себе не гарантирует доступность сайта или сервиса при сетевых ограничениях: DNS отвечает за преобразование доменных имён в IP-адреса.
 
-Адрес можно изменить в интерфейсе сайта. Новое значение сохраняется только в локальном хранилище текущего браузера.
-
-## DNS
-
-В строку WireGuard \`DNS =\` нужно указывать IP-адреса резолверов. Ссылки DoH/DoT вида \`https://...\` или \`tls://...\` нельзя вставлять в это поле как обычные IP DNS.
-
-Публичные адреса сверялись с документацией провайдеров:
+Официальные сведения о DNS:
 - Яндекс DNS: https://dns.yandex.ru/
 - Google Public DNS: https://developers.google.com/speed/public-dns/docs/using
 - Quad9: https://docs.quad9.net/services/
 - AdGuard DNS: https://adguard-dns.io/en/public-dns.html
 - Cloudflare DNS: https://developers.cloudflare.com/1.1.1.1/
 
-DNS меняет только разрешение доменных имён. Он не меняет транспортный протокол WireGuard и не гарантирует соединение в сетях, где сам VPN-трафик ограничен.
+## Преднастроенный Worker
+
+\`\`\`text
+https://nova-warp-generator-api.ivanbabov14.workers.dev
+\`\`\`
+
+Сайт использует этот адрес по умолчанию. Значение можно изменить в форме API, оно сохраняется локально в браузере.
 
 ## Файлы
 
-- \`index.html\` — сайт, генератор ключей и WireGuard-конфигурации.
+- \`index.html\` — сайт, настройки DNS и сборка профиля.
 - \`favicon.svg\` — значок NOVA.
-- \`manifest.webmanifest\` — параметры установки сайта на поддерживаемых устройствах.
+- \`manifest.webmanifest\` — параметры установки сайта.
 - \`worker/index.js\` — API регистрации Cloudflare WARP.
-- \`worker/wrangler.toml\` — настройки Cloudflare Worker.
+- \`worker/wrangler.toml\` — настройки Worker.
 - \`worker/README.md\` — инструкция для Worker.
-- \`.nojekyll\` — отключает обработку сайта Jekyll.
 
-## GitHub Pages
+## Публикация
 
-1. Открой **Settings → Pages**.
-2. В **Source** выбери **Deploy from a branch**.
-3. Выбери ветку \`main\` и папку \`/ (root)\`.
-4. Нажми **Save**.
+GitHub Pages должен быть настроен через **Settings → Pages → Deploy from a branch → main → /(root)**.
 
-## Cloudflare Worker
+При изменении Worker открой Cloudflare Dashboard → Workers & Pages → \`nova-warp-generator-api\` → **Edit code**, замени код содержимым \`worker/index.js\` и нажми **Deploy**.
 
-Сайт уже указывает на действующий Worker. Если его нужно обновить:
+## Важные ограничения
 
-1. Открой Cloudflare Dashboard → **Workers & Pages**.
-2. Открой Worker \`nova-warp-generator-api\`.
-3. Нажми **Edit code**.
-4. Замени код содержимым \`worker/index.js\`.
-5. Нажми **Deploy**.
-
-Worker разрешает запросы с origin \`https://novavpnfree.github.io\`. Если адрес Pages изменится, обнови \`ALLOWED_ORIGINS\` в Worker.
-
-## AmneziaWG и WARP
-
-Этот сайт формирует стандартный Cloudflare WARP/WireGuard-профиль, а не полноценный AmneziaWG 3.1 профиль.
-
-У некоторых клиентов есть ограниченная совместимость AWG-клиентских функций с обычным WARP endpoint. Это не означает, что любые параметры AWG 3.1 совместимы с WARP: сервер-зависимые изменения заголовков/пакетов и параметры защиты могут привести к отказу соединения. Поэтому нельзя просто добавить все AWG 3.1 строки в WARP-конфиг и считать профиль рабочим.
-
-Документация протокола:
-https://docs.amnezia.org/documentation/amnezia-wg/
-
-## Безопасность и ограничения
-
-- Приватный ключ создаётся в браузере и не отправляется Worker.
-- Приватный ключ включается в скачанный WireGuard-файл. Храни этот файл как секрет и не публикуй его.
-- Worker не возвращает токен регистрации Cloudflare в браузер.
-- CORS ограничивает разрешённые браузерные источники, но не является аутентификацией API.
+- Этот проект формирует Cloudflare WARP / стандартный WireGuard-профиль, не является генератором AmneziaWG 3.1.
+- Приватный ключ создаётся в браузере и помещается в скачанный файл. Сам файл нужно хранить как секрет.
 - Используется клиентский endpoint Cloudflare WARP; он не является публичным стабильным API и может измениться или ограничить запросы.
-- Создаётся регистрация WARP Free, не WARP+.
-- Каждая успешная генерация создаёт новую регистрацию. Не запускай массовую генерацию.
-- Регистрация не гарантирует конкретную скорость или доступность во всех сетях.
+- Генерируется WARP Free, не WARP+.
+- Генерация не гарантирует конкретную скорость или доступность во всех сетях.
+- Не публикуй созданный конфиг.
 
-## Ссылки
+## Документация
 
 - Cloudflare WARP: https://developers.cloudflare.com/warp-client/
 - WireGuard: https://www.wireguard.com/
 - AmneziaWG: https://docs.amnezia.org/documentation/amnezia-wg/
-- Репозиторий: https://github.com/novavpnfree/NOVA-WARP-GENERATOR
 
 NOVA WARP GENERATOR — независимый проект, не связанный с Cloudflare, WireGuard или Amnezia.
