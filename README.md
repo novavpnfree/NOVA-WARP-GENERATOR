@@ -1,77 +1,60 @@
-# NOVA VPN for Android
+# NOVA WARP GENERATOR
 
-NOVA VPN is an Android VPN client powered by sing-box 1.14.11.
+Веб-сайт для регистрации нового устройства Cloudflare WARP Free и локальной сборки WireGuard-конфигурации.
 
-## Current alpha: 0.7.0
+## Что находится в репозитории
 
-- Minimum Android: 7.0 (API 24)
-- Target SDK: 35
-- Universal APK ABIs: arm64-v8a, armeabi-v7a, x86_64, x86
-- VPN API: Android VpnService
-- Engine: sing-box / libbox 1.14.11
+- index.html — адаптивный сайт и генератор.
+- worker/index.js — Cloudflare Worker API для регистрации WARP.
+- worker/wrangler.toml — настройки публикации Worker.
+- .github/workflows/pages.yml — автоматическая публикация на GitHub Pages.
 
-## Subscription sources
+## 1. Публикация сайта
 
-The app combines six built-in subscription sources and one optional custom URL:
+1. Открой Settings → Pages в репозитории.
+2. В разделе Build and deployment выбери Source: GitHub Actions.
+3. После коммита workflow Pages опубликует сайт по адресу:
+   https://novavpnfree.github.io/NOVA-WARP-GENERATOR/
 
-1. NOVA — https://raw.githubusercontent.com/novavpnfree/Nova-vpn/main/happ.txt
-2. Pizduk SUB — https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub
-3. Pizduk WL — https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl
-4. Pizduk WL AUTO — https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl.auto
-5. Pizduk SUB AUTO — https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub.auto
-6. VlessForu — https://sub.vlessfo.ru/vlessforu/working_configs.txt
+## 2. Развёртывание API Worker
 
-All feeds download in parallel. Each response is capped at 2.5 MB. Profiles from successful sources are merged, duplicate outbound configurations are removed, and the combined server list is capped at 1,200 profiles. A failed source does not prevent other successful sources from being imported. The existing custom subscription URL is included as an extra source unless it duplicates a built-in URL.
+GitHub Pages размещает статические файлы, но не выполняет серверный код. Поэтому генератор использует отдельный небольшой Worker.
 
-The parser accepts supported VLESS, VMess, Trojan, Shadowsocks and Hysteria2 URI profiles, plus compatible VLESS/VMess/Trojan/Shadowsocks outbounds from Xray JSON arrays. Unknown routing outbounds are ignored. Unsupported profiles are counted rather than silently treated as working nodes.
+1. Открой Cloudflare Dashboard → Workers & Pages → Create → Worker.
+2. Создай Worker с именем nova-warp-generator-api.
+3. Открой Edit code и полностью замени содержимое кодом из файла worker/index.js.
+4. Нажми Deploy и скопируй адрес вида https://nova-warp-generator-api.<твой-аккаунт>.workers.dev.
+5. Открой сайт NOVA WARP GENERATOR, вставь адрес в поле Worker URL в блоке «API подключения» и нажми «Сохранить адрес».
 
-### Transport compatibility
+Альтернативно Worker можно опубликовать через Wrangler из папки worker:
 
-The bundled upstream sing-box 1.14.11 core does not support Xray XHTTP/SplitHTTP transport. XHTTP entries from Pizduk and VlessForu feeds are skipped and included in the unsupported count. Legacy Xray Hysteria entries are also not converted by this parser. Compatible TCP/RAW, WebSocket, gRPC, HTTP and HTTPUpgrade entries are translated where their settings are supported.
+    npx wrangler login
+    npx wrangler deploy
 
-Importing a node only means its format was parsed. It does not prove that the server is online, credentials are valid, or Telegram/YouTube will work through it.
+Если адрес сайта изменится, добавь новый origin в массив ALLOWED_ORIGINS файла worker/index.js и разверни Worker повторно.
 
-## Connection and automatic recovery
+## Приватность
 
-- Automatic mode samples up to 48 TCP profiles across the combined list and uses a bounded scan window. The TCP test measures whether a host and port accept a TCP connection; it is not a real VPN ping and does not validate proxy credentials.
-- Manual connection skips the raw TCP prerequisite and starts the selected profile directly.
-- Both automatic and manual connections pass an ordered list of alternate nodes to the VPN service. If the tunnel loses general internet access or Telegram HTTPS endpoints stop responding in two consecutive health rounds, the app attempts the next reserve node.
-- Health checks run endpoint requests concurrently with a bounded total wait. Automatic switching is paused when Android reports that the device has no validated underlying Wi-Fi/mobile network.
-- When no reserve nodes are available, the app cannot switch to another server.
+1. Браузер создаёт X25519-ключевую пару через Web Crypto.
+2. На Worker отправляется только открытый (публичный) ключ и тип устройства.
+3. Worker обращается к клиентскому endpoint регистрации WARP.
+4. Worker возвращает только адреса интерфейса, публичный ключ Peer и endpoint. Токен регистрации и учётные данные отбрасываются.
+5. Приватный ключ и готовый .conf формируются в браузере. Сайт не сохраняет приватный ключ в localStorage и не отправляет его Worker.
 
-## Telegram check limitations
+Адрес Worker хранится в localStorage браузера. Конфигурация остаётся в памяти страницы; скачай файл до закрытия вкладки.
 
-The monitor checks general HTTPS reachability and Telegram web/API domains. This is a useful signal that a selected server may reach Telegram-related infrastructure, but it is **not** a direct MTProto test and cannot guarantee every Telegram app session, data centre, call, or media transfer works. Telegram may be reachable in a browser while a particular Telegram client connection is not.
+## Ограничения
 
-## Server management
+- Регистрация использует клиентский endpoint Cloudflare WARP, применяемый клиентами WARP. Это не публичный стабильный API для сторонних приложений: Cloudflare может изменить его или ограничить частоту регистраций.
+- Создаётся WARP Free. Для WARP+ требуется действующая лицензия.
+- Успешная регистрация не является тестом скорости и не гарантирует доступность из каждой сети.
+- Не запускай массовую генерацию: Cloudflare может ограничить частые регистрации.
+- Worker не является универсальным CORS-прокси: он принимает только один маршрут и только с разрешённого origin сайта.
 
-- Search imported servers by name or protocol.
-- Mark and unmark servers as favorites. Favorites are stored locally.
-- Refresh all six built-in sources and the optional custom source.
-- The combined list is capped at 1,200 profiles to avoid excessive memory and scan time.
+## Ссылки
 
-## Privacy and local data
+- Cloudflare WARP Client: https://developers.cloudflare.com/warp-client/
+- WireGuard Quick Start: https://www.wireguard.com/quickstart/
+- Пример browser-based WARP registration flow: https://github.com/lanrat/wireguard-warp-generator
 
-- The app does not require an account or payment profile in this alpha build.
-- Imported server profiles, favorites and the custom subscription URL are stored locally in app preferences.
-- A local-data control can clear the saved server list, favorites and custom subscription URL while disconnected.
-- Diagnostic reports are copied to the clipboard only after the user presses the copy button.
-- This alpha has no app-side user analytics or account backend. Subscription providers may observe ordinary request metadata when their URL is fetched, and VPN providers may observe connection metadata according to their own policies.
-
-## Holiday mode
-
-The optional Christmas mode adds animated falling snow, a seasonal red/green/gold connection button and a gentle pulse. It is enabled by default and can be toggled from the home screen. Animations pause when the app is backgrounded.
-
-## Diagnostics
-
-The diagnostic action checks HTTPS reachability, Telegram web/API domains, response time and approximate throughput from a small download. The estimate is not a full line-rate speed test.
-
-## Product roadmap
-
-See [FEATURE_ROADMAP_RU.md](FEATURE_ROADMAP_RU.md) for the proposed feature set, implementation stages, retention priorities and infrastructure dependencies.
-
-## Build and testing
-
-GitHub Actions assembles a universal debug APK for all four ABIs and verifies that each ABI contains libbox.so before publishing a prerelease.
-
-CI checks compilation and packaging. It does not replace physical-device testing across Android versions, operators, Wi-Fi networks, and real Telegram client sessions.
+NOVA WARP GENERATOR — независимый проект, не связанный с Cloudflare или WireGuard.
