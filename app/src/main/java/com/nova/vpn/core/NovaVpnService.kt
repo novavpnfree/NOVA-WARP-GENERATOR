@@ -501,6 +501,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         getSharedPreferences("nova_vpn_state", MODE_PRIVATE).edit()
             .putString(EXTRA_STATE, state)
             .putString(EXTRA_MESSAGE, message)
+            .putLong("state_updated_at", System.currentTimeMillis())
             .apply()
 
         sendBroadcast(

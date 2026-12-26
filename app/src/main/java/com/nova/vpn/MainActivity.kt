@@ -1156,11 +1156,20 @@ class MainActivity : Activity() {
 
     private fun waitForEngineReady(timeoutMs: Long): Boolean {
         val prefs = getSharedPreferences(STATE_PREFS, MODE_PRIVATE)
+        val requestStartedAt = prefs.getLong("state_updated_at", 0L)
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
 
         while (workflowActive.get() && System.nanoTime() < deadline) {
-            when (prefs.getString(NovaVpnService.EXTRA_STATE, "").orEmpty()) {
-                "VERIFYING" -> return true
+            val state = prefs.getString(NovaVpnService.EXTRA_STATE, "").orEmpty()
+            val stateUpdatedAt = prefs.getLong("state_updated_at", 0L)
+            when (state) {
+                // NovaVpnService publishes CONNECTED after libbox has started and openTun()
+                // has successfully established Android's TUN. VERIFYING is kept for
+                // compatibility with older service builds; the current service does not
+                // need an HTTPS probe to declare the core ready.
+                "CONNECTED", "VERIFYING" -> {
+                    if (stateUpdatedAt >= requestStartedAt) return true
+                }
                 "ERROR", "DISCONNECTED", "DISCONNECTING" -> return false
             }
             Thread.sleep(100)
