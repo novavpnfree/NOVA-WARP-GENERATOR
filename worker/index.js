@@ -1,33 +1,48 @@
 const ALLOWED_ORIGINS = new Set([
-  "https://novavpnfree.github.io",
-  "http://localhost:8787",
-  "http://127.0.0.1:8787"
+  "https://novavpnfree.github.io"
+  // Для локальной разработки временно добавь:
+  // "http://localhost:8787",
+  // "http://127.0.0.1:8787"
 ]);
 
+// Настройки регистрации Cloudflare WARP.
 const WARP_REGISTER_URL = "https://api.cloudflareclient.com/v0a737/reg";
 const WARP_CLIENT_VERSION = "a-6.30-3596";
 const WARP_USER_AGENT = "okhttp/3.12.1";
-const API_VERSION = "1.2.0";
-const MAX_BODY_BYTES = 4096;
+
+const API_VERSION = "1.3.0";
+const MAX_BODY_BYTES = 2048;
+const UPSTREAM_TIMEOUT_MS = 15000;
 const DEFAULT_PORT = 2408;
 const ALLOWED_PORTS = new Set([2408, 500, 1701, 4500, 854]);
 const ALLOWED_DEVICE_TYPES = new Set(["Android", "Windows", "Linux", "macOS", "iOS"]);
 
-function responseHeaders(origin) {
-  const headers = {
+function securityHeaders() {
+  return {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
+    "Pragma": "no-cache",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
     "Vary": "Origin"
   };
+}
 
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
-    headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
-    headers["Access-Control-Allow-Headers"] = "Content-Type";
-    headers["Access-Control-Max-Age"] = "86400";
+function corsHeaders(origin) {
+  if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+    return {};
   }
 
-  return headers;
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "600"
+  };
+}
+
+function responseHeaders(origin) {
+  return { ...securityHeaders(), ...corsHeaders(origin) };
 }
 
 function json(data, status, origin) {
@@ -49,14 +64,20 @@ function validKey(key) {
   }
 }
 
-// "162.159.192.7:0" -> "162.159.192.7", "engage.cloudflareclient.com:2408" -> "engage.cloudflareclient.com"
-function hostOnly(value) {
+// Достаёт только хост из строк вида "1.2.3.4:0", "[2606:4700::1]:0",
+// "engage.cloudflareclient.com:2408" или голого IPv6 "2606:4700::1".
+function parseHost(value) {
   const s = String(value || "").trim();
+  if (!s) return "";
+
   const bracketed = s.match(/^\[([0-9A-Fa-f:]+)\](?::\d+)?$/);
   if (bracketed) return bracketed[1];
 
-  const parts = s.split(":");
-  return parts.length === 2 ? parts[0] : s;
+  // Одно двоеточие значит host:port. Несколько двоеточий значит голый IPv6.
+  const colons = s.split(":").length - 1;
+  if (colons === 1) return s.slice(0, s.indexOf(":"));
+
+  return s;
 }
 
 function validHost(host) {
@@ -96,6 +117,11 @@ export default {
 
     if (request.method !== "POST") {
       return json({ ok: false, error: "Метод не поддерживается." }, 405, origin);
+    }
+
+    const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
+    if (!contentType.startsWith("application/json")) {
+      return json({ ok: false, error: "Нужен запрос в формате JSON." }, 415, origin);
     }
 
     let payload;
@@ -147,7 +173,7 @@ export default {
     };
 
     let upstream;
-    let data;
+    let text;
 
     try {
       upstream = await fetch(WARP_REGISTER_URL, {
@@ -159,10 +185,10 @@ export default {
           "CF-Client-Version": WARP_CLIENT_VERSION
         },
         body: JSON.stringify(warpPayload),
-        signal: AbortSignal.timeout(20000)
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
       });
 
-      data = await upstream.json();
+      text = await upstream.text();
     } catch (_) {
       return json({
         ok: false,
@@ -170,8 +196,22 @@ export default {
       }, 502, origin);
     }
 
-    if (!upstream.ok || !data || data.success === false) {
-      const detail = data && data.errors && data.errors[0] && data.errors[0].message;
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch (_) {
+      data = null;
+    }
+
+    if (!data) {
+      return json({
+        ok: false,
+        error: "Cloudflare вернул не JSON (HTTP " + upstream.status + "). Возможно, изменилась версия регистрации или клиента."
+      }, upstream.status === 429 ? 429 : 502, origin);
+    }
+
+    if (!upstream.ok || data.success === false) {
+      const detail = data.errors && data.errors[0] && data.errors[0].message;
       return json({
         ok: false,
         error: detail
@@ -185,7 +225,7 @@ export default {
     const peer = (config.peers || [])[0] || {};
     const addresses = iface.addresses || {};
     const endpointInfo = peer.endpoint || {};
-    const endpointHost = hostOnly(endpointInfo.v4) || hostOnly(endpointInfo.host);
+    const endpointHost = parseHost(endpointInfo.v4) || parseHost(endpointInfo.host);
 
     if (!peer.public_key || !validHost(endpointHost) || !addresses.v4) {
       return json({
@@ -194,11 +234,10 @@ export default {
       }, 502, origin);
     }
 
-    // Never return Cloudflare's registration token or other account secrets.
+    // Возвращаем только то, что нужно для конфига.
+    // Токен, id и дата регистрации остаются на сервере.
     return json({
       ok: true,
-      id: data.id || null,
-      created: data.created || null,
       addresses: {
         v4: addresses.v4 || null,
         v6: addresses.v6 || null
