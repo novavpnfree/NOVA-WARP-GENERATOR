@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://novavpnfree.github.io; font-src 'self'; connect-src 'self' https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#090711">
 <meta name="description" content="NOVA WARP GENERATOR — создай конфигурацию Cloudflare WARP в несколько нажатий.">
 <meta property="og:type" content="website">
@@ -328,7 +330,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 
 
-/* High-visibility Amnezia warning */
+/* High-visibility Amnezia warning (не используется в текущей версии, оставлено для совместимости стилей) */
 .amnezia-warning{
  position:relative;display:flex;flex-direction:column;gap:9px;
  margin:18px 0 14px;padding:17px 17px 16px 20px;
@@ -447,10 +449,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   </select><small>Выбери профиль или впиши адреса вручную ниже.</small></div>
   <div class="field"><label for="dns">Свои DNS-адреса</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="1.1.1.1, 1.0.0.1"><small>До шести IP-адресов IPv4/IPv6 через запятую. DoH-ссылки сюда не вставляются.</small></div>
   <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
+  <div class="field"><label for="endpointPort">Порт сервера</label><select id="endpointPort"><option value="2408" selected>2408 · Стандартный</option><option value="500">500</option><option value="1701">1701</option><option value="4500">4500</option><option value="854">854</option></select><small>Если не подключается, создай регистрацию с другим портом.</small></div>
  </div>
  <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Полный туннель направляет весь IP-трафик через WARP.</small></div></div>
- <div class="compat-note"><span class="compat-mark">i</span><div><b>Формат профиля</b><p>Этот генератор создаёт стандартный Cloudflare WARP / WireGuard. Параметры других VPN-протоколов нельзя подставлять в этот файл без совместимого сервера и клиента.</p></div></div>
- <div class="amnezia-warning" role="note"><b>ВАЖНО!</b><span>если не подключается впн опять вставьте сыллку в amnezia vpn и нажмите кнопку «Включить обфускацию WireGuard»</span></div> <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и разрешаю создать новую регистрацию WARP.</span></label>
+ <div class="compat-note"><span class="compat-mark">!</span><div><b>Не подключается?</b><p>Смени порт сервера и создай регистрацию заново. Обычный WireGuard не поддерживает «мусорные» пакеты: обфускация требует клиента AmneziaWG и другого конфига.</p></div></div>
+ <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и разрешаю создать новую регистрацию WARP.</span></label>
  <button class="primary" id="generate"><span id="generateLabel">✦ СОЗДАТЬ WARP-КОНФИГ</span></button>
  <div class="tip"><strong>Важно:</strong> генератор создаёт регистрацию WARP Free, а не WARP+. Новая регистрация создаётся при каждом успешном запуске. Не публикуй полученный файл: в нём находится приватный ключ.</div>
  <div class="msg" id="message" role="status" aria-live="polite"></div>
@@ -488,7 +491,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="card-head"><div><h2>Полезные ссылки</h2><p class="sub">Документация и исходный код.</p></div></div>
   <div class="source"><div><b>Cloudflare WARP</b><small>Официальная документация</small></div><a href="https://developers.cloudflare.com/warp-client/" target="_blank" rel="noopener">Открыть ↗</a></div>
   <div class="source"><div><b>WireGuard</b><small>Установка и импорт конфигов</small></div><a href="https://www.wireguard.com/install/" target="_blank" rel="noopener">Открыть ↗</a></div>
-
  </section>
 </aside>
 </main>
@@ -499,9 +501,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 "use strict";
 const DEFAULT_API="https://nova-warp-generator-api.ivanbabov14.workers.dev";
 const STORE="nova_warp_api_url_v2";
+const HISTORY_KEY="nova_warp_history_v2";
+const PORTS=[2408,500,1701,4500,854];
+const DEFAULT_PORT=2408;
 const $=id=>document.getElementById(id);
 let configText="",fileName="NOVA-WARP.conf",busy=false,privateKeyVisible=false;
-const HISTORY_KEY="nova_warp_history_v2";
 
 function showMessage(message,type){const el=$("message");el.textContent=message;el.className="msg show "+type;}
 function setFlow(step){
@@ -526,7 +530,8 @@ function renderHistory(){
   const icon=document.createElement("span");icon.className="history-icon";icon.textContent="◈";
   const details=document.createElement("span");
   const title=document.createElement("b");title.textContent=(entry.device||"Устройство")+" · "+(entry.dnsName||"DNS");
-  const sub=document.createElement("small");sub.textContent=new Date(entry.created).toLocaleString("ru-RU")+" · MTU "+entry.mtu;
+  const sub=document.createElement("small");
+  sub.textContent=new Date(entry.created).toLocaleString("ru-RU")+" · MTU "+entry.mtu+" · порт "+(entry.port||DEFAULT_PORT);
   details.append(title,sub);button.append(icon,details);
   button.addEventListener("click",()=>{
    $("deviceType").value=entry.device||"Android";
@@ -536,6 +541,7 @@ function renderHistory(){
    $("dnsPreset").value=match?match.value:"";
    $("keepalive").value=String(entry.keepalive||25);
    $("routes").value=entry.routes||"0.0.0.0/0, ::/0";
+   $("endpointPort").value=String(PORTS.includes(entry.port)?entry.port:DEFAULT_PORT);
    showMessage("Параметры истории загружены. Создай новую регистрацию, чтобы получить новый ключ.","info");
    $("generate").scrollIntoView({behavior:"smooth",block:"center"});
   });
@@ -551,7 +557,8 @@ function saveHistory(){
   dns:$("dns").value,
   dnsName:selected?selected.textContent.trim():"Свой DNS",
   keepalive:Number($("keepalive").value),
-  routes:$("routes").value
+  routes:$("routes").value,
+  port:Number($("endpointPort").value)
  };
  const entries=[entry,...readHistory()].slice(0,10);
  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(entries));}catch(_){}
@@ -616,13 +623,18 @@ async function createKeyPair(){
  if(rawPublic.length!==32||rawPublic.some((byte,index)=>byte!==publicBytes[index]))throw new Error("Пара ключей X25519 не прошла внутреннюю проверку.");
  return {publicKey:bytesToBase64(publicBytes),privateKey:bytesToBase64(privateBytes)};
 }
-async function registerDevice(publicKey,deviceType){
+async function registerDevice(publicKey,deviceType,endpointPort){
  const url=getApi()+"/api/register";
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),28000);
  let response;
  try{
-  response=await fetch(url,{method:"POST",mode:"cors",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:$("terms").checked}),signal:controller.signal});
+  response=await fetch(url,{
+   method:"POST",mode:"cors",credentials:"omit",cache:"no-store",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:$("terms").checked,endpointPort:endpointPort}),
+   signal:controller.signal
+  });
  }catch(error){
   if(error&&error.name==="AbortError")throw new Error("Worker не ответил за 28 секунд. Попробуй ещё раз.");
   throw new Error("Не удалось связаться с Worker. Проверь адрес API и то, что Worker опубликован.");
@@ -634,26 +646,8 @@ async function registerDevice(publicKey,deviceType){
  return data;
 }
 function validBase64Key(value){
- if(typeof value!=="string"||! /^[A-Za-z0-9+/]{43}=$/.test(value))return false;
+ if(typeof value!=="string"||!/^[A-Za-z0-9+/]{43}=$/.test(value))return false;
  try{return atob(value).length===32;}catch(_){return false;}
-}
-function normalizeAddress(value,prefix,label){
- const raw=String(value||"").trim();
- if(!raw)throw new Error("Cloudflare не вернул адрес "+label+".");
- const parts=raw.split("/");
- const ip=parts[0];
- if(parts.length>2)throw new Error("Cloudflare вернул некорректный адрес "+label+".");
- if(prefix===32){
-  const octets=ip.split(".");
-  if(octets.length!==4||octets.some(part=>!/^\d{1,3}$/.test(part)||Number(part)>255))throw new Error("Cloudflare вернул некорректный IPv4-адрес.");
- }else if(!/^[0-9a-fA-F:]+$/.test(ip)||!ip.includes(":"))throw new Error("Cloudflare вернул некорректный IPv6-адрес.");
- if(parts.length===2&&!/^\d{1,3}$/.test(parts[1]))throw new Error("Cloudflare вернул некорректную маску адреса.");
- return raw.includes("/")?raw:raw+"/"+prefix;
-}
-function validEndpoint(endpoint){
- const value=String(endpoint||"").trim();
- const match=value.match(/^(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+\]):(\d{1,5})$/);
- return !!match&&Number(match[1])>0&&Number(match[1])<=65535;
 }
 function validIPv4(value){
  const parts=value.split(".");
@@ -667,6 +661,30 @@ function validIPv6(value){
  if(groups.some(group=>group.length>4))return false;
  return compressed?groups.length<8:groups.length===8;
 }
+function validHost(host){
+ if(typeof host!=="string"||!host)return false;
+ if(host.includes(":"))return /^[0-9A-Fa-f:]+$/.test(host);
+ return /^[A-Za-z0-9.-]{1,253}$/.test(host);
+}
+function normalizeAddress(value,prefix,label){
+ const raw=String(value||"").trim();
+ if(!raw)throw new Error("Cloudflare не вернул адрес "+label+".");
+ const parts=raw.split("/");
+ const ip=parts[0];
+ if(parts.length>2)throw new Error("Cloudflare вернул некорректный адрес "+label+".");
+ if(prefix===32){
+  if(!validIPv4(ip))throw new Error("Cloudflare вернул некорректный IPv4-адрес.");
+ }else if(!validIPv6(ip))throw new Error("Cloudflare вернул некорректный IPv6-адрес.");
+ if(parts.length===2&&!/^\d{1,3}$/.test(parts[1]))throw new Error("Cloudflare вернул некорректную маску адреса.");
+ return raw.includes("/")?raw:raw+"/"+prefix;
+}
+function formatEndpoint(endpoint){
+ const host=String(endpoint.host||"");
+ const port=Number(endpoint.port);
+ if(!validHost(host))throw new Error("Cloudflare вернул некорректный адрес сервера.");
+ if(!PORTS.includes(port))throw new Error("Порт сервера не поддерживается.");
+ return host.includes(":")?"["+host+"]:"+port:host+":"+port;
+}
 function normalizeDns(value){
  const servers=String(value||"").split(",").map(item=>item.trim()).filter(Boolean);
  if(!servers.length)throw new Error("Укажи хотя бы один DNS-сервер.");
@@ -679,7 +697,7 @@ function normalizeDns(value){
 function buildConfig(key,data){
  const addresses=data.addresses||{},peer=data.peer||{};
  if(!validBase64Key(peer.publicKey))throw new Error("Cloudflare вернул некорректный публичный ключ сервера.");
- if(!validEndpoint(data.endpoint))throw new Error("Cloudflare вернул некорректный адрес сервера.");
+ const endpoint=formatEndpoint(data.endpoint||{});
  const addressList=[normalizeAddress(addresses.v4,32,"IPv4")];
  if(addresses.v6)addressList.push(normalizeAddress(addresses.v6,128,"IPv6"));
  const lines=[
@@ -692,7 +710,7 @@ function buildConfig(key,data){
   "[Peer]",
   "PublicKey = "+peer.publicKey,
   "AllowedIPs = "+$("routes").value,
-  "Endpoint = "+data.endpoint
+  "Endpoint = "+endpoint
  ];
  const keepalive=Number($("keepalive").value);
  if(keepalive>0)lines.push("PersistentKeepalive = "+keepalive);
@@ -700,7 +718,7 @@ function buildConfig(key,data){
 }
 async function generate(){
  if(busy)return;
- if(!$("terms").checked){showMessage("Поставь галочку, чтобы подтвердить условия Cloudflare.", "error");$("terms").focus();return;}
+ if(!$("terms").checked){showMessage("Поставь галочку, чтобы подтвердить условия Cloudflare.","error");$("terms").focus();return;}
  try{normalizeApi(getApi());normalizeDns($("dns").value);}catch(error){showMessage(error.message,"error");return;}
  busy=true;
  $("generate").disabled=true;
@@ -709,14 +727,15 @@ async function generate(){
  showMessage("Создаём ключ на устройстве и регистрируем его в Cloudflare…","info");
  try{
   const key=await createKeyPair();
-  const registration=await registerDevice(key.publicKey,$("deviceType").value);
+  const port=Number($("endpointPort").value)||DEFAULT_PORT;
+  const registration=await registerDevice(key.publicKey,$("deviceType").value,port);
   const result=buildConfig(key,registration);
   configText=result;
   const now=new Date();
   fileName="NOVA-WARP-"+now.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z")+".conf";
   privateKeyVisible=false;
   renderConfigPreview();
-  $("resultMeta").textContent="WireGuard · WARP Free · "+now.toLocaleString("ru-RU")+(registration.id?" · ID "+registration.id:"");
+  $("resultMeta").textContent="WireGuard · WARP Free · порт "+port+" · "+now.toLocaleString("ru-RU");
   $("result").classList.add("show");
   launchHolidayConfetti();
   setFlow(3);
@@ -799,9 +818,10 @@ $("generate").addEventListener("click",generate);
 $("deviceType").addEventListener("change",()=>setFlow(1));
 $("dnsPreset").addEventListener("change",()=>{$("dns").value=$("dnsPreset").value;setFlow(2);});
 $("dns").addEventListener("input",()=>setFlow(2));
+$("endpointPort").addEventListener("change",()=>setFlow(2));
 $("toggleKeyVisibility").addEventListener("click",()=>{privateKeyVisible=!privateKeyVisible;renderConfigPreview();});
 $("connectedYes").addEventListener("click",()=>{$("connectFeedback").textContent="Отлично. Сохрани файл в надёжном месте и не передавай приватный ключ другим людям.";$("connectFeedback").classList.add("show");});
-$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Проверь, что клиент поддерживает стандартный WireGuard, затем проверь дату и время устройства, выбранный DNS, AllowedIPs и MTU. Если интерфейс сообщает об ошибке импорта, пришли только текст ошибки — не отправляй конфиг или ключ.";$("connectFeedback").classList.add("show");});
+$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Попробуй создать регистрацию с другим портом сервера. Затем проверь дату и время устройства, выбранный DNS, AllowedIPs и MTU. Если клиент сообщает об ошибке импорта, пришли только текст ошибки — не отправляй конфиг или ключ.";$("connectFeedback").classList.add("show");});
 $("clearHistory").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(_){}renderHistory();showMessage("История очищена. Ключи и файлы история не хранит.","info");});
 $("saveApi").addEventListener("click",saveApi);
 $("resetApi").addEventListener("click",resetApi);
