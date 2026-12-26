@@ -104,6 +104,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:1/-1}}
 @media(max-width:560px){.shell{width:calc(100% - 22px);padding-top:13px}.top{margin-bottom:32px}.brand{font-size:11px}.logo{width:40px;height:40px;border-radius:13px}.status-pill{font-size:9px;padding:7px 9px}.top-link{display:none}.hero h1{font-size:43px}.hero p{font-size:12px}.card{padding:16px;border-radius:19px}.grid{gap:9px}.field select,.field input{padding:10px;font-size:12px}.side{grid-template-columns:1fr}.side .card:last-child{grid-column:auto}.output{min-height:205px}.footer{justify-content:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* NOVA liquid-glass motion layer */
+body{background-color:#080611;background-image:radial-gradient(ellipse at 10% -10%,rgba(117,67,180,.42),transparent 38%),radial-gradient(ellipse at 96% 22%,rgba(86,48,142,.32),transparent 34%),radial-gradient(ellipse at 48% 110%,rgba(74,42,132,.22),transparent 44%),linear-gradient(145deg,#080611,#100a1b 52%,#080611);background-size:150% 150%;animation:ambientDrift 24s ease-in-out infinite alternate}
+body:after{content:"";position:fixed;z-index:-1;inset:-18%;pointer-events:none;opacity:.42;filter:blur(76px);background:radial-gradient(ellipse at 28% 28%,rgba(180,125,255,.34),transparent 25%),radial-gradient(ellipse at 76% 63%,rgba(89,115,255,.2),transparent 24%),radial-gradient(ellipse at 56% 88%,rgba(235,142,255,.16),transparent 20%);animation:orbFloat 26s ease-in-out infinite alternate}
+.card{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(142deg,rgba(55,42,78,.54),rgba(20,16,34,.70) 46%,rgba(15,12,26,.78));border:1px solid rgba(224,202,255,.19);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 22px 70px rgba(0,0,0,.42),0 0 36px rgba(145,99,224,.075);backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%);transition:border-color .28s,transform .28s,box-shadow .28s}
+.card:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 4%,rgba(255,255,255,.055) 23%,transparent 42%),radial-gradient(ellipse at 12% 0%,rgba(209,174,255,.13),transparent 42%);opacity:.8}
+.card:hover{border-color:rgba(210,178,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 28px 82px rgba(0,0,0,.48),0 0 42px rgba(145,99,224,.12)}
+.logo{box-shadow:0 8px 28px #a879ff55,0 0 24px rgba(191,147,255,.24);animation:logoBreathe 5s ease-in-out infinite}
+.hero h1{text-shadow:0 0 42px rgba(180,134,255,.19);background-size:180% auto;animation:titleGlow 9s ease-in-out infinite alternate}
+.tags span,.status-pill,.top-link,.mini{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.primary{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(105deg,#eadbff,#b18aff 46%,#e6a4ff);background-size:200% 100%;box-shadow:0 12px 32px rgba(157,103,235,.25),inset 0 1px 0 rgba(255,255,255,.55);animation:buttonSheen 8s ease-in-out infinite}
+.primary:after{content:"";position:absolute;z-index:-1;top:-80%;left:-42%;width:30%;height:260%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.48),transparent);animation:buttonSweep 6.5s ease-in-out infinite}
+.btn,.api-state,.options,.result,.source,.stat{backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+.step .num{box-shadow:0 0 18px rgba(171,125,255,.13)}
+.result.show{animation:resultAppear .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ambientDrift{0%{background-position:0% 20%}100%{background-position:100% 80%}}
+@keyframes orbFloat{0%{transform:translate3d(-2%,1%,0) scale(.96)}100%{transform:translate3d(3%,-2%,0) scale(1.06)}}
+@keyframes logoBreathe{0%,100%{filter:saturate(1);transform:translateY(0)}50%{filter:saturate(1.18);transform:translateY(-2px)}}
+@keyframes titleGlow{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@keyframes buttonSheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes buttonSweep{0%,68%{left:-45%;opacity:0}78%{opacity:.9}100%{left:125%;opacity:0}}
+@keyframes resultAppear{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(hover:hover){.card:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){body,body:after,.logo,.hero h1,.primary,.primary:after{animation:none!important}.card,.primary{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -124,12 +149,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  <div class="grid">
   <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
   <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · Совместимый</option><option value="1320">1320 · Сбалансированный</option><option value="1420">1420 · Стандартный</option></select></div>
-  <div class="field"><label for="dnsPreset">DNS-пресет</label><select id="dnsPreset"><option value="1.1.1.1, 1.0.0.1" selected>Cloudflare IPv4</option><option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare IPv4 + IPv6</option><option value="8.8.8.8, 8.8.4.4">Google DNS</option><option value="9.9.9.9, 149.112.112.112">Quad9 DNS</option></select></div>
-  <div class="field"><label for="dns">Свой DNS</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="1.1.1.1, 1.0.0.1"><small>Можно указать IPv4 или IPv6 через запятую.</small></div>
+  <div class="field"><label for="dnsPreset">DNS-пресеты</label><select id="dnsPreset">
+   <option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option>
+   <option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option>
+   <option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option>
+   <option value="77.88.8.8, 77.88.8.1, 2a02:6b8::feed:0ff, 2a02:6b8:0:1::feed:0ff">Яндекс · Базовый</option>
+   <option value="77.88.8.88, 77.88.8.2, 2a02:6b8::feed:bad, 2a02:6b8:0:1::feed:bad">Яндекс · Безопасный</option>
+   <option value="77.88.8.7, 77.88.8.3, 2a02:6b8::feed:a11, 2a02:6b8:0:1::feed:a11">Яндекс · Семейный</option>
+   <option value="9.9.9.9, 149.112.112.112, 2620:fe::fe, 2620:fe::9">Quad9 · Защита от угроз</option>
+   <option value="9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10">Quad9 · Без фильтра угроз</option>
+   <option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard · Блокировка рекламы</option>
+   <option value="94.140.14.15, 94.140.15.16, 2a10:50c0::bad1:ff, 2a10:50c0::bad2:ff">AdGuard · Семейный</option>
+   <option value="94.140.14.140, 94.140.14.141, 2a10:50c0::1:ff, 2a10:50c0::2:ff">AdGuard · Без фильтрации</option>
+  </select><small>Выбери профиль или впиши адреса вручную ниже.</small></div>
+  <div class="field"><label for="dns">Свои DNS-адреса</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="1.1.1.1, 1.0.0.1"><small>До четырёх IP-адресов IPv4/IPv6 через запятую. DoH-ссылки сюда не вставляются.</small></div>
   <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
  </div>
  <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Полный туннель направляет весь IP-трафик через WARP.</small></div></div>
- <div class="options"><div class="options-title">AmneziaWG — важная совместимость</div><div class="fine" style="margin-top:0">Этот генератор регистрирует устройство в Cloudflare WARP и создаёт обычный WireGuard-конфиг. AWG 1.0, 1.5, 2.0 и 3.1 — отдельные версии протокола: для них нужен собственный AWG-сервер той же версии. Простое добавление строки AWG в WARP-файл не сделает его совместимым. Поэтому текущий файл не будет ошибочно помечаться как AWG.</div><div class="source"><div><b>Версии AWG и совместимость</b><small>Официальная инструкция Amnezia</small></div><a href="https://docs.amnezia.org/documentation/instructions/new-amneziawg-selfhosted/" target="_blank" rel="noopener">Подробнее ↗</a></div></div>
+ <div class="options"><div class="options-title">Формат подключения</div><div class="fine" style="margin-top:0">Этот генератор создаёт Cloudflare WARP в формате обычного WireGuard. AWG 3.1 требует совместимого сервера и клиентского формата; Cloudflare WARP не является сервером AmneziaWG. Поэтому сайт не подставляет фиктивные AWG-параметры, которые могут сделать файл нерабочим.</div><div class="source"><div><b>Версии AWG и совместимость</b><small>Официальная инструкция Amnezia</small></div><a href="https://docs.amnezia.org/documentation/instructions/new-amneziawg-selfhosted/" target="_blank" rel="noopener">Подробнее ↗</a></div></div>
  <label class="terms"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия использования Cloudflare</a> и разрешаю создать новую регистрацию WARP.</span></label>
  <button class="primary" id="generate"><span id="generateLabel">✦ СОЗДАТЬ WARP-КОНФИГ</span></button>
  <div class="tip"><strong>Важно:</strong> генератор создаёт регистрацию WARP Free, а не WARP+. Новая регистрация создаётся при каждом успешном запуске. Не публикуй полученный файл: в нём находится приватный ключ.</div>
