@@ -1,71 +1,94 @@
 # NOVA WARP GENERATOR
 
-Адаптивный сайт для создания новой регистрации Cloudflare WARP Free и локальной сборки WireGuard-конфигурации.
+Адаптивный генератор конфигураций Cloudflare WARP Free в формате WireGuard. Интерфейс работает на GitHub Pages, регистрация устройства выполняется отдельным Cloudflare Worker.
 
-## Файлы проекта
-
-- `index.html` — сайт и генератор конфигурации.
-- `worker/index.js` — серверная часть для регистрации устройства в Cloudflare WARP.
-- `worker/wrangler.toml` — настройки Cloudflare Worker.
-- `.nojekyll` — отключает обработку сайта Jekyll.
-
-## Публикация сайта на GitHub Pages
-
-Сайт — обычный статический HTML, поэтому для него не нужен GitHub Actions. Публикация выполняется непосредственно из ветки `main`.
-
-1. Открой репозиторий **Settings → Pages**.
-2. В поле **Source** выбери **Deploy from a branch**.
-3. В поле **Branch** выбери `main`.
-4. В папке выбери `/ (root)`.
-5. Нажми **Save**.
-
-После публикации сайт будет доступен по адресу:
+## Сайт
 
 https://novavpnfree.github.io/NOVA-WARP-GENERATOR/
 
-Если GitHub показывает сообщение о сборке, подожди несколько минут и обнови страницу Pages.
+## Что умеет сайт
 
-## Настройка API для генератора
+- Создаёт новую пару X25519 в браузере.
+- Отправляет Worker только публичный ключ, выбранную платформу и подтверждение условий.
+- Получает параметры регистрации Cloudflare WARP.
+- Собирает WireGuard-конфиг прямо в браузере.
+- Позволяет скопировать конфиг или скачать файл \`.conf\`.
+- Поддерживает Android, Windows, Linux, macOS и iOS.
+- Позволяет выбрать MTU, DNS, Keepalive и Allowed IPs.
+- Адаптируется под телефоны и компьютеры без внешних библиотек и тяжёлых изображений.
 
-GitHub Pages не запускает серверный JavaScript. Для регистрации WARP нужен отдельный Cloudflare Worker.
+## Уже настроенный Worker
 
-1. Открой Cloudflare Dashboard → Workers & Pages.
-2. Создай Worker с именем `nova-warp-generator-api`.
-3. Открой редактор кода Worker.
-4. Полностью замени код содержимым файла `worker/index.js`.
+В сайт заранее добавлен адрес NOVA Worker:
+
+\`\`\`text
+https://nova-warp-generator-api.ivanbabov14.workers.dev
+\`\`\`
+
+Открывай сайт и используй генератор. Менять адрес нужно только при переносе API на другой Worker. Введённый адрес сохраняется локально в браузере.
+
+## Файлы проекта
+
+- \`index.html\` — сайт, интерфейс и генератор WireGuard-конфигурации.
+- \`favicon.svg\` — значок NOVA.
+- \`manifest.webmanifest\` — параметры установки сайта на поддерживаемые устройства.
+- \`worker/index.js\` — API регистрации Cloudflare WARP.
+- \`worker/wrangler.toml\` — настройки Cloudflare Worker.
+- \`.nojekyll\` — отключает обработку сайта Jekyll.
+
+## Публикация GitHub Pages
+
+1. Открой **Settings → Pages**.
+2. В **Source** выбери **Deploy from a branch**.
+3. В **Branch** выбери \`main\`.
+4. В каталоге выбери \`/ (root)\`.
+5. Нажми **Save**.
+
+GitHub Pages публикует обычные статические файлы из корня ветки \`main\`.
+
+## Cloudflare Worker
+
+Сайт уже указывает на действующий Worker. Если нужно пересоздать или обновить API:
+
+1. Открой Cloudflare Dashboard → **Workers & Pages**.
+2. Открой Worker с именем \`nova-warp-generator-api\`.
+3. Нажми **Edit code**.
+4. Полностью замени содержимое редактора файлом \`worker/index.js\`.
 5. Нажми **Deploy**.
-6. Скопируй адрес Worker вида `https://имя.аккаунт.workers.dev`.
-7. Открой опубликованный сайт, вставь адрес в поле **Worker URL** и нажми **Сохранить адрес**.
 
-Можно развернуть Worker через Wrangler из папки `worker`:
+В Worker доступны:
+- \`GET /health\` — проверка состояния API.
+- \`POST /api/register\` — регистрация WARP.
 
-```bash
+Разрешённый origin сайта: \`https://novavpnfree.github.io\`. Если адрес GitHub Pages изменится, обнови \`ALLOWED_ORIGINS\` и повторно опубликуй Worker.
+
+Альтернативное развертывание через Wrangler из каталога \`worker\`:
+
+\`\`\`bash
 npx wrangler login
 npx wrangler deploy
-```
+\`\`\`
 
-Если адрес сайта изменится, добавь его origin в список `ALLOWED_ORIGINS` в `worker/index.js` и повторно разверни Worker.
+## Приватность и безопасность
 
-## Приватность
+- Приватный ключ генерируется локально в браузере.
+- Приватный ключ не отправляется Worker и не сохраняется в localStorage.
+- Приватный ключ включается в итоговый файл WireGuard, поэтому сам файл нужно хранить как секрет.
+- Worker не возвращает токен регистрации Cloudflare.
+- CORS ограничивает браузерные запросы разрешёнными origin, но сам по себе не является аутентификацией API.
 
-- Приватный X25519-ключ создаётся в браузере.
-- На Worker отправляется только публичный ключ и выбранный тип устройства.
-- Worker обращается к endpoint регистрации Cloudflare.
-- Токен регистрации не возвращается браузеру.
-- Готовый WireGuard-конфиг собирается локально и не сохраняется сайтом на сервере.
+## Ограничения
 
-## Важные ограничения
+- Используется клиентский endpoint Cloudflare WARP; это не публичный стабильный API. Cloudflare может изменить его или ограничить запросы.
+- Генератор создаёт регистрацию WARP Free. WARP+ не предоставляется.
+- Каждая успешная генерация создаёт отдельную регистрацию.
+- Успешная регистрация не гарантирует конкретную скорость или доступность во всех сетях.
+- Не публикуй готовые конфигурации: они содержат приватный ключ.
 
-- Используется клиентский endpoint Cloudflare WARP; это не публичный стабильный API, и Cloudflare может менять его или ограничивать частоту запросов.
-- Генератор создаёт регистрацию WARP Free. Он не предоставляет WARP+.
-- Не запускай массовую генерацию регистраций.
-- Успешная регистрация не гарантирует определённую скорость или доступность во всех сетях.
-- Не публикуй созданный конфиг: он содержит приватный ключ WireGuard.
-
-## Ссылки
+## Документация
 
 - Cloudflare WARP: https://developers.cloudflare.com/warp-client/
-- WireGuard: https://www.wireguard.com/quickstart/
-- Исходный код проекта: https://github.com/novavpnfree/NOVA-WARP-GENERATOR
+- WireGuard: https://www.wireguard.com/
+- GitHub: https://github.com/novavpnfree/NOVA-WARP-GENERATOR
 
 NOVA WARP GENERATOR — независимый проект, не связанный с Cloudflare или WireGuard.
