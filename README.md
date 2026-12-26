@@ -1,60 +1,71 @@
 # NOVA WARP GENERATOR
 
-Веб-сайт для регистрации нового устройства Cloudflare WARP Free и локальной сборки WireGuard-конфигурации.
+Адаптивный сайт для создания новой регистрации Cloudflare WARP Free и локальной сборки WireGuard-конфигурации.
 
-## Что находится в репозитории
+## Файлы проекта
 
-- index.html — адаптивный сайт и генератор.
-- worker/index.js — Cloudflare Worker API для регистрации WARP.
-- worker/wrangler.toml — настройки публикации Worker.
-- .github/workflows/pages.yml — автоматическая публикация на GitHub Pages.
+- `index.html` — сайт и генератор конфигурации.
+- `worker/index.js` — серверная часть для регистрации устройства в Cloudflare WARP.
+- `worker/wrangler.toml` — настройки Cloudflare Worker.
+- `.nojekyll` — отключает обработку сайта Jekyll.
 
-## 1. Публикация сайта
+## Публикация сайта на GitHub Pages
 
-1. Открой Settings → Pages в репозитории.
-2. В разделе Build and deployment выбери Source: GitHub Actions.
-3. После коммита workflow Pages опубликует сайт по адресу:
-   https://novavpnfree.github.io/NOVA-WARP-GENERATOR/
+Сайт — обычный статический HTML, поэтому для него не нужен GitHub Actions. Публикация выполняется непосредственно из ветки `main`.
 
-## 2. Развёртывание API Worker
+1. Открой репозиторий **Settings → Pages**.
+2. В поле **Source** выбери **Deploy from a branch**.
+3. В поле **Branch** выбери `main`.
+4. В папке выбери `/ (root)`.
+5. Нажми **Save**.
 
-GitHub Pages размещает статические файлы, но не выполняет серверный код. Поэтому генератор использует отдельный небольшой Worker.
+После публикации сайт будет доступен по адресу:
 
-1. Открой Cloudflare Dashboard → Workers & Pages → Create → Worker.
-2. Создай Worker с именем nova-warp-generator-api.
-3. Открой Edit code и полностью замени содержимое кодом из файла worker/index.js.
-4. Нажми Deploy и скопируй адрес вида https://nova-warp-generator-api.<твой-аккаунт>.workers.dev.
-5. Открой сайт NOVA WARP GENERATOR, вставь адрес в поле Worker URL в блоке «API подключения» и нажми «Сохранить адрес».
+https://novavpnfree.github.io/NOVA-WARP-GENERATOR/
 
-Альтернативно Worker можно опубликовать через Wrangler из папки worker:
+Если GitHub показывает сообщение о сборке, подожди несколько минут и обнови страницу Pages.
 
-    npx wrangler login
-    npx wrangler deploy
+## Настройка API для генератора
 
-Если адрес сайта изменится, добавь новый origin в массив ALLOWED_ORIGINS файла worker/index.js и разверни Worker повторно.
+GitHub Pages не запускает серверный JavaScript. Для регистрации WARP нужен отдельный Cloudflare Worker.
+
+1. Открой Cloudflare Dashboard → Workers & Pages.
+2. Создай Worker с именем `nova-warp-generator-api`.
+3. Открой редактор кода Worker.
+4. Полностью замени код содержимым файла `worker/index.js`.
+5. Нажми **Deploy**.
+6. Скопируй адрес Worker вида `https://имя.аккаунт.workers.dev`.
+7. Открой опубликованный сайт, вставь адрес в поле **Worker URL** и нажми **Сохранить адрес**.
+
+Можно развернуть Worker через Wrangler из папки `worker`:
+
+```bash
+npx wrangler login
+npx wrangler deploy
+```
+
+Если адрес сайта изменится, добавь его origin в список `ALLOWED_ORIGINS` в `worker/index.js` и повторно разверни Worker.
 
 ## Приватность
 
-1. Браузер создаёт X25519-ключевую пару через Web Crypto.
-2. На Worker отправляется только открытый (публичный) ключ и тип устройства.
-3. Worker обращается к клиентскому endpoint регистрации WARP.
-4. Worker возвращает только адреса интерфейса, публичный ключ Peer и endpoint. Токен регистрации и учётные данные отбрасываются.
-5. Приватный ключ и готовый .conf формируются в браузере. Сайт не сохраняет приватный ключ в localStorage и не отправляет его Worker.
+- Приватный X25519-ключ создаётся в браузере.
+- На Worker отправляется только публичный ключ и выбранный тип устройства.
+- Worker обращается к endpoint регистрации Cloudflare.
+- Токен регистрации не возвращается браузеру.
+- Готовый WireGuard-конфиг собирается локально и не сохраняется сайтом на сервере.
 
-Адрес Worker хранится в localStorage браузера. Конфигурация остаётся в памяти страницы; скачай файл до закрытия вкладки.
+## Важные ограничения
 
-## Ограничения
-
-- Регистрация использует клиентский endpoint Cloudflare WARP, применяемый клиентами WARP. Это не публичный стабильный API для сторонних приложений: Cloudflare может изменить его или ограничить частоту регистраций.
-- Создаётся WARP Free. Для WARP+ требуется действующая лицензия.
-- Успешная регистрация не является тестом скорости и не гарантирует доступность из каждой сети.
-- Не запускай массовую генерацию: Cloudflare может ограничить частые регистрации.
-- Worker не является универсальным CORS-прокси: он принимает только один маршрут и только с разрешённого origin сайта.
+- Используется клиентский endpoint Cloudflare WARP; это не публичный стабильный API, и Cloudflare может менять его или ограничивать частоту запросов.
+- Генератор создаёт регистрацию WARP Free. Он не предоставляет WARP+.
+- Не запускай массовую генерацию регистраций.
+- Успешная регистрация не гарантирует определённую скорость или доступность во всех сетях.
+- Не публикуй созданный конфиг: он содержит приватный ключ WireGuard.
 
 ## Ссылки
 
-- Cloudflare WARP Client: https://developers.cloudflare.com/warp-client/
-- WireGuard Quick Start: https://www.wireguard.com/quickstart/
-- Пример browser-based WARP registration flow: https://github.com/lanrat/wireguard-warp-generator
+- Cloudflare WARP: https://developers.cloudflare.com/warp-client/
+- WireGuard: https://www.wireguard.com/quickstart/
+- Исходный код проекта: https://github.com/novavpnfree/NOVA-WARP-GENERATOR
 
 NOVA WARP GENERATOR — независимый проект, не связанный с Cloudflare или WireGuard.
