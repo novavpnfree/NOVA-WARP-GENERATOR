@@ -5,6 +5,13 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 const WARP_REGISTER_URL = "https://api.cloudflareclient.com/v0a737/reg";
+const WARP_CLIENT_VERSION = "a-6.30-3596";
+const WARP_USER_AGENT = "okhttp/3.12.1";
+const API_VERSION = "1.2.0";
+const MAX_BODY_BYTES = 4096;
+const DEFAULT_PORT = 2408;
+const ALLOWED_PORTS = new Set([2408, 500, 1701, 4500, 854]);
+const ALLOWED_DEVICE_TYPES = new Set(["Android", "Windows", "Linux", "macOS", "iOS"]);
 
 function responseHeaders(origin) {
   const headers = {
@@ -42,6 +49,22 @@ function validKey(key) {
   }
 }
 
+// "162.159.192.7:0" -> "162.159.192.7", "engage.cloudflareclient.com:2408" -> "engage.cloudflareclient.com"
+function hostOnly(value) {
+  const s = String(value || "").trim();
+  const bracketed = s.match(/^\[([0-9A-Fa-f:]+)\](?::\d+)?$/);
+  if (bracketed) return bracketed[1];
+
+  const parts = s.split(":");
+  return parts.length === 2 ? parts[0] : s;
+}
+
+function validHost(host) {
+  if (typeof host !== "string" || !host) return false;
+  if (host.includes(":")) return /^[0-9A-Fa-f:]+$/.test(host);
+  return /^[A-Za-z0-9.-]{1,253}$/.test(host);
+}
+
 export default {
   async fetch(request) {
     const origin = request.headers.get("Origin") || "";
@@ -58,12 +81,12 @@ export default {
       });
     }
 
-    // Lightweight status route used by the NOVA website.
     if (url.pathname === "/health" && request.method === "GET") {
       return json({
         ok: true,
         service: "NOVA WARP GENERATOR API",
-        version: "1.1.0"
+        version: API_VERSION,
+        ports: Array.from(ALLOWED_PORTS)
       }, 200, origin);
     }
 
@@ -79,7 +102,7 @@ export default {
     try {
       const raw = await request.text();
 
-      if (raw.length > 4096) {
+      if (raw.length > MAX_BODY_BYTES) {
         return json({ ok: false, error: "Слишком большой запрос." }, 413, origin);
       }
 
@@ -88,15 +111,19 @@ export default {
       return json({ ok: false, error: "Некорректный JSON." }, 400, origin);
     }
 
-    const publicKey = payload && payload.publicKey;
-    const deviceType = payload && payload.deviceType;
-    const allowedDeviceTypes = new Set(["Android", "Windows", "Linux", "macOS", "iOS"]);
+    if (!payload || typeof payload !== "object") {
+      return json({ ok: false, error: "Некорректный запрос." }, 400, origin);
+    }
+
+    const publicKey = payload.publicKey;
+    const deviceType = payload.deviceType;
+    const port = payload.endpointPort === undefined ? DEFAULT_PORT : Number(payload.endpointPort);
 
     if (!validKey(publicKey)) {
       return json({ ok: false, error: "Публичный ключ WireGuard имеет неверный формат." }, 400, origin);
     }
 
-    if (!allowedDeviceTypes.has(deviceType)) {
+    if (!ALLOWED_DEVICE_TYPES.has(deviceType)) {
       return json({ ok: false, error: "Неизвестный тип устройства." }, 400, origin);
     }
 
@@ -104,12 +131,18 @@ export default {
       return json({ ok: false, error: "Не подтверждено принятие условий Cloudflare." }, 400, origin);
     }
 
+    if (!ALLOWED_PORTS.has(port)) {
+      return json({ ok: false, error: "Этот порт не поддерживается WARP. Выбери 2408, 500, 1701, 4500 или 854." }, 400, origin);
+    }
+
     const warpPayload = {
       key: publicKey,
       install_id: "",
+      fcm_token: "",
       warp_enabled: true,
       tos: new Date().toISOString(),
       type: deviceType,
+      model: "PC",
       locale: "ru_RU"
     };
 
@@ -120,8 +153,10 @@ export default {
       upstream = await fetch(WARP_REGISTER_URL, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
+          "Content-Type": "application/json; charset=UTF-8",
+          "Accept": "application/json",
+          "User-Agent": WARP_USER_AGENT,
+          "CF-Client-Version": WARP_CLIENT_VERSION
         },
         body: JSON.stringify(warpPayload),
         signal: AbortSignal.timeout(20000)
@@ -148,10 +183,11 @@ export default {
     const config = data.config || {};
     const iface = config.interface || {};
     const peer = (config.peers || [])[0] || {};
-    const endpoint = peer.endpoint && peer.endpoint.host;
     const addresses = iface.addresses || {};
+    const endpointInfo = peer.endpoint || {};
+    const endpointHost = hostOnly(endpointInfo.v4) || hostOnly(endpointInfo.host);
 
-    if (!peer.public_key || !endpoint || !addresses.v4) {
+    if (!peer.public_key || !validHost(endpointHost) || !addresses.v4) {
       return json({
         ok: false,
         error: "Cloudflare вернул неполные параметры туннеля."
@@ -170,7 +206,10 @@ export default {
       peer: {
         publicKey: peer.public_key
       },
-      endpoint: endpoint
+      endpoint: {
+        host: endpointHost,
+        port: port
+      }
     }, 200, origin);
   }
 };
