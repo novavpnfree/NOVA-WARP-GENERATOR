@@ -91,8 +91,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .api-box h3{margin:0 0 5px;font-size:12px}
 .api-box p{font-size:10px;color:var(--muted);margin:0 0 10px}
 .api-box .field input{font-size:11px}
-.api-actions{display:flex;gap:7px;margin-top:9px}
-.api-actions .btn{flex:1}
+.api-actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.api-actions .btn{flex:1 1 95px}
 .api-state{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff05;margin-top:10px;color:#bdb1d0;font-size:10px}
 .api-state .status-dot{flex:0 0 auto;margin-top:4px}
 .fine{font-size:10px;color:#8d849d;line-height:1.6;margin-top:12px}
@@ -151,7 +151,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="card-head"><div><h2>Подключение API</h2><p class="sub">Адрес твоего Worker уже добавлен.</p></div><span class="mini">CLOUDFLARE</span></div>
   <div class="api-box"><h3>Worker URL</h3><p>Адрес используется для регистрации. Его можно изменить, если ты развернёшь другой Worker.</p>
    <div class="field"><label for="apiUrl">Адрес API</label><input id="apiUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://имя.workers.dev"></div>
-   <div class="api-actions"><button class="btn purple" id="saveApi">Сохранить</button><button class="btn" id="resetApi">Вернуть мой адрес</button></div>
+   <div class="api-actions"><button class="btn purple" id="saveApi">Сохранить</button><button class="btn" id="checkApi">Проверить API</button><button class="btn" id="resetApi">Вернуть мой адрес</button></div>
   </div>
   <div class="api-state" id="apiState"><i class="status-dot"></i><span>Адрес Worker сохранён в настройках сайта.</span></div>
   <p class="fine">На Worker отправляется только публичный ключ, выбранное устройство и подтверждение условий. Приватный ключ остаётся в браузере.</p>
@@ -312,6 +312,35 @@ function saveApi(){
   showMessage("Адрес Worker сохранён. Можно создавать конфигурацию.","ok");
  }catch(error){showMessage(error.message||"Не удалось сохранить адрес.","error");}
 }
+async function checkApi(){
+ const button=$("checkApi");
+ button.disabled=true;
+ const oldLabel=button.textContent;
+ button.textContent="Проверяем…";
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),10000);
+ try{
+  const response=await fetch(getApi()+"/health",{method:"GET",mode:"cors",credentials:"omit",cache:"no-store",headers:{"Accept":"application/json"},signal:controller.signal});
+  let data=null;
+  try{data=await response.json();}catch(_){}
+  if(response.status===404||(data&&data.error==="Маршрут не найден.")){
+   throw new Error("В Worker ещё старая версия. Открой Cloudflare → Worker → Edit code, вставь актуальный файл worker/index.js из GitHub и нажми Deploy.");
+  }
+  if(!response.ok||!data||data.ok!==true){
+   throw new Error(data&&data.error?data.error:"Worker вернул неожиданный ответ.");
+  }
+  updateApiState("Worker отвечает · версия "+(data.version||"OK"),true);
+  showMessage("Связь с NOVA API работает. Можно генерировать конфиг.","ok");
+ }catch(error){
+  const message=error&&error.name==="AbortError"?"Worker не ответил за 10 секунд.":(error&&error.message?error.message:"Не удалось проверить API. Проверь Worker URL и CORS.");
+  updateApiState("Проверка API не пройдена.",false);
+  showMessage(message,"error");
+ }finally{
+  clearTimeout(timeout);
+  button.disabled=false;
+  button.textContent=oldLabel;
+ }
+}
 function resetApi(){
  try{localStorage.removeItem(STORE);}catch(_){}
  $("apiUrl").value=DEFAULT_API;
@@ -340,6 +369,7 @@ function downloadConfig(){
 $("generate").addEventListener("click",generate);
 $("saveApi").addEventListener("click",saveApi);
 $("resetApi").addEventListener("click",resetApi);
+$("checkApi").addEventListener("click",checkApi);
 $("copy").addEventListener("click",copyConfig);
 $("download").addEventListener("click",downloadConfig);
 const initialApi=getApi();
