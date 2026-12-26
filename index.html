@@ -129,18 +129,70 @@ body:after{content:"";position:fixed;z-index:0;inset:-18%;pointer-events:none;op
 @media(hover:hover){.card:hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){body,body:after,.logo,.hero h1,.primary,.primary:after{animation:none!important}.card,.primary{transition:none!important}}
 
+
+/* NOVA WINTER 2027 — visible lightweight holiday effects */
+body{background-color:#080611;background-image:radial-gradient(ellipse at 12% 0%,rgba(90,72,153,.42),transparent 37%),radial-gradient(ellipse at 90% 28%,rgba(54,115,157,.23),transparent 33%),radial-gradient(ellipse at 50% 100%,rgba(108,53,139,.28),transparent 42%),linear-gradient(145deg,#080a18,#100b20 55%,#08131c);background-size:160% 160%;animation:winterAurora 20s ease-in-out infinite alternate}
+body:after{content:"";position:fixed;z-index:0;inset:-15%;pointer-events:none;opacity:.35;filter:blur(70px);background:radial-gradient(ellipse at 24% 24%,rgba(155,184,255,.34),transparent 24%),radial-gradient(ellipse at 78% 46%,rgba(112,227,221,.20),transparent 24%),radial-gradient(ellipse at 54% 84%,rgba(202,143,255,.21),transparent 24%);animation:auroraFloat 18s ease-in-out infinite alternate}
+.shell{z-index:1}
+.snowfall{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.snowfall span{position:absolute;top:-12vh;left:var(--x);font-size:var(--s);color:rgba(239,247,255,.8);text-shadow:0 0 12px rgba(177,213,255,.75);opacity:0;animation:snowDrop var(--t) linear var(--d) infinite;will-change:transform}
+.snowfall span:nth-child(1){--x:4%;--s:17px;--t:13s;--d:-8s}
+.snowfall span:nth-child(2){--x:11%;--s:11px;--t:17s;--d:-3s}
+.snowfall span:nth-child(3){--x:18%;--s:20px;--t:19s;--d:-12s}
+.snowfall span:nth-child(4){--x:26%;--s:13px;--t:15s;--d:-6s}
+.snowfall span:nth-child(5){--x:34%;--s:16px;--t:18s;--d:-1s}
+.snowfall span:nth-child(6){--x:42%;--s:10px;--t:14s;--d:-10s}
+.snowfall span:nth-child(7){--x:51%;--s:18px;--t:20s;--d:-4s}
+.snowfall span:nth-child(8){--x:59%;--s:12px;--t:16s;--d:-13s}
+.snowfall span:nth-child(9){--x:67%;--s:19px;--t:21s;--d:-7s}
+.snowfall span:nth-child(10){--x:75%;--s:13px;--t:15s;--d:-2s}
+.snowfall span:nth-child(11){--x:83%;--s:17px;--t:18s;--d:-11s}
+.snowfall span:nth-child(12){--x:91%;--s:12px;--t:14s;--d:-5s}
+.snowfall span:nth-child(13){--x:97%;--s:16px;--t:22s;--d:-15s}
+.snowfall span:nth-child(14){--x:30%;--s:9px;--t:12s;--d:-9s}
+.snowfall span:nth-child(15){--x:71%;--s:10px;--t:17s;--d:-14s}
+.snowfall span:nth-child(16){--x:47%;--s:14px;--t:19s;--d:-16s}
+@keyframes snowDrop{0%{transform:translate3d(0,-10vh,0) rotate(0);opacity:0}8%{opacity:.8}55%{transform:translate3d(28px,55vh,0) rotate(180deg);opacity:.75}92%{opacity:.5}100%{transform:translate3d(-22px,115vh,0) rotate(360deg);opacity:0}}
+.holiday-garland{position:absolute;top:0;left:0;right:0;height:14px;z-index:2;pointer-events:none;display:flex;justify-content:space-around;align-items:flex-start;border-top:1px solid rgba(191,218,255,.22);border-radius:50% 50% 0 0}
+.holiday-garland:before{content:"";position:absolute;top:-1px;left:0;right:0;height:20px;border-bottom:1px solid rgba(189,213,244,.26);border-radius:0 0 50% 50%}
+.holiday-garland i{width:7px;height:11px;margin-top:7px;border-radius:50% 50% 45% 45%;background:#c7edff;box-shadow:0 0 9px #a6dcff,0 0 19px rgba(143,202,255,.7);animation:garlandGlow 2.4s ease-in-out infinite alternate}
+.holiday-garland i:nth-child(3n){background:#f2c1ff;box-shadow:0 0 9px #e2aaff,0 0 18px #d19aff;animation-delay:-.8s}
+.holiday-garland i:nth-child(3n+1){background:#b7f5d9;box-shadow:0 0 9px #9df1c9,0 0 18px #82dfb3;animation-delay:-1.4s}
+.card{background:linear-gradient(145deg,rgba(42,47,73,.74),rgba(18,23,41,.74) 50%,rgba(24,15,42,.76));border:1px solid rgba(218,232,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 70px rgba(0,0,0,.38),0 0 34px rgba(141,189,255,.09);backdrop-filter:blur(28px) saturate(165%);-webkit-backdrop-filter:blur(28px) saturate(165%)}
+.card:before{background:linear-gradient(118deg,transparent 6%,rgba(255,255,255,.09) 24%,transparent 43%),radial-gradient(ellipse at 12% 0%,rgba(197,225,255,.18),transparent 44%)}
+.hero h1{background-image:linear-gradient(100deg,#fff 8%,#cce7ff 36%,#dfc4ff 68%,#c0ffe9);background-size:200% auto;animation:winterTitle 7s ease-in-out infinite alternate;text-shadow:0 0 34px rgba(169,218,255,.22)}
+.eyebrow{color:#cce6ff;text-shadow:0 0 15px rgba(146,200,255,.32)}
+.primary{background:linear-gradient(105deg,#e9f6ff,#c2d7ff 38%,#d7bbff 72%,#c4ffeb);background-size:220% 100%;box-shadow:0 12px 32px rgba(135,177,255,.25),inset 0 1px 0 rgba(255,255,255,.75);animation:winterButton 7s ease-in-out infinite}
+.primary:after{content:"";position:absolute;z-index:-1;top:-80%;left:-48%;width:28%;height:260%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:winterSweep 5.8s ease-in-out infinite}
+.status-pill.ready .status-dot{box-shadow:0 0 9px #83efc4}
+.options,.api-box,.stat,.source,.api-state,.result{background:rgba(223,235,255,.045);border-color:rgba(205,224,255,.17)}
+@keyframes winterAurora{0%{background-position:0% 20%}100%{background-position:100% 80%}}
+@keyframes auroraFloat{0%{transform:translate3d(-2%,1%,0) scale(.94)}100%{transform:translate3d(3%,-2%,0) scale(1.06)}}
+@keyframes winterTitle{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@keyframes winterButton{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes winterSweep{0%,70%{left:-48%;opacity:0}80%{opacity:1}100%{left:130%;opacity:0}}
+@keyframes garlandGlow{from{opacity:.48;filter:brightness(.8)}to{opacity:1;filter:brightness(1.5)}}
+@media(max-width:560px){.snowfall span:nth-child(n+10){display:none}.holiday-garland i{width:5px;height:8px}.card{backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}}
+@media(prefers-reduced-motion:reduce){body,body:after,.snowfall span,.holiday-garland i,.hero h1,.primary,.primary:after{animation:none!important}.snowfall{display:none}}
+
 </style>
 </head>
 <body>
+<div class="snowfall" aria-hidden="true">
+ <span>❄</span><span>✦</span><span>❅</span><span>❄</span><span>✧</span><span>❅</span>
+ <span>❄</span><span>✦</span><span>❅</span><span>❄</span><span>✧</span><span>❅</span>
+ <span>❄</span><span>✦</span><span>❅</span><span>❄</span>
+</div>
+<div class="holiday-garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="shell">
 <header class="top">
  <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18 12 4l7 14h-4l-3-6-3 6H5Z" fill="currentColor"/><path d="M8 18h8" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg></div><div>NOVA WARP<small>CONFIG GENERATOR</small></div></div>
  <div class="top-right"><div class="status-pill" id="apiBadge"><i class="status-dot"></i><span id="apiBadgeText">API НАСТРОЕН</span></div><a class="top-link" href="https://github.com/novavpnfree/NOVA-WARP-GENERATOR" target="_blank" rel="noopener">GitHub ↗</a></div>
 </header>
 <section class="hero">
- <div class="eyebrow">Private key stays on your device</div>
+ <div class="eyebrow">❄ NOVA WINTER EDITION · 2027 ❄</div>
  <h1>WARP.<br>БЕЗ ЛИШНИХ ШАГОВ.</h1>
- <p>Создай новую регистрацию Cloudflare WARP и получи WireGuard-конфигурацию. Ключ генерируется в браузере — на сервер уходит только публичная часть.</p>
+ <p>Зимний выпуск NOVA: настрой DNS и параметры профиля. Приватный ключ создаётся на твоём устройстве.</p>
  <div class="tags"><span>Локальная генерация ключа</span><span>WARP Free</span><span>Экспорт .conf</span><span>Удобно на телефоне</span></div>
 </section>
 <main class="layout">
@@ -150,7 +202,8 @@ body:after{content:"";position:fixed;z-index:0;inset:-18%;pointer-events:none;op
   <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
   <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · Совместимый</option><option value="1320">1320 · Сбалансированный</option><option value="1420">1420 · Стандартный</option></select></div>
   <div class="field"><label for="dnsPreset">DNS-пресеты</label><select id="dnsPreset">
-   <option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option>
+   <option value="77.88.8.8, 77.88.8.1, 2a02:6b8::feed:0ff, 2a02:6b8:0:1::feed:0ff" selected>Яндекс · Базовый (рекомендованный)</option>
+   <option value="1.1.1.1, 1.0.0.1">Cloudflare · IPv4</option>
    <option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option>
    <option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option>
    <option value="77.88.8.8, 77.88.8.1, 2a02:6b8::feed:0ff, 2a02:6b8:0:1::feed:0ff">Яндекс · Базовый</option>
@@ -162,7 +215,7 @@ body:after{content:"";position:fixed;z-index:0;inset:-18%;pointer-events:none;op
    <option value="94.140.14.15, 94.140.15.16, 2a10:50c0::bad1:ff, 2a10:50c0::bad2:ff">AdGuard · Семейный</option>
    <option value="94.140.14.140, 94.140.14.141, 2a10:50c0::1:ff, 2a10:50c0::2:ff">AdGuard · Без фильтрации</option>
   </select><small>Выбери профиль или впиши адреса вручную ниже.</small></div>
-  <div class="field"><label for="dns">Свои DNS-адреса</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="1.1.1.1, 1.0.0.1"><small>До четырёх IP-адресов IPv4/IPv6 через запятую. DoH-ссылки сюда не вставляются.</small></div>
+  <div class="field"><label for="dns">Свои DNS-адреса</label><input id="dns" type="text" value="77.88.8.8, 77.88.8.1, 2a02:6b8::feed:0ff, 2a02:6b8:0:1::feed:0ff" spellcheck="false" autocomplete="off" placeholder="1.1.1.1, 1.0.0.1"><small>До четырёх IP-адресов IPv4/IPv6 через запятую. DoH-ссылки сюда не вставляются. DNS не снимает блокировки сайтов.</small></div>
   <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
  </div>
  <div class="options"><div class="options-title">Маршрутизация</div><div class="field"><label for="routes">Allowed IPs</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select><small>Полный туннель направляет весь IP-трафик через WARP.</small></div></div>
@@ -302,7 +355,7 @@ function validEndpoint(endpoint){
 }
 function validIPv4(value){
  const parts=value.split(".");
- return parts.length===4&&parts.every(part=>/^\\d{1,3}$/.test(part)&&Number(part)>=0&&Number(part)<=255);
+ return parts.length===4&&parts.every(part=>/^\d{1,3}$/.test(part)&&Number(part)>=0&&Number(part)<=255);
 }
 function validIPv6(value){
  if(!value.includes(":")||/[^0-9a-fA-F:]/.test(value))return false;
