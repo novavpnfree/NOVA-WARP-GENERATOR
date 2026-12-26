@@ -51,14 +51,33 @@ import javax.net.ssl.HttpsURLConnection
 
 class MainActivity : Activity() {
 
+    private data class SubscriptionSource(val title: String, val url: String)
+    private data class SubscriptionLoad(
+        val source: SubscriptionSource,
+        val profiles: List<ServerProfile>,
+        val invalidCount: Int,
+        val unsupportedCount: Int,
+        val error: String? = null
+    )
+
     companion object {
         private const val VPN_PERMISSION_REQUEST = 7401
         private const val PREFS = "nova_vpn"
         private const val STATE_PREFS = "nova_vpn_state"
         private const val KEY_SUBSCRIPTION_URL = "subscription_url"
         private const val KEY_PROFILES = "profiles"
+        private const val MAX_SUBSCRIPTION_BYTES = 2_500_000
+        private const val MAX_TOTAL_PROFILES = 1200
         private const val DEFAULT_SUBSCRIPTION =
             "https://raw.githubusercontent.com/novavpnfree/Nova-vpn/main/happ.txt"
+        private val BUILT_IN_SUBSCRIPTIONS = listOf(
+            SubscriptionSource("NOVA", DEFAULT_SUBSCRIPTION),
+            SubscriptionSource("Pizduk SUB", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub"),
+            SubscriptionSource("Pizduk WL", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl"),
+            SubscriptionSource("Pizduk WL AUTO", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/wl.auto"),
+            SubscriptionSource("Pizduk SUB AUTO", "https://raw.githubusercontent.com/PizdukMod/PizdukVPN/refs/heads/main/sub.auto"),
+            SubscriptionSource("VlessForu", "https://sub.vlessfo.ru/vlessforu/working_configs.txt")
+        )
         private const val TCP_TIMEOUT_MS = 520
         private const val SCAN_LIMIT_MS = 2600L
         private const val MAX_CONNECTION_ATTEMPTS = 8
@@ -81,6 +100,7 @@ class MainActivity : Activity() {
     private val workflowActive = AtomicBoolean(false)
 
     private lateinit var subscriptionInput: EditText
+    private lateinit var subscriptionSourcesText: TextView
     private lateinit var serverSearchInput: EditText
     private lateinit var serverSpinner: Spinner
     private lateinit var statusText: TextView
@@ -393,8 +413,18 @@ class MainActivity : Activity() {
                 android.text.InputType.TYPE_TEXT_VARIATION_URI
         }
         subscriptionCard.addView(subscriptionInput, fullWidth())
+        subscriptionSourcesText = label(
+            "6 источников: NOVA · Pizduk SUB · Pizduk WL · Pizduk WL AUTO · Pizduk SUB AUTO · VlessForu",
+            9f,
+            muted
+        ).apply {
+            gravity = Gravity.START
+            maxLines = 4
+            setLineSpacing(dp(2).toFloat(), 1f)
+        }
+        subscriptionCard.addView(subscriptionSourcesText, margins(top = 9))
 
-        refreshButton = button("↻  ОБНОВИТЬ СПИСОК СЕРВЕРОВ", 11f).apply {
+        refreshButton = button("↻  ОБНОВИТЬ ВСЕ ПОДПИСКИ", 11f).apply {
             background = glassButtonBackground()
             minHeight = dp(50)
             setOnClickListener { refreshSubscription() }
@@ -533,60 +563,181 @@ class MainActivity : Activity() {
             return
         }
 
-        val source = subscriptionInput.text.toString().trim()
-        if (source.isBlank()) {
-            showVpnState("ERROR", "Укажи ссылку на подписку.")
+        val customUrl = subscriptionInput.text.toString().trim()
+        if (customUrl.isNotBlank() &&
+            !customUrl.startsWith("https://", ignoreCase = true) &&
+            !customUrl.startsWith("http://", ignoreCase = true)
+        ) {
+            showVpnState("ERROR", "Ссылка дополнительной подписки должна начинаться с http:// или https://.")
             return
         }
 
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-            .putString(KEY_SUBSCRIPTION_URL, source).apply()
+            .putString(KEY_SUBSCRIPTION_URL, customUrl.ifBlank { DEFAULT_SUBSCRIPTION })
+            .apply()
+
+        val sources = (BUILT_IN_SUBSCRIPTIONS + listOfNotNull(
+            customUrl.takeIf { it.isNotBlank() }?.let { SubscriptionSource("Доп. источник", it) }
+        )).distinctBy { it.url.trim() }
 
         setRefreshLoading(true)
-        showVpnState("UPDATING", "Загружаем подписку NOVA VPN…")
+        subscriptionSourcesText.text = "Загружаем ${sources.size} источников параллельно…"
+        showVpnState("UPDATING", "Обновляем NOVA, Pizduk и VlessForu. Серверы будут объединены без дубликатов.")
 
         worker.execute {
-            var connection: HttpURLConnection? = null
+            val executor = Executors.newFixedThreadPool(minOf(6, sources.size).coerceAtLeast(1)) { runnable ->
+                Thread(runnable, "NovaSubscriptionFetch").apply { isDaemon = true }
+            }
+            val completion = ExecutorCompletionService<SubscriptionLoad>(executor)
+            val futures = sources.map { source ->
+                completion.submit(java.util.concurrent.Callable { loadSubscriptionSource(source) })
+            }
+            val loaded = mutableListOf<SubscriptionLoad>()
+            var completedCount = 0
+
             try {
-                connection = (URL(source).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 15000
-                    readTimeout = 20000
-                    instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "NOVA-VPN-Android/0.5")
-                }
-
-                val code = connection.responseCode
-                if (code !in 200..299) throw IllegalStateException("Сервер подписки ответил HTTP " + code)
-
-                val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                val parsed = SubscriptionParser.parse(body)
-                if (parsed.profiles.isEmpty()) {
-                    throw IllegalStateException(
-                        "Не найдено поддерживаемых узлов. Ошибок: " + parsed.invalidCount +
-                            ", неподдерживаемых форматов: " + parsed.unsupportedCount
-                    )
-                }
-
-                runOnUiThread {
-                    profiles = parsed.profiles
-                    saveProfiles()
-                    updateServerSpinner()
-                    countText.text = profiles.size.toString()
-                    latencyText.text = "—"
-                    showVpnState("DISCONNECTED", "Список серверов обновлён. Автовыбор или ручное подключение доступны выше.")
-                    setRefreshLoading(false)
-                }
-            } catch (error: Exception) {
-                runOnUiThread {
-                    showVpnState("ERROR", error.message ?: "Не удалось обновить подписку.")
-                    setRefreshLoading(false)
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(32)
+                while (completedCount < futures.size) {
+                    val remaining = deadline - System.nanoTime()
+                    if (remaining <= 0L) break
+                    val future = completion.poll(remaining, TimeUnit.NANOSECONDS) ?: break
+                    completedCount++
+                    runCatching { future.get() }.getOrNull()?.let(loaded::add)
                 }
             } finally {
-                connection?.disconnect()
+                futures.forEach { it.cancel(true) }
+                executor.shutdownNow()
+            }
+
+            val successful = loaded.filter { it.error == null && it.profiles.isNotEmpty() }
+            val combined = successful
+                .flatMap { sourceLoad ->
+                    sourceLoad.profiles.map { profile ->
+                        profile.copy(name = sourceLoad.source.title + " · " + profile.name)
+                    }
+                }
+                .distinctBy { profileIdentity(it) }
+                .take(MAX_TOTAL_PROFILES)
+
+            if (combined.isEmpty()) {
+                val summary = loaded.joinToString("\n") { result ->
+                    result.source.title + ": " + (result.error ?: "не найдено поддерживаемых узлов")
+                }
+                runOnUiThread {
+                    subscriptionSourcesText.text = "Не удалось загрузить поддерживаемые серверы из источников."
+                    showVpnState("ERROR", "Подписки не обновлены. Предыдущий список серверов сохранён.\n" + summary)
+                    setRefreshLoading(false)
+                }
+                return@execute
+            }
+
+            val failedSources = sources.filter { source ->
+                loaded.none { it.source.url == source.url && it.error == null && it.profiles.isNotEmpty() }
+            }
+            val importedInvalid = successful.sumOf { it.invalidCount }
+            val importedUnsupported = successful.sumOf { it.unsupportedCount }
+            val sourceSummary = successful.joinToString("  ·  ") { result ->
+                result.source.title + ": " + result.profiles.size
+            }
+
+            val message = buildString {
+                append("Импортировано серверов: ")
+                append(combined.size)
+                append(" из ")
+                append(successful.size)
+                append("/")
+                append(sources.size)
+                append(" источников.\n")
+                append(sourceSummary)
+                if (failedSources.isNotEmpty()) {
+                    append("\nНе загрузились: ")
+                    append(failedSources.joinToString(", ") { it.title })
+                }
+                append("\nНевалидных записей: ")
+                append(importedInvalid)
+                append(" · неподдерживаемых протоколов/транспортов: ")
+                append(importedUnsupported)
+                if (combined.size >= MAX_TOTAL_PROFILES) {
+                    append("\nДостигнут лимит списка ")
+                    append(MAX_TOTAL_PROFILES)
+                    append(" серверов для стабильной работы приложения.")
+                }
+                append("\nИсточники обновляются при каждом нажатии «Обновить все подписки».")
+            }
+
+            runOnUiThread {
+                profiles = combined
+                saveProfiles()
+                updateServerSpinner()
+                countText.text = profiles.size.toString()
+                latencyText.text = "—"
+                subscriptionSourcesText.text =
+                    "Успешно: " + successful.size + "/" + sources.size +
+                    " · Серверов: " + combined.size +
+                    if (failedSources.isEmpty()) " · Все источники доступны" else " · Ошибок: " + failedSources.size
+                diagnosticsText.text = message
+                showVpnState(
+                    "DISCONNECTED",
+                    if (failedSources.isEmpty()) {
+                        "Все подписки обновлены. Объединено " + combined.size + " серверов; дубликаты удалены."
+                    } else {
+                        "Часть подписок обновлена. Загружено " + combined.size +
+                            " серверов; недоступные источники перечислены в диагностике."
+                    }
+                )
+                setRefreshLoading(false)
             }
         }
     }
+
+    private fun loadSubscriptionSource(source: SubscriptionSource): SubscriptionLoad {
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = (URL(source.url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 12000
+                readTimeout = 18000
+                instanceFollowRedirects = true
+                useCaches = false
+                setRequestProperty("User-Agent", "NOVA-VPN-Android/0.7")
+            }
+            val code = connection.responseCode
+            if (code !in 200..299) throw IllegalStateException("HTTP " + code)
+
+            val output = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(16 * 1024)
+            var totalBytes = 0
+            connection.inputStream.use { input ->
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    totalBytes += read
+                    if (totalBytes > MAX_SUBSCRIPTION_BYTES) {
+                        throw IllegalStateException("Подписка превышает лимит 2,5 МБ")
+                    }
+                    output.write(buffer, 0, read)
+                }
+            }
+
+            val parsed = SubscriptionParser.parse(String(output.toByteArray(), Charsets.UTF_8))
+            SubscriptionLoad(
+                source = source,
+                profiles = parsed.profiles,
+                invalidCount = parsed.invalidCount,
+                unsupportedCount = parsed.unsupportedCount,
+                error = if (parsed.profiles.isEmpty()) "Поддерживаемые узлы не найдены" else null
+            )
+        } catch (error: Exception) {
+            SubscriptionLoad(source, emptyList(), 0, 0, error.message ?: "Ошибка загрузки")
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    private fun profileIdentity(profile: ServerProfile): String =
+        runCatching {
+            JSONObject(profile.outboundJson).apply { remove("tag") }.toString()
+        }.getOrDefault(profile.outboundJson)
 
     private fun onAutoButtonPressed() {
         animateTap(autoButton)
