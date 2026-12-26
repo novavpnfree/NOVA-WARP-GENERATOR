@@ -939,7 +939,7 @@ class MainActivity : Activity() {
                         continue
                     }
 
-                    val engineReady = waitForEngineReady(9000L)
+                    val engineReady = waitForEngineReady(20000L)
                     if (workflowActive.get() && engineReady) {
                         // The native core has established the tunnel. Do NOT tear it down merely
                         // because an optional HTTPS probe endpoint is slow, filtered or unavailable.
@@ -976,7 +976,18 @@ class MainActivity : Activity() {
                         return@execute
                     }
 
-                    lastFailure = "Ядро не подтвердило запуск сервера " + profile.name + "."
+                    val statePrefs = getSharedPreferences(STATE_PREFS, MODE_PRIVATE)
+                    val serviceState = statePrefs.getString(NovaVpnService.EXTRA_STATE, "").orEmpty()
+                    val serviceMessage = statePrefs.getString(
+                        NovaVpnService.EXTRA_MESSAGE,
+                        "Служба не сообщила причину отказа."
+                    ).orEmpty()
+                    lastFailure = when (serviceState) {
+                        "ERROR" -> profile.name + ": " + serviceMessage
+                        "DISCONNECTED" -> profile.name + ": VPN-служба остановилась до подтверждения запуска."
+                        else -> profile.name + ": истекло время ожидания ядра (20 секунд); последнее состояние: " +
+                            (serviceState.ifBlank { "нет ответа" }) + ". " + serviceMessage
+                    }
                     stopVpnAndWait()
                     if (!autoSelect || !workflowActive.get()) break
                 }
@@ -1121,13 +1132,24 @@ class MainActivity : Activity() {
             )
         }
 
+        getSharedPreferences(STATE_PREFS, MODE_PRIVATE).edit()
+            .putString(NovaVpnService.EXTRA_STATE, "CONNECTING")
+            .putString(NovaVpnService.EXTRA_MESSAGE, "Передаём конфигурацию Android VPN-службе…")
+            .putLong("state_updated_at", System.currentTimeMillis())
+            .apply()
+
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent)
             else startService(intent)
             showVpnState("CONNECTING", "Запускаем " + profile.name + "…")
             true
         } catch (error: Exception) {
-            showVpnState("ERROR", error.message ?: "Не удалось запустить VPN-службу.")
+            val message = error.message ?: "Не удалось запустить VPN-службу."
+            getSharedPreferences(STATE_PREFS, MODE_PRIVATE).edit()
+                .putString(NovaVpnService.EXTRA_STATE, "ERROR")
+                .putString(NovaVpnService.EXTRA_MESSAGE, message)
+                .apply()
+            showVpnState("ERROR", message)
             false
         }
     }

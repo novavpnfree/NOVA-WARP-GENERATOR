@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.IpPrefix
 import android.net.NetworkCapabilities
+import android.system.OsConstants
 import android.net.VpnService
 import android.os.Build
 import android.os.Handler
@@ -24,6 +25,10 @@ import io.nekohasekai.libbox.CommandServer
 import io.nekohasekai.libbox.CommandServerHandler
 import io.nekohasekai.libbox.ConnectionOwner
 import io.nekohasekai.libbox.InterfaceUpdateListener
+import io.nekohasekai.libbox.InterfaceTypeCellular
+import io.nekohasekai.libbox.InterfaceTypeEthernet
+import io.nekohasekai.libbox.InterfaceTypeOther
+import io.nekohasekai.libbox.InterfaceTypeWIFI
 import io.nekohasekai.libbox.Libbox
 import io.nekohasekai.libbox.LocalDNSTransport
 import io.nekohasekai.libbox.NeighborUpdateListener
@@ -69,6 +74,24 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    // Android's physical uplink must be tracked separately from the VPN's own TUN.
+    private val networkMonitorLock = Any()
+
+    @Volatile
+    private var defaultInterfaceListener: InterfaceUpdateListener? = null
+
+    @Volatile
+    private var defaultNetworkCallback: ConnectivityManager.NetworkCallback? = null
+
+    @Volatile
+    private var selectedUnderlyingNetwork: android.net.Network? = null
+
+    @Volatile
+    private var ownTunInterfaceName: String? = null
+
+    @Volatile
+    private var lastCoreFailure: String = ""
     private val stopping = AtomicBoolean(false)
     private val setupCompleted = AtomicBoolean(false)
 
@@ -173,15 +196,18 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         startId: Int,
         keepServiceOnFailure: Boolean = false
     ): Boolean {
+        var server: CommandServer? = null
         try {
             closeCoreInternal()
             if (stopping.get()) return false
 
+            Log.i(TAG, "Preparing sing-box core")
             setupLibbox()
             Libbox.checkConfig(config)
+            Log.i(TAG, "Configuration validation passed")
 
-            val server = checkNotNull(Libbox.newCommandServer(this, this)) {
-                "Не удалось создать командный сервер sing-box"
+            server = checkNotNull(Libbox.newCommandServer(this, this)) {
+                "sing-box: не удалось создать CommandServer"
             }
             commandServer = server
             server.start()
@@ -191,42 +217,50 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                 includePackage = EmptyStringIterator
                 excludePackage = EmptyStringIterator
             }
+
+            // Match the upstream sing-box Android lifecycle: starting the service/TUN
+            // is separate from optional reachability probes. Do not reject a valid TUN
+            // just because a CDN or Telegram HTTPS endpoint is slow or filtered.
             server.startOrReloadService(config, overrides)
 
-            // A running sing-box service is not proof that the proxy carries traffic.
-            publishState("CONNECTING", "Туннель создан. Проверяем интернет и Telegram через него…")
-            val health = checkTunnelAndTelegram()
-            if (!health.internetReachable) {
-                throw IllegalStateException(
-                    "Туннель создан, но HTTPS-трафик через сервер не проходит. Проверяем следующий сервер."
-                )
-            }
-            if (!health.telegramReachable) {
-                throw IllegalStateException(
-                    "Интернет проходит, но Telegram HTTPS-узлы недоступны через этот сервер. Проверяем следующий сервер."
-                )
-            }
-
-            if (!stopping.get() && commandServer === server) {
-                activeConfig = config
-                publishState("VERIFYING", "Интернет и Telegram HTTPS подтверждены через VPN.")
-                val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-                manager.notify(NOTIFICATION_ID, buildNotification("VPN активен · трафик проверен"))
-                startHealthMonitor()
-                return true
-            }
-            return false
-        } catch (error: Throwable) {
-            Log.e(TAG, "VPN start/traffic verification failed", error)
-            closeCoreInternal()
-            if (keepServiceOnFailure) {
-                Log.w(TAG, "Rejected failover candidate: " + (error.message ?: error.javaClass.simpleName))
+            if (stopping.get() || commandServer !== server) {
+                Log.w(TAG, "Core startup superseded before readiness")
                 return false
             }
+
+            lastCoreFailure = ""
+            activeConfig = config
+            Log.i(TAG, "sing-box service and Android TUN started")
+            publishState(
+                "CONNECTED",
+                "Ядро sing-box запущено, TUN создан. Проверяем интернет и Telegram в фоне."
+            )
+
+            val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(NOTIFICATION_ID, buildNotification("VPN работает · проверяем трафик"))
+            startHealthMonitor()
+            return true
+        } catch (error: Throwable) {
+            val detail = error.message ?: error.javaClass.simpleName
+            lastCoreFailure = detail
+            Log.e(TAG, "VPN core startup failed: " + detail, error)
+
+            if (server != null && commandServer === server) {
+                closeCoreInternal()
+            } else {
+                runCatching { tunnelDescriptor?.close() }
+                tunnelDescriptor = null
+            }
+
+            if (keepServiceOnFailure) {
+                Log.w(TAG, "Failover candidate rejected: " + detail)
+                return false
+            }
+
             if (!stopping.get()) {
                 stopping.set(true)
                 mainHandler.post {
-                    publishState("ERROR", error.message ?: "Ошибка запуска или проверки трафика sing-box")
+                    publishState("ERROR", "Ошибка запуска sing-box: " + detail)
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf(startId)
                 }
@@ -260,7 +294,7 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                             ", telegramHttps=" + health.telegramReachable +
                             ", streak=" + healthFailureStreak
                     )
-                    if (healthFailureStreak >= 2) {
+                    if (healthFailureStreak >= 3) {
                         val reason = when {
                             !health.internetReachable && !health.telegramReachable ->
                                 "Две проверки подряд не подтвердили доступ к интернету и Telegram."
@@ -273,8 +307,8 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                     }
                 }
             },
+            6L,
             12L,
-            10L,
             TimeUnit.SECONDS
         )
     }
@@ -373,19 +407,19 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
                         activeConfig = candidateConfig
                         publishState(
                             "CONNECTED",
-                            "NOVA автоматически сменила сервер на " + candidateName +
-                                ". Проверка Telegram и интернета продолжается в фоне."
+                            "NOVA переключила туннель на " + candidateName +
+                                ". Продолжается фоновая проверка интернет-доступа и Telegram."
                         )
                         connected = true
                         break
                     }
-                    Log.w(TAG, "Fallback startup failed for " + candidateName)
+                    Log.w(TAG, "Fallback startup failed for " + candidateName + ": " + lastCoreFailure)
                 }
 
                 if (!connected && !stopping.get()) {
                     publishState(
                         "ERROR",
-                        "Резервные серверы не смогли поднять туннель. Открой приложение и запусти новый автовыбор."
+                        "Все резервные узлы отклонены ядром. Последняя ошибка: " + lastCoreFailure
                     )
                     mainHandler.post {
                         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -546,10 +580,29 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         healthTask = null
         healthExecutor.shutdownNow()
         healthProbeExecutor.shutdownNow()
-        runCatching {
-            coreExecutor.execute { closeCoreInternal() }
-            coreExecutor.shutdown()
-        }.onFailure { Log.w(TAG, "Shutdown core executor: " + it.message) }
+
+        try {
+            coreExecutor.submit {
+                closeCoreInternal()
+                synchronized(networkMonitorLock) {
+                    val callback = defaultNetworkCallback
+                    defaultNetworkCallback = null
+                    if (callback != null) {
+                        runCatching {
+                            (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager)
+                                .unregisterNetworkCallback(callback)
+                        }
+                    }
+                    defaultInterfaceListener?.let { runCatching { it.close() } }
+                    defaultInterfaceListener = null
+                    selectedUnderlyingNetwork = null
+                }
+            }.get(5, TimeUnit.SECONDS)
+        } catch (error: Exception) {
+            Log.w(TAG, "Timed out while closing sing-box core", error)
+        } finally {
+            coreExecutor.shutdownNow()
+        }
         super.onDestroy()
     }
 
@@ -593,11 +646,17 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
     override fun autoDetectInterfaceControl(fd: Int) {
         if (!protect(fd)) {
-            Log.w(TAG, "Failed to protect outbound socket fd=" + fd)
+            val message = "Android не смог защитить исходящий сокет от VPN-петли (fd=" + fd + ")"
+            Log.e(TAG, message)
+            throw IllegalStateException(message)
         }
     }
 
     override fun openTun(options: TunOptions): Int {
+        if (VpnService.prepare(this) != null) {
+            error("Android не выдал разрешение VPN-службе")
+        }
+        refreshUnderlyingNetwork()
         val builder = Builder()
             .setSession("NOVA VPN")
             .setMtu(options.mtu.coerceIn(1280, 9000))
@@ -704,13 +763,217 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
         error("Process owner lookup is not configured")
     }
 
-    override fun startDefaultInterfaceMonitor(listener: InterfaceUpdateListener) = Unit
+    override fun startDefaultInterfaceMonitor(listener: InterfaceUpdateListener) {
+        synchronized(networkMonitorLock) {
+            runCatching {
+                defaultNetworkCallback?.let {
+                    (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(it)
+                }
+            }
+            defaultInterfaceListener?.let { previous ->
+                if (previous !== listener) runCatching { previous.close() }
+            }
+            defaultInterfaceListener = listener
 
-    override fun closeDefaultInterfaceMonitor(listener: InterfaceUpdateListener) = Unit
+            val manager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) {
+                    refreshUnderlyingNetwork()
+                }
 
-    override fun getInterfaces(): NetworkInterfaceIterator = object : NetworkInterfaceIterator {
-        override fun hasNext(): Boolean = false
-        override fun next(): NetworkInterface = throw NoSuchElementException("No network interfaces")
+                override fun onLost(network: android.net.Network) {
+                    if (selectedUnderlyingNetwork == network) refreshUnderlyingNetwork()
+                }
+
+                override fun onCapabilitiesChanged(
+                    network: android.net.Network,
+                    networkCapabilities: NetworkCapabilities
+                ) {
+                    if (selectedUnderlyingNetwork == network ||
+                        !networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                    ) {
+                        refreshUnderlyingNetwork()
+                    }
+                }
+
+                override fun onLinkPropertiesChanged(
+                    network: android.net.Network,
+                    linkProperties: android.net.LinkProperties
+                ) {
+                    if (selectedUnderlyingNetwork == network) {
+                        updatePlatformDefaultInterface(network)
+                    }
+                }
+            }
+            defaultNetworkCallback = callback
+            try {
+                manager.registerDefaultNetworkCallback(callback)
+            } catch (error: Exception) {
+                defaultNetworkCallback = null
+                Log.e(TAG, "Failed to register Android default-network callback", error)
+            }
+        }
+        refreshUnderlyingNetwork()
+    }
+
+    override fun closeDefaultInterfaceMonitor(listener: InterfaceUpdateListener) {
+        synchronized(networkMonitorLock) {
+            if (defaultInterfaceListener === listener) {
+                defaultInterfaceListener = null
+                val callback = defaultNetworkCallback
+                defaultNetworkCallback = null
+                if (callback != null) {
+                    runCatching {
+                        (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager)
+                            .unregisterNetworkCallback(callback)
+                    }.onFailure { Log.w(TAG, "Unregister network callback: " + it.message) }
+                }
+            }
+        }
+        runCatching { listener.close() }
+    }
+
+    private fun findPhysicalUnderlyingNetwork(): android.net.Network? {
+        val manager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        fun usable(network: android.net.Network): Boolean {
+            val capabilities = manager.getNetworkCapabilities(network) ?: return false
+            return !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }
+
+        val active = manager.activeNetwork
+        if (active != null && usable(active)) return active
+
+        return manager.allNetworks
+            .filter(::usable)
+            .sortedWith(
+                compareByDescending<android.net.Network> { network ->
+                    manager.getNetworkCapabilities(network)
+                        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+                }.thenByDescending { network ->
+                    manager.getNetworkCapabilities(network)
+                        ?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+                }
+            )
+            .firstOrNull()
+    }
+
+    private fun refreshUnderlyingNetwork() {
+        val network = runCatching { findPhysicalUnderlyingNetwork() }
+            .onFailure { Log.w(TAG, "Cannot resolve physical Android network", it) }
+            .getOrNull()
+        selectedUnderlyingNetwork = network
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            runCatching {
+                setUnderlyingNetworks(network?.let { arrayOf(it) })
+            }.onFailure { Log.w(TAG, "setUnderlyingNetworks failed", it) }
+        }
+        updatePlatformDefaultInterface(network)
+    }
+
+    private fun updatePlatformDefaultInterface(network: android.net.Network?) {
+        val listener = defaultInterfaceListener ?: return
+        if (network == null) {
+            runCatching { listener.updateDefaultInterface("", -1, false, false) }
+            return
+        }
+
+        val manager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        val linkProperties = manager.getLinkProperties(network)
+        val interfaceName = linkProperties?.interfaceName
+        if (interfaceName.isNullOrBlank()) {
+            runCatching { listener.updateDefaultInterface("", -1, false, false) }
+            return
+        }
+
+        val interfaceIndex = runCatching {
+            java.net.NetworkInterface.getByName(interfaceName)?.index ?: -1
+        }.getOrDefault(-1)
+        val capabilities = manager.getNetworkCapabilities(network)
+        val metered = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == false
+
+        runCatching {
+            listener.updateDefaultInterface(interfaceName, interfaceIndex, metered, false)
+        }.onFailure { Log.w(TAG, "Failed to update sing-box default interface", it) }
+    }
+
+    override fun getInterfaces(): NetworkInterfaceIterator {
+        val manager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        val result = ArrayList<NetworkInterface>()
+        val allNetworks = runCatching { manager.allNetworks.toList() }.getOrDefault(emptyList())
+
+        for (network in allNetworks) {
+            val linkProperties = manager.getLinkProperties(network) ?: continue
+            val capabilities = manager.getNetworkCapabilities(network) ?: continue
+            if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue
+
+            val name = linkProperties.interfaceName ?: continue
+            if (name == ownTunInterfaceName) continue
+            val systemInterface = runCatching {
+                java.net.NetworkInterface.getByName(name)
+            }.getOrNull() ?: continue
+
+            val addresses = systemInterface.interfaceAddresses.mapNotNull { entry ->
+                val address = entry.address ?: return@mapNotNull null
+                if (address.isAnyLocalAddress || address.isLoopbackAddress || address.isLinkLocalAddress) {
+                    return@mapNotNull null
+                }
+                val host = address.hostAddress?.substringBefore('%') ?: return@mapNotNull null
+                host + "/" + entry.networkPrefixLength
+            }
+
+            val dnsServers = linkProperties.dnsServers.mapNotNull { it.hostAddress }
+            val searchDomains = linkProperties.domains
+                ?.split(Regex("[,\\s]+"))
+                ?.filter { it.isNotBlank() }
+                .orEmpty()
+            val gateways = linkProperties.routes
+                .filter { it.destination.prefixLength == 0 }
+                .mapNotNull { it.gateway }
+                .filterNot { it.isAnyLocalAddress }
+                .mapNotNull { it.hostAddress }
+
+            val type = when {
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> InterfaceTypeWIFI
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> InterfaceTypeCellular
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> InterfaceTypeEthernet
+                else -> InterfaceTypeOther
+            }
+
+            var flags = 0
+            if (runCatching { systemInterface.isUp }.getOrDefault(false)) {
+                flags = flags or OsConstants.IFF_UP or OsConstants.IFF_RUNNING
+            }
+            if (systemInterface.isLoopback) flags = flags or OsConstants.IFF_LOOPBACK
+            if (systemInterface.isPointToPoint) flags = flags or OsConstants.IFF_POINTOPOINT
+            if (runCatching { systemInterface.supportsMulticast() }.getOrDefault(false)) {
+                flags = flags or OsConstants.IFF_MULTICAST
+            }
+
+            result += NetworkInterface(
+                index = systemInterface.index,
+                mtu = runCatching { systemInterface.mtu }.getOrDefault(0),
+                name = name,
+                addresses = NovaStringIterator(addresses),
+                flags = flags,
+                type = type,
+                dnsServer = NovaStringIterator(dnsServers),
+                dnsSearchDomain = NovaStringIterator(searchDomains),
+                gateway = NovaStringIterator(gateways),
+                metered = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+            )
+        }
+
+        return object : NetworkInterfaceIterator {
+            private var position = 0
+            override fun hasNext(): Boolean = position < result.size
+            override fun next(): NetworkInterface = result[position++]
+        }
+    }
+
+    override fun registerMyInterface(name: String) {
+        ownTunInterfaceName = name
     }
 
     override fun underNetworkExtension(): Boolean = false
@@ -768,6 +1031,16 @@ class NovaVpnService : VpnService(), PlatformInterface, CommandServerHandler {
 
     override fun createBridge(options: BridgeOptions): BridgeSession {
         error("Platform bridge is disabled")
+    }
+
+    private class NovaStringIterator(private val values: List<String>) : StringIterator {
+        private var position = 0
+        override fun hasNext(): Boolean = position < values.size
+        override fun len(): Int = values.size
+        override fun next(): String {
+            if (!hasNext()) throw NoSuchElementException("String iterator exhausted")
+            return values[position++]
+        }
     }
 
     private object EmptyStringIterator : StringIterator {

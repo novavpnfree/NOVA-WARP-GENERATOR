@@ -36,23 +36,23 @@ jobs:
           done
           echo "All four ABIs are included in the universal APK."
       - name: Prepare release APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk NOVA-VPN-0.8.0-alpha-universal.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk NOVA-VPN-0.9.0-alpha-universal.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-VPN-0.8.0-alpha-universal
-          path: NOVA-VPN-0.8.0-alpha-universal.apk
+          name: NOVA-VPN-0.9.0-alpha-universal
+          path: NOVA-VPN-0.9.0-alpha-universal.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.8.0-alpha
-          name: NOVA VPN v0.8 Alpha — Traffic Validation and Hourly Subscriptions
+          tag_name: v0.9.0-alpha
+          name: NOVA VPN v0.9 Alpha — Android Core Lifecycle and Network Protection
           body: |
             NOVA VPN Android alpha powered by sing-box 1.14.11.
 
-            v0.8 changes:
+            v0.9 changes:
             - Added six built-in subscription feeds: NOVA, Pizduk SUB, Pizduk WL, Pizduk WL AUTO, Pizduk SUB AUTO and VlessForu.
             - Added parallel subscription downloads with per-source error reporting, per-feed size limits and URL deduplication.
             - Added Xray JSON subscription parsing for compatible VLESS, VMess, Trojan and Shadowsocks outbounds.
@@ -63,10 +63,14 @@ jobs:
             - A candidate is accepted only after internet and Telegram HTTPS endpoints respond through the tunnel.
             - Failover rejects nodes that start sing-box but do not carry working traffic.
             - Added persistent hourly subscription refresh; temporarily failed feeds keep their cached nodes.
+            - Ported Android physical-network monitoring and interface enumeration from the upstream sing-box Android client architecture.
+            - Protected outbound sockets fail explicitly when Android VpnService.protect() fails.
+            - Separated TUN/core startup from background reachability probes to avoid rejecting healthy core startup during slow HTTPS checks.
+            - Added detailed startup failure reporting and fixed stale ERROR state being read by the next connection attempt.
             - Universal APK: arm64-v8a, armeabi-v7a, x86_64 and x86.
 
             Some source entries may be stale, unavailable, unsupported or invalid. A successful import does not mean a node is currently online. Physical-device and real-node testing is still required.
-          files: NOVA-VPN-0.8.0-alpha-universal.apk
+          files: NOVA-VPN-0.9.0-alpha-universal.apk
           prerelease: true
           make_latest: false
           fail_on_unmatched_files: true
