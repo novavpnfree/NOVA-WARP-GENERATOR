@@ -6,7 +6,7 @@ const WARP_REGISTER_URL = "https://api.cloudflareclient.com/v0a4005/reg";
 const WARP_CLIENT_VERSION = "a-6.30-3596";
 const WARP_USER_AGENT = "okhttp/3.12.1";
 
-const API_VERSION = "2.1.0";
+const API_VERSION = "2.2.0";
 const MAX_BODY_BYTES = 2048;
 const UPSTREAM_TIMEOUT_MS = 15000;
 const DEFAULT_PORT = 2408;
@@ -253,21 +253,38 @@ async function handle(request, origin) {
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
     });
     rawResponse = await upstream.text();
-  } catch (_) {
-    return json({ ok: false, error: "Не удалось связаться с API регистрации Cloudflare. Проверь доступность сети Worker и повтори попытку." }, 502, origin);
+  } catch (error) {
+    const timedOut = !!(error && (error.name === "TimeoutError" || error.name === "AbortError"));
+    return json({
+      ok: false,
+      code: timedOut ? "CLOUDFLARE_UPSTREAM_TIMEOUT" : "CLOUDFLARE_UPSTREAM_NETWORK",
+      error: timedOut
+        ? "API регистрации Cloudflare не ответил за " + Math.round(UPSTREAM_TIMEOUT_MS / 1000) + " секунд."
+        : "Worker не смог подключиться к API регистрации Cloudflare. Проверь исходящее соединение Worker."
+    }, timedOut ? 504 : 502, origin);
   }
 
   let data;
   try { data = JSON.parse(rawResponse); } catch (_) { data = null; }
 
   if (!data || typeof data !== "object") {
-    return json({ ok: false, error: "Cloudflare вернул некорректный ответ (HTTP " + upstream.status + ")." }, upstream.status === 429 ? 429 : 502, origin);
+    return json({
+      ok: false,
+      code: "CLOUDFLARE_UPSTREAM_BAD_JSON",
+      upstreamStatus: upstream.status,
+      error: "Cloudflare вернул некорректный ответ (HTTP " + upstream.status + ")."
+    }, upstream.status === 429 ? 429 : 502, origin);
   }
 
   if (!upstream.ok || data.success === false) {
     const detail = data.errors && data.errors[0] && data.errors[0].message;
     const message = detail ? String(detail).slice(0, 160) : "HTTP " + upstream.status;
-    return json({ ok: false, error: "Cloudflare отклонил регистрацию: " + message }, upstream.status === 429 ? 429 : 502, origin);
+    return json({
+      ok: false,
+      code: upstream.status === 429 ? "CLOUDFLARE_RATE_LIMITED" : "CLOUDFLARE_REJECTED",
+      upstreamStatus: upstream.status,
+      error: "Cloudflare отклонил регистрацию: " + message
+    }, upstream.status === 429 ? 429 : 502, origin);
   }
 
   const reg = data.result || data;
