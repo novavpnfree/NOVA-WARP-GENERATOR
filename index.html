@@ -115,7 +115,7 @@ footer{color:var(--muted);font-size:13px;padding:12px 0 40px;text-align:center}
 <aside class="panel"><div class="row"><strong>Состояние</strong></div>
 <div class="row"><span>Ключи в браузере</span><span id="stKey">Проверяю…</span></div><div class="row"><span>Вариантов в архиве</span><span>12</span></div></aside></section>
 <div class="stockings" aria-hidden="true"></div>
-<main><section class="panel" id="gen"><div class="step"><b>1</b><div><h2>Выбери клиент</h2><p>Файл создаётся в стандартном формате WireGuard для совместимости с WARP.</p></div></div><div class="cards"><button type="button" data-proto="1.0"><strong>AWG 1.0</strong><span>Можно импортировать как обычный WireGuard-профиль.</span></button><button type="button" data-proto="1.5"><strong>AWG 1.5</strong><span>AWG-расширения отключены для совместимости с WARP.</span></button><button type="button" data-proto="2.0"><strong>AWG 2.0</strong><span>Использует стандартный WireGuard-профиль WARP.</span></button><button type="button" data-proto="3.0"><strong>AWG 3.0</strong><span>Дополнительные AWG-параметры для WARP не применяются.</span></button><button type="button" data-proto="3.1"><strong>AWG 3.1</strong><span>Для WARP создаётся совместимый WireGuard-конфиг.</span></button><button type="button" data-proto="wg"><strong>WireGuard</strong><span>Рекомендуемый режим для Cloudflare WARP.</span></button></div><select hidden id="proto"><option value="3.1">AWG 3.1 · новейшая</option><option value="3.0">AWG 3.0</option><option value="2.0">AWG 2.0</option><option value="1.5">AWG 1.5</option><option value="1.0">AWG 1.0</option><option value="wg">Обычный WireGuard</option></select><div class="step" id="settings"><b>2</b><div><h2>Настройки</h2><p>Уже выставлены, меняй при необходимости.</p></div></div><div class="grid"><div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div><div class="field"><label for="net">Сеть</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильный интернет</option></select></div><div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный WARP</option><option value="500">500</option><option value="4500">4500</option><option value="1701">1701</option><option value="854">854</option></select></div><div class="field"><label for="endpointHost">Адрес сервера</label><select id="endpointHost"><option value="" selected>Автоматически · адрес от Cloudflare</option><option value="162.159.195.1">162.159.195.1 · вручную</option><option value="162.159.192.1">162.159.192.1 · вручную</option><option value="162.159.193.1">162.159.193.1 · вручную</option><option value="188.114.96.1">188.114.96.1 · вручную</option><option value="188.114.97.1">188.114.97.1 · вручную</option></select></div><div class="field"><label for="dnsPreset">DNS</label><select id="dnsPreset">
+<main><section class="panel" id="gen"><div class="step"><b>1</b><div><h2>Выбери клиент</h2><p>Файл создаётся в стандартном формате WireGuard для совместимости с WARP.</p></div></div><div class="tip">Профиль формируется автоматически для выбранного устройства. Генератор использует совместимые параметры стандартного WireGuard, которые понимает Cloudflare WARP.</div><select hidden id="proto"><option value="wg" selected>Обычный WireGuard</option></select><div class="step" id="settings"><b>2</b><div><h2>Настройки</h2><p>Уже выставлены, меняй при необходимости.</p></div></div><div class="grid"><div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div><div class="field"><label for="net">Сеть</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильный интернет</option></select></div><div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный WARP</option><option value="500">500</option><option value="4500">4500</option><option value="1701">1701</option><option value="854">854</option></select></div><div class="field"><label for="endpointHost">Адрес сервера</label><select id="endpointHost"><option value="" selected>Автоматически · адрес от Cloudflare</option><option value="162.159.195.1">162.159.195.1 · вручную</option><option value="162.159.192.1">162.159.192.1 · вручную</option><option value="162.159.193.1">162.159.193.1 · вручную</option><option value="188.114.96.1">188.114.96.1 · вручную</option><option value="188.114.97.1">188.114.97.1 · вручную</option></select></div><div class="field"><label for="dnsPreset">DNS</label><select id="dnsPreset">
    <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option>
    <option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option>
    <option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option>
@@ -457,11 +457,11 @@ function downloadZip(){
 
 function modeName(){return "WireGuard для Cloudflare WARP";}
 const PRESETS={
- Android:{proto:"wg",hint:"Импортируй файл как стандартный WireGuard-профиль."},
- iOS:{proto:"wg",hint:"Импортируй файл как стандартный WireGuard-профиль."},
- Windows:{proto:"wg",hint:"Импортируй файл в WireGuard или в AmneziaWG как обычный WireGuard-профиль."},
- macOS:{proto:"wg",hint:"Импортируй файл как стандартный WireGuard-профиль."},
- Linux:{proto:"wg",hint:"Используй WireGuard / wg-quick для стандартного профиля."}
+ Android:{proto:"wg",mtu:"1280",keepalive:"25",hint:"Android: консервативный MTU для Wi-Fi и мобильных сетей."},
+ iOS:{proto:"wg",mtu:"1280",keepalive:"25",hint:"iPhone / iPad: консервативный MTU и периодический keepalive."},
+ Windows:{proto:"wg",mtu:"1420",keepalive:"25",hint:"Windows: стандартный MTU для сетей с Ethernet/Wi-Fi MTU 1500."},
+ macOS:{proto:"wg",mtu:"1420",keepalive:"25",hint:"macOS: стандартный MTU для обычных Wi-Fi сетей."},
+ Linux:{proto:"wg",mtu:"1420",keepalive:"25",hint:"Linux: стандартный MTU для сетей с MTU 1500."}
 };
 
 async function status(){
@@ -470,11 +470,13 @@ async function status(){
 }
 function showPreset(){
  document.querySelectorAll("[data-proto]").forEach(x=>x.classList.toggle("on",x.dataset.proto===$("proto").value));
- $("presetInfo").textContent=modeName()+" · MTU "+$("mtu").value+" · Keepalive "+$("keepalive").value+". "+PRESETS[$("deviceType").value].hint;
+ $("presetInfo").textContent=modeName()+" · MTU "+$("mtu").value+" · Keepalive "+$("keepalive").value+". "+(PRESETS[$("deviceType").value]||PRESETS.Android).hint;
 }
 function applyPreset(){
+ const preset=PRESETS[$("deviceType").value]||PRESETS.Android;
  $("proto").value="wg";
- $("mtu").value="1280";$("keepalive").value="25";
+ $("mtu").value=preset.mtu;
+ $("keepalive").value=preset.keepalive;
  afterSettingsChanged();
 }
 function buildConfig(key,registration,port,variant){
@@ -529,7 +531,11 @@ function afterSettingsChanged(){
 function applyRecommended(){
  const device=$("deviceType").value;
  Object.entries(RECOMMENDED).forEach(([id,v])=>{$(id).value=v;});
- $("deviceType").value=device;$("proto").value="wg";if(lastRegistration)applyEndpointPorts(lastRegistration);showPreset();
+ $("deviceType").value=device;
+ const preset=PRESETS[device]||PRESETS.Android;
+ $("proto").value="wg";$("mtu").value=preset.mtu;$("keepalive").value=preset.keepalive;
+ if(lastRegistration)applyEndpointPorts(lastRegistration);
+ showPreset();
  if(lastKey&&lastRegistration){
   if(rebuildFromLast()){
    setFlow(3);
@@ -600,7 +606,7 @@ function downloadConfig(){
 }
 $("generate").addEventListener("click",generate);
 $("zipBtn").addEventListener("click",downloadZip);
-$("net").addEventListener("change",()=>{const mobile=$("net").value==="mobile",wanted=mobile?4500:2408,options=Array.from($("endpointPort").options),preferred=options.find(item=>Number(item.value)===wanted&&!item.disabled),first=options.find(item=>!item.disabled);if(preferred)$("endpointPort").value=preferred.value;else if(first)$("endpointPort").value=first.value;$("keepalive").value="25";afterSettingsChanged();});
+$("net").addEventListener("change",()=>{const mobile=$("net").value==="mobile",wanted=mobile?4500:2408,options=Array.from($("endpointPort").options),preferred=options.find(item=>Number(item.value)===wanted&&!item.disabled),first=options.find(item=>!item.disabled);if(preferred)$("endpointPort").value=preferred.value;else if(first)$("endpointPort").value=first.value;const preset=PRESETS[$("deviceType").value]||PRESETS.Android;$("mtu").value=mobile?"1280":preset.mtu;$("keepalive").value=preset.keepalive;afterSettingsChanged();});
 ["proto","endpointHost"].forEach(id=>$(id).addEventListener("change",afterSettingsChanged));
 $("deviceType").addEventListener("change",applyPreset);
 
@@ -621,6 +627,7 @@ $("download").addEventListener("click",downloadConfig);
 
 const ua=navigator.userAgent;
 $("deviceType").value=/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac/i.test(ua)?"macOS":"Linux";
+$("net").value="wifi";
 applyPreset();
 renderHistory();
 setFlow(1);
