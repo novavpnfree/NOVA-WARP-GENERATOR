@@ -109,7 +109,7 @@ details.faq-item{border-bottom:1px solid #243442;padding:10px 0}details.faq-item
    </svg>
   </div>
   <aside class="status-card" aria-label="Состояние системы">
-   <div class="status-head"><strong>Состояние системы</strong><span class="status-all">Проверка</span></div>
+   <div class="status-head"><strong>Состояние системы</strong><span class="status-all" id="systemOverall">Проверка</span></div>
    <div class="status-row"><span class="status-label"><i class="status-check">✓</i>Генерация ключей</span><span class="status-value" id="stKey">Проверяю…</span></div>
    <div class="status-row"><span class="status-label"><i class="status-check">✓</i>Сервис генератора</span><span class="status-value" id="stApi">Проверяю…</span></div>
    <div class="status-row"><span class="status-label"><i class="status-check">✓</i>Регистрация WARP</span><span class="status-value">При создании</span></div>
@@ -566,13 +566,17 @@ const PRESETS={
 
 async function status(){
  const set=(id,ok,t)=>{const node=$(id);if(!node)return;node.textContent=t;node.style.color=ok?"#53d6a4":"#ff91a9";};
- try{await createKeyPair();set("stKey",true,"Готово");}
+ let keyOk=false,apiOk=false;
+ try{await createKeyPair();keyOk=true;set("stKey",true,"Готово");}
  catch(_){set("stKey",false,"Недоступно");}
  try{
   const api=await findApi();
-  if(api&&api.state==="ok"){set("stApi",true,"Готов");$("statusChecked").textContent="Проверено только что";}
+  apiOk=!!(api&&api.state==="ok");
+  if(apiOk){set("stApi",true,"Готов");$("statusChecked").textContent="Проверено только что";}
   else{set("stApi",false,"Недоступен");$("statusChecked").textContent="Сервис не ответил";}
  }catch(_){set("stApi",false,"Недоступен");$("statusChecked").textContent="Не удалось проверить";}
+ const overall=$("systemOverall");
+ if(overall){overall.textContent=keyOk&&apiOk?"Все системы готовы":"Есть проблема";overall.style.color=keyOk&&apiOk?"#24c987":"#ff91a9";}
 }
 function updateSettingsSummary(){
  if(!$("summaryRoutes"))return;
