@@ -42,9 +42,9 @@ a{color:#75aaff;text-decoration:none}button,input,select,textarea{font:inherit;c
 .winter-garland{position:relative;z-index:2;height:40px;pointer-events:none}.winter-wire{position:absolute;width:100%;height:40px}.winter-wire path{fill:none;stroke:#2f7a58;stroke-width:3}
 .winter-bulb{position:absolute;left:var(--left);top:calc(var(--top)/2);width:10px;height:15px;border-radius:50%;background:var(--bulb);box-shadow:0 0 12px 2px var(--bulb);animation:blink var(--duration) ease-in-out infinite alternate}@keyframes blink{to{opacity:.35}}
 .winter-floating{display:none;position:absolute;left:0;right:0;top:70px;z-index:2;pointer-events:none}@media(min-width:1360px){.winter-floating{display:block}}
-.winter-bauble,.winter-sock{position:absolute;left:var(--left);top:var(--top);width:34px;height:34px;transform-origin:50% calc(var(--top) * -1);animation:swing 4s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-.winter-bauble{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--orb) 30%,#0b1430)}.winter-sock{width:52px;height:70px}.winter-sock svg{width:100%;height:100%}
-.winter-bauble::before,.winter-sock::before{content:"";position:absolute;left:50%;bottom:calc(100% - 6px);width:1px;height:var(--top);background:#8fa6c4}
+.winter-bauble,.legacy-stocking-style{position:absolute;left:var(--left);top:var(--top);width:34px;height:34px;transform-origin:50% calc(var(--top) * -1);animation:swing 4s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.winter-bauble{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--orb) 30%,#0b1430)}.legacy-stocking-style{width:52px;height:70px}.legacy-stocking-style svg{width:100%;height:100%}
+.winter-bauble::before,.legacy-stocking-style::before{content:"";position:absolute;left:50%;bottom:calc(100% - 6px);width:1px;height:var(--top);background:#8fa6c4}
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 330px;gap:20px;align-items:center;padding:12px 0 24px}
 .hero::before{content:"";position:absolute;z-index:-1;left:50%;bottom:0;width:130vw;height:150px;transform:translateX(-50%);border-radius:50% 50% 0 0/100% 100% 0 0;border-top:3px solid #bcdcff66;background:linear-gradient(#16294899,transparent)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:#b6c8de;font-size:13px}.eyebrow-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
@@ -181,7 +181,7 @@ body{
 }
 .winter-floating{opacity:1;filter:drop-shadow(0 5px 12px #0008)}
 .winter-bauble{box-shadow:inset -6px -7px 12px #0005,0 0 18px color-mix(in srgb,var(--orb),transparent 40%)}
-.winter-sock{filter:drop-shadow(0 5px 5px #0007)}
+.legacy-stocking-style{filter:drop-shadow(0 5px 5px #0007)}
 .hero{
  padding-top:26px;
  background:
@@ -413,7 +413,7 @@ footer::after{
 }
 #holidaySnow{opacity:.85}
 .winter-bauble{opacity:1}
-.winter-sock{opacity:1}
+.legacy-stocking-style{opacity:1}
 @media(max-width:760px){
  .winter-garland{height:40px}
  .winter-mid-scene{min-height:58px;margin:0 auto 12px}
@@ -494,7 +494,7 @@ body::before{
 }
 .winter-floating{filter:drop-shadow(0 7px 12px #000c)!important}
 .winter-bauble{border:1px solid #fff7;box-shadow:inset -7px -8px 14px #0008,0 0 22px var(--orb)!important}
-.winter-sock{filter:drop-shadow(0 4px 8px #000b)!important}
+.legacy-stocking-style{filter:drop-shadow(0 4px 8px #000b)!important}
 .hero{padding-top:24px!important}
 .hero::before{
  border-top:2px solid #c49e5a88!important;
@@ -732,11 +732,11 @@ footer::after{
 
 /* High-density rendering and fluid motion */
 :root{scroll-behavior:smooth}
-.winter-bulb,.winter-bauble,.winter-sock,.profile-card,.quick-preset,.primary,.hero-art svg{
+.winter-bulb,.winter-bauble,.legacy-stocking-style,.profile-card,.quick-preset,.primary,.hero-art svg{
  -webkit-backface-visibility:hidden;
  backface-visibility:hidden;
 }
-.winter-bulb,.winter-bauble,.winter-sock{
+.winter-bulb,.winter-bauble,.legacy-stocking-style{
  transform:translateZ(0);
  animation-timing-function:cubic-bezier(.37,0,.23,1);
 }
