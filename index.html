@@ -1180,7 +1180,7 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
   #gen .profile-grid.nova-profile-grid > .profile-card{min-height:118px}
 }
 
-</style>
+.warp-output{margin:14px 0;padding:14px;border:1px solid rgba(168,132,255,.28);border-radius:16px;background:rgba(20,14,39,.72);color:var(--text,#f4efff)}.warp-output[hidden]{display:none}.warp-output summary{cursor:pointer;font-weight:700}.warp-output-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}.warp-output-head span{font-size:12px;opacity:.8}.warp-output pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:12px;border-radius:10px;background:rgba(0,0,0,.28);font:12px/1.55 ui-monospace,monospace;color:inherit}</style>
 </head>
 <body>
 <header class="topbar">
@@ -1483,6 +1483,7 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
      <div class="generation-progress-foot"><span class="generation-pulse"></span><span id="generationFootnote">Процесс выполняется в этой вкладке. Не закрывай страницу.</span><span class="generation-percent" id="generationPercent">0%</span></div>
     </section>
     <div class="msg" id="message" role="status" aria-live="polite"></div>
+    <details class="warp-output" id="warpOutput" hidden><summary>Технический вывод · WARP API</summary><div class="warp-output-head"><span id="warpOutputStatus">Ожидание</span><button class="btn" type="button" id="copyWarpOutput">Копировать вывод</button></div><pre id="warpOutputText" aria-live="polite">Здесь появится результат регистрации.</pre><p class="tip">Вывод не содержит приватный ключ.</p></details>
     <section class="result" id="result"><h3>Конфигурация готова</h3><p class="tip" id="resultMeta"></p><div class="security-notice"><strong>Защита приватного ключа</strong><p>Приватный ключ создан локально в вашем браузере и не отправлялся на сервер. Файл содержит секретные данные — передавайте его только на свои устройства.</p></div><div class="import-box"><div class="import-tabs" role="tablist" aria-label="Инструкции по импорту"><button type="button" class="import-tab active" data-import-tab="awg">AmneziaWG</button><button type="button" class="import-tab" data-import-tab="wg">WireGuard</button><button type="button" class="import-tab" data-import-tab="amnezia">AmneziaVPN</button><button type="button" class="import-tab" data-import-tab="router">OpenWrt / роутер</button></div><p id="importInstruction" class="import-instruction" aria-live="polite">Откройте AmneziaWG → Добавить туннель из файла → выберите скачанный .conf.</p></div><button class="primary" type="button" id="download">↓ Скачать .conf</button><div class="actions"><button class="btn" type="button" id="zipBtn">12 запасных вариантов (.zip)</button><button class="btn" type="button" id="copy">Копировать текст конфига</button><button class="btn" type="button" id="saveArchiveNow">Сохранить параметры в архив</button><button class="btn" type="button" id="rebuildSameKey">Собрать заново без смены ключа</button><button class="btn" type="button" id="shareSettings">Поделиться настройками без ключа</button><button class="btn" type="button" id="toggleKeyVisibility">Показать приватный ключ</button></div><pre class="conf-highlight" id="confHighlight" aria-label="Подсвеченный предпросмотр"></pre><p class="tip" id="keyPreviewNote">Приватный ключ скрыт в предпросмотре.</p><div class="actions"><button class="btn" type="button" id="connectedYes">Работает</button><button class="btn" type="button" id="connectedNo">Не работает</button></div><div class="connect-feedback" id="connectFeedback" aria-live="polite"></div></section>
    </div>
   </section>
@@ -1552,6 +1553,14 @@ let configText="",fileName="NOVA-WARP.conf",busy=false,privateKeyVisible=false;
 let lastKey=null,lastRegistration=null,lastCreatedText="",lastCreatedIso="";
 
 function showMessage(message,type){const el=$("message");el.textContent=message;el.className="msg show "+type;}
+function showWarpOutput(status,details){
+ const panel=$("warpOutput"),label=$("warpOutputStatus"),pre=$("warpOutputText");
+ if(!panel||!label||!pre)return;
+ const rows=["NOVA WARP REGISTRATION DIAGNOSTICS","Время: "+new Date().toLocaleString("ru-RU"),"Статус: "+status];
+ Object.entries(details||{}).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=="")rows.push(k+": "+(typeof v==="string"?v:JSON.stringify(v)));});
+ pre.textContent=rows.join("\n");label.textContent=status;panel.hidden=false;panel.open=true;
+}
+
 function setGenerationStage(index,detail){
  const panel=$("generationProgress");if(!panel)return;
  const steps=Array.from(panel.querySelectorAll("[data-generation-step]"));
@@ -1995,12 +2004,10 @@ async function registerDevice(publicKey,deviceType,endpointPort){
  }
  if(!response.ok||!data||data.ok!==true){
   const detail=data&&data.error?String(data.error):"Сервис вернул HTTP "+response.status;
-  if(detail.startsWith("Cloudflare отклонил регистрацию:")){
-   throw new Error(detail+". Это отказ внешнего сервиса, а не сбой интерфейса. Не отправляй серию повторных запросов; попробуй позже.");
-  }
-  if(response.status>=500)throw new Error("Временная ошибка сервиса (HTTP "+response.status+"): "+detail+" Попробуй позже.");
-  if(response.status===400||response.status===403)throw new Error("Сервис отклонил параметры (HTTP "+response.status+"): "+detail);
-  throw new Error(detail+" (HTTP "+response.status+").");
+  const diagnostic={httpStatus:response.status,apiCode:data&&data.code,upstreamStatus:data&&data.upstreamStatus,error:detail,apiVersion:api.version||"неизвестно",apiHost:new URL(api.base).host};
+  const failure=new Error(detail+" (HTTP "+response.status+").");
+  failure.diagnostic=diagnostic;
+  throw failure;
  }
  return data;
 }
@@ -2500,6 +2507,15 @@ async function generate(){
   const reason=error&&error.message?error.message:"Неизвестная ошибка генерации.";
   failGenerationProgress(reason);
   showMessage(reason,"error");
+  showWarpOutput("ОШИБКА",{
+   stage:$("generationTitle")?$("generationTitle").textContent:"неизвестно",
+   message:reason,
+   ...(error&&error.diagnostic?error.diagnostic:{}),
+   device:$("deviceType").value,
+   network:$("net").value,
+   selectedPort:$("endpointPort").value,
+   apiHost:activeApi?new URL(activeApi).host:"не определён"
+  });
  }finally{
   busy=false;
   $("generate").disabled=false;
@@ -2536,6 +2552,10 @@ function downloadConfig(){
  setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 $("generate").addEventListener("click",generate);
+$("copyWarpOutput").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText($("warpOutputText").textContent||"");showMessage("Технический вывод скопирован.","ok");}
+ catch(_){showMessage("Не удалось скопировать. Выдели текст в блоке вручную.","error");}
+});
 
 $("zipBtn").addEventListener("click",downloadZip);
 $("net").addEventListener("change",()=>{const mobile=$("net").value==="mobile",wanted=mobile?4500:2408,options=Array.from($("endpointPort").options),preferred=options.find(item=>Number(item.value)===wanted&&!item.disabled),first=options.find(item=>!item.disabled);if(preferred)$("endpointPort").value=preferred.value;else if(first)$("endpointPort").value=first.value;const preset=PRESETS[$("deviceType").value]||PRESETS.Android;$("mtu").value=mobile?"1280":preset.mtu;$("keepalive").value=preset.keepalive;$("junk").value=recommendedJunk();afterSettingsChanged();});
