@@ -708,6 +708,19 @@ body:before{
 @media(prefers-reduced-motion:reduce){
  body:before,.hero:before,.hero-art,.hero-art:before,.hero-art:after,.generator-panel:after,.profile-card:before,.profile-card:after,.profile-card .nova-symbol svg,.primary:after{animation:none!important}
 }
+@media(max-width:760px), (pointer:coarse){
+ body:before{animation:none!important}
+ .hero:before,.hero-art,.hero-art:before,.hero-art:after{animation:none!important}
+ .generator-panel:after,.profile-card:after,.profile-card.on:after,.primary:after{animation:none!important}
+ .status-card,.generator-panel,.profile-card,.settings-summary,.settings-details,.result{
+  backdrop-filter:blur(15px) saturate(155%)!important;
+  -webkit-backdrop-filter:blur(15px) saturate(155%)!important;
+ }
+ .profile-card{transition:border-color .2s,background .2s!important}
+ .profile-card .nova-symbol svg{animation:none!important}
+ .winter-bauble,.winter-sock{animation-duration:9s!important}
+}
+
 </style>
 </head>
 <body>
