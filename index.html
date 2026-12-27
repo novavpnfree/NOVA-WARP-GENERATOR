@@ -860,22 +860,6 @@ body{background-image:radial-gradient(900px 480px at 12% -5%,#16345b77,transpare
 .status-row[tabindex="0"]:focus-visible{outline:2px solid #75aaff;outline-offset:3px;border-radius:7px}
 @media(max-width:720px){.profile-dynamic-badge{font-size:8px;padding:6px 8px;max-width:100%;white-space:normal}.profile-recommendation{font-size:9px}.head-actions{justify-content:flex-end}}
 
-/* Дополнительный облегчённый режим для Android и слабых мобильных устройств. */
-.nova-mobile-lite .status-card::after,
-.nova-mobile-lite .generator-panel::after,
-.nova-mobile-lite .profile-card::after,
-.nova-mobile-lite .quick-preset::after{display:none!important}
-.nova-mobile-lite .status-card,
-.nova-mobile-lite .generator-panel,
-.nova-mobile-lite .nova-modal-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.nova-mobile-lite .hero-art{contain:layout paint}
-.nova-mobile-lite .winter-bauble,
-.nova-mobile-lite .winter-sock{animation:none!important}
-@media(max-width:760px){
- .topbar{-webkit-backdrop-filter:none;backdrop-filter:none}
- .status-card,.generator-panel,.nova-modal-card{box-shadow:0 8px 22px #0008}
- .profile-card,.quick-preset,.btn{transition:border-color .15s ease,background-color .15s ease}
-}
 
 </style>
 </head>
@@ -1499,13 +1483,10 @@ async function registerDevice(publicKey,deviceType,endpointPort){
  try{data=await response.json();}catch(_){throw new Error("Worker вернул неправильный ответ. Проверь, что в Cloudflare опубликован код NOVA.");}
  if(response.status===429){
   const retryHeader=response.headers.get("Retry-After");
-  const retrySeconds=retryHeader&&/^\d+$/.test(retryHeader)?Number(retryHeader):null;
+  const retrySeconds=retryHeader&&/^\d+$/.test(retryHeader)?Number(retryHeader):60;
   const reason=data&&data.error?String(data.error):"";
-  const localLimit=reason.includes("Слишком много запросов");
-  if(localLimit){
-   throw new Error("Лимит NOVA: слишком много регистраций с этого IP. "+(retrySeconds!==null?"Подожди "+retrySeconds+" сек.":"Подожди немного перед следующей попыткой.")+" Автоматические повторы отключены.");
-  }
-  throw new Error("Cloudflare вернул HTTP 429 и временно ограничил регистрацию. "+(retrySeconds!==null?"Retry-After: "+retrySeconds+" сек.":"Cloudflare не сообщил точное время ожидания.")+" Не отправляй повторные запросы подряд; попробуй позже один раз.");
+  const source=reason.includes("Слишком много запросов")?"Сервис NOVA":"Cloudflare";
+  throw new Error(source+" временно ограничил частоту регистрации (HTTP 429). Подожди примерно "+retrySeconds+" сек. и повтори один раз. Автоматические повторы отключены.");
  }
  if(!response.ok||!data||data.ok!==true){
   const detail=data&&data.error?String(data.error):"Сервис вернул HTTP "+response.status;
@@ -1670,11 +1651,7 @@ async function quicI1(sni){
  for(let i=0;i<4;i++)head[18+i]^=mask[1+i];
  return "<b 0x"+Array.from([...head,...body],b=>b.toString(16).padStart(2,"0")).join("")+">";
 }
-async function prepareQuic(){
- // The generated profile only consumes this host. Avoid four unnecessary
- // WebCrypto handshakes during page startup, especially on Android.
- if(!quic["www.google.com"])quic["www.google.com"]=await quicI1("www.google.com");
-}
+async function prepareQuic(){for(const host of ["www.google.com","ozon.ru","vk.com","yandex.ru"])quic[host]=await quicI1(host);}
 function buildI1(kind,custom){
  if(custom){
   const compact=custom.replace(/\s+/g,"");
@@ -1698,11 +1675,9 @@ const PRESETS={
 
 async function status(){
  const set=(id,ok,t)=>{const node=$(id);if(!node)return;node.textContent=t;node.style.color=ok?"#53d6a4":"#ff91a9";};
- // Do not generate and throw away an extra private key just to paint the
- // status card. The real X25519 test happens when the user presses Generate.
- const keyOk=!!(window.isSecureContext&&window.crypto&&crypto.subtle&&typeof crypto.subtle.generateKey==="function");
- set("stKey",keyOk,keyOk?"WebCrypto доступно":"Недоступно");
- let apiOk=false;
+ let keyOk=false,apiOk=false;
+ try{await createKeyPair();keyOk=true;set("stKey",true,"Готово");}
+ catch(_){set("stKey",false,"Недоступно");}
  try{
   const api=await findApi();
   apiOk=!!(api&&api.state==="ok");
@@ -1745,20 +1720,9 @@ const QUICK_PRESETS={
  awg:{title:"AWG / Совместимость",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false}
 };
 function applyQuickPreset(id,initial){
- const base=QUICK_PRESETS[id];if(!base)return;
- const devicePreset=PRESETS[$("deviceType").value]||PRESETS.Android;
- const preset={...base};
- // The balanced preset follows the selected device instead of forcing desktop
- // MTU values onto phones and tablets.
- if(id==="balanced"){
-  preset.proto=devicePreset.proto;
-  preset.mtu=$("net").value==="mobile"?"1280":devicePreset.mtu;
-  preset.keepalive=devicePreset.keepalive;
-  preset.junk=recommendedJunk();
-  preset.i1Type=devicePreset.i1Type;
- }
+ const preset=QUICK_PRESETS[id];if(!preset)return;
  applyingQuickPreset=true;activeQuickPreset=id;
- $("proto").value=preset.proto;$("mtu").value=preset.mtu;$("keepalive").value=preset.keepalive;
+ $("proto").value=preset.proto;$("mtu").value=id==="balanced"?(PRESETS[$("deviceType").value]||PRESETS.Android).mtu:preset.mtu;$("keepalive").value=preset.keepalive;
  $("junk").value=preset.junk;$("dns").value=preset.dns;$("endpointPort").value=preset.port;
  const dnsOption=Array.from($("dnsPreset").options).find(option=>option.value===preset.dns);
  if(dnsOption)$("dnsPreset").value=preset.dns;
@@ -1951,61 +1915,28 @@ function applyRecommended(){
  setFlow(2);
  showMessage("Рекомендуемые настройки применены. Теперь создай конфиг.","ok");
 }
-function validateGenerationInputs(){
- normalizeApi(getApi());
- normalizeDns($("dns").value);
- getAllowedIPs();
- const devices=["Android","Windows","Linux","macOS","iOS"];
- if(!devices.includes($("deviceType").value))throw new Error("Выбери поддерживаемое устройство.");
- if(!["1.0","1.5","2.0","3.0","3.1","wg"].includes($("proto").value))throw new Error("Выбран неизвестный формат профиля.");
- if(![1280,1320,1380,1400,1412,1420].includes(Number($("mtu").value)))throw new Error("Выбран неподдерживаемый MTU.");
- if(![0,15,25,30,40,45].includes(Number($("keepalive").value)))throw new Error("Выбран неподдерживаемый Keepalive.");
- if(!PORTS.includes(currentPort()))throw new Error("Выбран неподдерживаемый UDP-порт.");
- const host=$("endpointHost").value.trim();
- if(host&&!validHost(host))throw new Error("Указан некорректный Endpoint.");
- if($("proto").value!=="wg"){
-  const packet=$("junk").value.split(",").map(Number);
-  if(packet.length!==3||!Number.isInteger(packet[0])||packet[0]<1||packet[0]>128||
-     !Number.isInteger(packet[1])||!Number.isInteger(packet[2])||
-     packet[1]<0||packet[1]>=packet[2]||packet[2]>=1280){
-   throw new Error("Параметры Jc/Jmin/Jmax некорректны.");
-  }
-  // Validate custom I1 before the registration request, so a typo cannot
-  // consume a Cloudflare registration and force the user into another attempt.
-  if($("i1Custom").value.trim())buildI1($("i1Type").value,$("i1Custom").value.trim());
- }
-}
 async function generate(){
  if(busy)return;
  if(!$("terms").checked){showMessage("Поставь галочку, чтобы подтвердить условия Cloudflare.","error");$("terms").focus();return;}
+ try{normalizeApi(getApi());normalizeDns($("dns").value);}catch(error){showMessage(error.message,"error");return;}
  busy=true;
  $("generate").disabled=true;
- $("generate").setAttribute("aria-busy","true");
- $("generateLabel").innerHTML='<span class="spinner"></span>ПРОВЕРЯЕМ ПАРАМЕТРЫ…';
+ $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ РЕГИСТРАЦИЮ…';
  $("result").classList.remove("show");
+ showMessage("Создаём ключ на устройстве и регистрируем его в Cloudflare…","info");
  try{
-  validateGenerationInputs();
-  // Prepare I1 locally before registration. If the browser cannot complete
-  // WebCrypto work, no registration has been sent to Cloudflare yet.
-  if($("proto").value!=="wg"&&$("i1Type").value==="quic"){
-   showMessage("Подготавливаем параметры профиля локально…","info");
-   await prepareQuic();
-  }
-  $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ КЛЮЧ И РЕГИСТРАЦИЮ…';
-  showMessage("Создаём ключ на устройстве и регистрируем публичный ключ в Cloudflare…","info");
   const key=await createKeyPair();
   const port=currentPort();
   resetEndpointPorts();
   const registration=await registerDevice(key.publicKey,$("deviceType").value,port);
-  // Keep the successful registration in memory before building the file.
-  // If a local renderer step fails, the same key/registration can be reused.
+  const actualPort=applyEndpointPorts(registration);
+  if($("proto").value!=="wg"&&$("i1Type").value==="quic")await prepareQuic();
+  const built=buildConfig(key,registration,actualPort);
   const now=new Date();
   lastKey=key;
   lastRegistration=registration;
   lastCreatedText=now.toLocaleString("ru-RU");
   lastCreatedIso=now.toISOString();
-  const actualPort=applyEndpointPorts(registration);
-  const built=buildConfig(key,registration,actualPort);
   configText=built;
   fileName="nova-"+now.toTimeString().slice(0,8).replace(/:/g,"")+".conf";
   privateKeyVisible=false;
@@ -2014,17 +1945,11 @@ async function generate(){
   $("result").classList.add("show");
   setFlow(3);
   const historySaved=saveHistory();
-  showMessage(historySaved?"Конфиг готов. Нажми «Скачать .conf», чтобы сохранить файл.":"Конфиг готов, но архив заполнен (10/10). Удали старую запись, чтобы сохранить новые параметры.","ok");
+  showMessage(historySaved?"Конфиг готов. Нажми «Скачать конфиг», если хочешь сохранить файл.":"Конфиг готов, но архив заполнен (10/10). Удали старую запись, чтобы сохранить новые параметры.","ok");
   $("result").scrollIntoView({behavior:window.matchMedia("(max-width:760px) and (pointer:coarse)").matches?"auto":"smooth",block:"nearest"});
  }catch(error){
   setFlow(2);
   showMessage(error&&error.message?error.message:"Неизвестная ошибка генерации.","error");
-  // If registration succeeded but local preview failed, let subsequent
-  // parameter edits rebuild with the same in-memory key.
-  if(lastKey&&lastRegistration&&!configText&&rebuildFromLast()){
-   $("result").classList.add("show");
-   setFlow(3);
-  }
  }finally{
   busy=false;
   $("generate").disabled=false;
@@ -2115,7 +2040,7 @@ function saveCurrentArchiveNow(){
 function wireNovaExtensions(){
  // Profile comparison and modal lifecycle.
  $("compareProfiles").addEventListener("click",()=>openNovaModal("compareModal"));
- $("historyCount").addEventListener("click",()=>{openNovaModal("archiveModal");renderArchiveModal();});
+ $("historyOpen").addEventListener("click",()=>{openNovaModal("archiveModal");renderArchiveModal();});
  document.querySelectorAll("[data-close-modal]").forEach(node=>node.addEventListener("click",()=>{
   closeNovaModal(node.closest(".nova-modal"));
  }));
@@ -2236,6 +2161,8 @@ renderHistory();
 setFlow(1);
 // Profile card click handlers are registered once in wireNovaExtensions().
 
+prepareQuic().catch(()=>{});
+
 status();
 })();
 </script>
@@ -2243,116 +2170,120 @@ status();
 <script src="./vendor/qrcode-generator.js"></script>
 <script>
 (()=>{
- "use strict";
  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const mobile=window.matchMedia("(max-width:760px), (pointer:coarse)").matches;
- const android=/Android/i.test(navigator.userAgent);
- const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
- const memory=Number(navigator.deviceMemory||0);
- const cores=Number(navigator.hardwareConcurrency||0);
- const lowPower=mobile&&(android||connection?.saveData||((memory>0&&memory<=4)||(cores>0&&cores<=4)));
- if(lowPower)document.documentElement.classList.add("nova-mobile-lite");
-
  let winterMode="auto";
  try{winterMode=localStorage.getItem("nova_winter_mode")||document.documentElement.dataset.winterMode||"auto";}catch(_){}
  document.documentElement.dataset.winterMode=winterMode;
- const animationAllowed=()=>!reduced&&winterMode!=="off"&&!document.hidden;
-
+ const animationAllowed=()=>!reduced&&winterMode!=="off";
  const bulbColors=["#ff6484","#6fd4ff","#79e8bd","#c39aff","#ffd17a"];
  const bulbs=document.getElementById("winterBulbs");
- if(bulbs&&!bulbs.children.length){
-  const count=mobile?9:23;
+ if(bulbs){
+  const count=mobile?11:23;
   for(let i=0;i<count;i++){
    const bulb=document.createElement("i");
    bulb.className="winter-bulb";
-   bulb.style.setProperty("--left",(3+i*94/Math.max(1,count-1))+"%");
+   bulb.style.setProperty("--left",(3+i*94/(count-1))+"%");
    bulb.style.setProperty("--top",(18+Math.sin(i*.56)*24)+"px");
    bulb.style.setProperty("--bulb",bulbColors[i%bulbColors.length]);
-   bulb.style.setProperty("--duration",(1.7+(i%5)*.38)+"s");
+   bulb.style.setProperty("--duration",(1.25+(i%5)*.31)+"s");
    bulbs.appendChild(bulb);
   }
  }
  const canvas=document.getElementById("holidaySnow");
  if(!canvas||reduced){if(canvas)canvas.hidden=true;return;}
- canvas.style.pointerEvents="none";
  const ctx=canvas.getContext("2d",{alpha:true});
  if(!ctx){canvas.hidden=true;return;}
-
+ let width=0,height=0,dpr=1,last=0,frameId=0;
  const random=(min,max)=>min+Math.random()*(max-min);
  const colors=["#ffffff","#f8fbff","#edf7ff"];
- const particleCount=lowPower?6:(mobile?10:42);
- const fps=lowPower?10:(mobile?14:24);
- const frameDelay=1000/fps;
- let width=0,height=0,dpr=1,flakes=[],timerId=0,frameId=0,last=0;
-
- function makeFlake(fromTop){
-  const x=random(8,Math.max(9,width-8));
-  return{x,y:fromTop?random(-height,height):random(-40,-12),
-   size:random(mobile?3.5:5,mobile?6:11),
-   speed:random(mobile?12:18,mobile?23:34),
-   sway:random(-3,3),phase:random(0,Math.PI*2),
-   alpha:random(.35,.82),color:colors[Math.floor(Math.random()*colors.length)]};
- }
  function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,lowPower?1:(mobile?1:1.25));
+  dpr=Math.min(window.devicePixelRatio||1,mobile?1:1.5);
   width=window.innerWidth;height=window.innerHeight;
-  canvas.width=Math.max(1,Math.round(width*dpr));
-  canvas.height=Math.max(1,Math.round(height*dpr));
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   canvas.style.position="fixed";canvas.style.left="0";canvas.style.top="0";
   canvas.style.width="100vw";canvas.style.height="100dvh";
   ctx.setTransform(dpr,0,0,dpr,0,0);
   flakes=Array.from({length:particleCount},()=>makeFlake(true));
  }
- function draw(now){
-  frameId=0;
-  if(!animationAllowed()){stop();return;}
-  const dt=Math.min(.12,Math.max(.016,(now-last)/1000||frameDelay/1000));
-  last=now;
+ function makeFlake(fromTop){
+  const baseX=random(8,Math.max(9,width-8));
+  return{baseX,x:baseX,y:fromTop?random(-height,height):random(-90,-18),
+   size:random(mobile?5:6,mobile?10:15),speed:random(mobile?17:23,mobile?32:48),
+   phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),
+   spin:random(-.18,.18),alpha:random(.38,.88),color:colors[Math.floor(Math.random()*colors.length)]};
+ }
+ const particleCount=mobile?22:76;
+ let flakes=Array.from({length:particleCount},()=>makeFlake(true));
+ function drawSparkle(f){
+  const r=f.size/2;
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);
+  ctx.globalAlpha=f.alpha;
+  ctx.fillStyle=f.color;
+  ctx.beginPath();
+  ctx.moveTo(0,-r);
+  ctx.bezierCurveTo(r*.11,-r*.34,r*.34,-r*.11,r,0);
+  ctx.bezierCurveTo(r*.34,r*.11,r*.11,r*.34,0,r);
+  ctx.bezierCurveTo(-r*.11,r*.34,-r*.34,r*.11,-r,0);
+  ctx.bezierCurveTo(-r*.34,-r*.11,-r*.11,-r*.34,0,-r);
+  ctx.closePath();ctx.fill();
+  ctx.globalAlpha=f.alpha*.5;ctx.fillStyle="#ffffff";
+  ctx.beginPath();ctx.ellipse(-r*.16,-r*.22,r*.12,r*.28,-.5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }
+ function animate(now){
+  if(!animationAllowed()){
+   ctx.clearRect(0,0,width,height);
+   frameId=0;
+   return;
+  }
+  if(document.hidden){last=now;frameId=requestAnimationFrame(animate);return;}
+  const interval=mobile?50:34;
+  if(now-last<interval){frameId=requestAnimationFrame(animate);return;}
+  const dt=Math.min(.05,(now-last||interval)/1000);last=now;
   ctx.clearRect(0,0,width,height);
   for(let i=0;i<flakes.length;i++){
-   const flake=flakes[i];
-   flake.y+=flake.speed*dt;
-   flake.phase+=dt*.55;
-   flake.x+=Math.sin(flake.phase)*flake.sway*dt;
-   if(flake.y>height+18){flakes[i]=makeFlake(false);continue;}
-   ctx.globalAlpha=flake.alpha;
-   ctx.fillStyle=flake.color;
-   ctx.beginPath();
-   ctx.arc(flake.x,flake.y,flake.size*.5,0,Math.PI*2);
-   ctx.fill();
+   const f=flakes[i];
+   f.y+=f.speed*dt;
+   f.phase+=dt*.72;
+   f.x=f.baseX+Math.sin(f.phase)*8;
+   f.angle+=f.spin*dt;
+   if(f.y>height+24)flakes[i]=makeFlake(false);
+   drawSparkle(flakes[i]);
   }
-  ctx.globalAlpha=1;
-  schedule();
- }
- function schedule(){
-  if(timerId||frameId||!animationAllowed())return;
-  timerId=setTimeout(()=>{
-   timerId=0;
-   if(animationAllowed()){
-    frameId=requestAnimationFrame(draw);
-   }
-  },frameDelay);
- }
- function stop(){
-  if(timerId){clearTimeout(timerId);timerId=0;}
-  if(frameId){cancelAnimationFrame(frameId);frameId=0;}
-  if(ctx&&width&&height)ctx.clearRect(0,0,width,height);
- }
- function start(){
-  if(!animationAllowed())return;
-  last=performance.now();
-  schedule();
+  frameId=requestAnimationFrame(animate);
  }
  resize();
  window.addEventListener("resize",resize,{passive:true});
- document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){last=performance.now();}});
+ function startSnow(){
+  if(animationAllowed()&&!frameId){last=performance.now();frameId=requestAnimationFrame(animate);}
+ }
+ function stopSnow(){
+  if(frameId)cancelAnimationFrame(frameId);
+  frameId=0;
+  ctx.clearRect(0,0,width,height);
+ }
+ startSnow();
  window.addEventListener("nova-winter-mode",event=>{
   winterMode=event.detail||"auto";
-  document.documentElement.dataset.winterMode=winterMode;
-  if(animationAllowed())start();else stop();
+  if(animationAllowed())startSnow();else stopSnow();
  });
- if(animationAllowed())start();
- window.addEventListener("pagehide",stop,{once:true});
+ window.addEventListener("pagehide",()=>stopSnow(),{once:true});
+})();
+</script>
+<script>
+(()=>{const el=document.getElementById("countdown");const tick=()=>{const n=new Date();if(n.getMonth()===0&&n.getDate()<15){el.textContent="С Новым "+n.getFullYear()+" годом!";return;}const y=n.getFullYear()+1,ms=new Date(y,0,1)-n;el.textContent="До "+y+" года: "+Math.floor(ms/864e5)+" д "+Math.floor(ms/36e5)%24+" ч "+Math.floor(ms/6e4)%60+" мин";};tick();setInterval(tick,30000);})();
+</script>
+<script>
+(()=>{
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(still){document.querySelector(".hero-art svg").pauseAnimations();return;}
+document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".profile-card,.quick-preset,.status-card,.generator-panel");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px");},{passive:true});
+if("IntersectionObserver" in window){const io=new IntersectionObserver(list=>list.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}}),{threshold:.02});document.querySelectorAll("main>.generator-panel").forEach(p=>{p.classList.add("reveal");io.observe(p);});}
+document.querySelectorAll(".summary-value").forEach(el=>{let prev=el.textContent;new MutationObserver(()=>{if(el.textContent===prev)return;prev=el.textContent;el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");}).observe(el,{childList:true,characterData:true,subtree:true});});
+const res=document.getElementById("result");let was=false;
+new MutationObserver(()=>{const now=res.classList.contains("show");if(now&&!was){const r=document.getElementById("generate").getBoundingClientRect();for(let i=0;i<40;i++){const p=document.createElement("i"),a=Math.random()*6.28,d=80+Math.random()*180;p.className="spark";p.style.cssText="left:"+(r.left+r.width*Math.random())+"px;top:"+(r.top+r.height/2)+"px;background:"+["#ff5f7e","#ffd27a","#6fd4ff","#79e8bd","#fff"][i%5]+";--dx:"+Math.cos(a)*d+"px;--dy:"+Math.sin(a)*d+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1100);}}was=now;}).observe(res,{attributes:true,attributeFilter:["class"]});
 })();
 </script>
 </body>
