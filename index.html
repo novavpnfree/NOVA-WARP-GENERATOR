@@ -859,6 +859,24 @@ body{background-image:radial-gradient(900px 480px at 12% -5%,#16345b77,transpare
 .quick-preset small:last-child{color:#91a6bf}
 .status-row[tabindex="0"]:focus-visible{outline:2px solid #75aaff;outline-offset:3px;border-radius:7px}
 @media(max-width:720px){.profile-dynamic-badge{font-size:8px;padding:6px 8px;max-width:100%;white-space:normal}.profile-recommendation{font-size:9px}.head-actions{justify-content:flex-end}}
+
+/* Дополнительный облегчённый режим для Android и слабых мобильных устройств. */
+.nova-mobile-lite .status-card::after,
+.nova-mobile-lite .generator-panel::after,
+.nova-mobile-lite .profile-card::after,
+.nova-mobile-lite .quick-preset::after{display:none!important}
+.nova-mobile-lite .status-card,
+.nova-mobile-lite .generator-panel,
+.nova-mobile-lite .nova-modal-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.nova-mobile-lite .hero-art{contain:layout paint}
+.nova-mobile-lite .winter-bauble,
+.nova-mobile-lite .winter-sock{animation:none!important}
+@media(max-width:760px){
+ .topbar{-webkit-backdrop-filter:none;backdrop-filter:none}
+ .status-card,.generator-panel,.nova-modal-card{box-shadow:0 8px 22px #0008}
+ .profile-card,.quick-preset,.btn{transition:border-color .15s ease,background-color .15s ease}
+}
+
 </style>
 </head>
 <body>
@@ -1481,10 +1499,13 @@ async function registerDevice(publicKey,deviceType,endpointPort){
  try{data=await response.json();}catch(_){throw new Error("Worker вернул неправильный ответ. Проверь, что в Cloudflare опубликован код NOVA.");}
  if(response.status===429){
   const retryHeader=response.headers.get("Retry-After");
-  const retrySeconds=retryHeader&&/^\d+$/.test(retryHeader)?Number(retryHeader):60;
+  const retrySeconds=retryHeader&&/^\d+$/.test(retryHeader)?Number(retryHeader):null;
   const reason=data&&data.error?String(data.error):"";
-  const source=reason.includes("Слишком много запросов")?"Сервис NOVA":"Cloudflare";
-  throw new Error(source+" временно ограничил частоту регистрации (HTTP 429). Подожди примерно "+retrySeconds+" сек. и повтори один раз. Автоматические повторы отключены.");
+  const localLimit=reason.includes("Слишком много запросов");
+  if(localLimit){
+   throw new Error("Лимит NOVA: слишком много регистраций с этого IP. "+(retrySeconds!==null?"Подожди "+retrySeconds+" сек.":"Подожди немного перед следующей попыткой.")+" Автоматические повторы отключены.");
+  }
+  throw new Error("Cloudflare вернул HTTP 429 и временно ограничил регистрацию. "+(retrySeconds!==null?"Retry-After: "+retrySeconds+" сек.":"Cloudflare не сообщил точное время ожидания.")+" Не отправляй повторные запросы подряд; попробуй позже один раз.");
  }
  if(!response.ok||!data||data.ok!==true){
   const detail=data&&data.error?String(data.error):"Сервис вернул HTTP "+response.status;
@@ -1724,7 +1745,18 @@ const QUICK_PRESETS={
  awg:{title:"AWG / Совместимость",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false}
 };
 function applyQuickPreset(id,initial){
- const preset=QUICK_PRESETS[id];if(!preset)return;
+ const base=QUICK_PRESETS[id];if(!base)return;
+ const devicePreset=PRESETS[$("deviceType").value]||PRESETS.Android;
+ const preset={...base};
+ // The balanced preset follows the selected device instead of forcing desktop
+ // MTU values onto phones and tablets.
+ if(id==="balanced"){
+  preset.proto=devicePreset.proto;
+  preset.mtu=$("net").value==="mobile"?"1280":devicePreset.mtu;
+  preset.keepalive=devicePreset.keepalive;
+  preset.junk=recommendedJunk();
+  preset.i1Type=devicePreset.i1Type;
+ }
  applyingQuickPreset=true;activeQuickPreset=id;
  $("proto").value=preset.proto;$("mtu").value=preset.mtu;$("keepalive").value=preset.keepalive;
  $("junk").value=preset.junk;$("dns").value=preset.dns;$("endpointPort").value=preset.port;
@@ -1919,29 +1951,61 @@ function applyRecommended(){
  setFlow(2);
  showMessage("Рекомендуемые настройки применены. Теперь создай конфиг.","ok");
 }
+function validateGenerationInputs(){
+ normalizeApi(getApi());
+ normalizeDns($("dns").value);
+ getAllowedIPs();
+ const devices=["Android","Windows","Linux","macOS","iOS"];
+ if(!devices.includes($("deviceType").value))throw new Error("Выбери поддерживаемое устройство.");
+ if(!["1.0","1.5","2.0","3.0","3.1","wg"].includes($("proto").value))throw new Error("Выбран неизвестный формат профиля.");
+ if(![1280,1320,1380,1400,1412,1420].includes(Number($("mtu").value)))throw new Error("Выбран неподдерживаемый MTU.");
+ if(![0,15,25,30,40,45].includes(Number($("keepalive").value)))throw new Error("Выбран неподдерживаемый Keepalive.");
+ if(!PORTS.includes(currentPort()))throw new Error("Выбран неподдерживаемый UDP-порт.");
+ const host=$("endpointHost").value.trim();
+ if(host&&!validHost(host))throw new Error("Указан некорректный Endpoint.");
+ if($("proto").value!=="wg"){
+  const packet=$("junk").value.split(",").map(Number);
+  if(packet.length!==3||!Number.isInteger(packet[0])||packet[0]<1||packet[0]>128||
+     !Number.isInteger(packet[1])||!Number.isInteger(packet[2])||
+     packet[1]<0||packet[1]>=packet[2]||packet[2]>=1280){
+   throw new Error("Параметры Jc/Jmin/Jmax некорректны.");
+  }
+  // Validate custom I1 before the registration request, so a typo cannot
+  // consume a Cloudflare registration and force the user into another attempt.
+  if($("i1Custom").value.trim())buildI1($("i1Type").value,$("i1Custom").value.trim());
+ }
+}
 async function generate(){
  if(busy)return;
  if(!$("terms").checked){showMessage("Поставь галочку, чтобы подтвердить условия Cloudflare.","error");$("terms").focus();return;}
- try{normalizeApi(getApi());normalizeDns($("dns").value);}catch(error){showMessage(error.message,"error");return;}
  busy=true;
  $("generate").disabled=true;
  $("generate").setAttribute("aria-busy","true");
- $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ РЕГИСТРАЦИЮ…';
+ $("generateLabel").innerHTML='<span class="spinner"></span>ПРОВЕРЯЕМ ПАРАМЕТРЫ…';
  $("result").classList.remove("show");
- showMessage("Создаём ключ на устройстве и регистрируем его в Cloudflare…","info");
  try{
+  validateGenerationInputs();
+  // Prepare I1 locally before registration. If the browser cannot complete
+  // WebCrypto work, no registration has been sent to Cloudflare yet.
+  if($("proto").value!=="wg"&&$("i1Type").value==="quic"){
+   showMessage("Подготавливаем параметры профиля локально…","info");
+   await prepareQuic();
+  }
+  $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ КЛЮЧ И РЕГИСТРАЦИЮ…';
+  showMessage("Создаём ключ на устройстве и регистрируем публичный ключ в Cloudflare…","info");
   const key=await createKeyPair();
   const port=currentPort();
   resetEndpointPorts();
   const registration=await registerDevice(key.publicKey,$("deviceType").value,port);
-  const actualPort=applyEndpointPorts(registration);
-  if($("proto").value!=="wg"&&$("i1Type").value==="quic")await prepareQuic();
-  const built=buildConfig(key,registration,actualPort);
+  // Keep the successful registration in memory before building the file.
+  // If a local renderer step fails, the same key/registration can be reused.
   const now=new Date();
   lastKey=key;
   lastRegistration=registration;
   lastCreatedText=now.toLocaleString("ru-RU");
   lastCreatedIso=now.toISOString();
+  const actualPort=applyEndpointPorts(registration);
+  const built=buildConfig(key,registration,actualPort);
   configText=built;
   fileName="nova-"+now.toTimeString().slice(0,8).replace(/:/g,"")+".conf";
   privateKeyVisible=false;
@@ -1950,11 +2014,17 @@ async function generate(){
   $("result").classList.add("show");
   setFlow(3);
   const historySaved=saveHistory();
-  showMessage(historySaved?"Конфиг готов. Нажми «Скачать конфиг», если хочешь сохранить файл.":"Конфиг готов, но архив заполнен (10/10). Удали старую запись, чтобы сохранить новые параметры.","ok");
+  showMessage(historySaved?"Конфиг готов. Нажми «Скачать .conf», чтобы сохранить файл.":"Конфиг готов, но архив заполнен (10/10). Удали старую запись, чтобы сохранить новые параметры.","ok");
   $("result").scrollIntoView({behavior:window.matchMedia("(max-width:760px) and (pointer:coarse)").matches?"auto":"smooth",block:"nearest"});
  }catch(error){
   setFlow(2);
   showMessage(error&&error.message?error.message:"Неизвестная ошибка генерации.","error");
+  // If registration succeeded but local preview failed, let subsequent
+  // parameter edits rebuild with the same in-memory key.
+  if(lastKey&&lastRegistration&&!configText&&rebuildFromLast()){
+   $("result").classList.add("show");
+   setFlow(3);
+  }
  }finally{
   busy=false;
   $("generate").disabled=false;
@@ -2284,6 +2354,6 @@ status();
  if(animationAllowed())start();
  window.addEventListener("pagehide",stop,{once:true});
 })();
-</script>>
+</script>
 </body>
 </html>
