@@ -112,9 +112,8 @@ footer{color:var(--muted);font-size:13px;padding:12px 0 40px;text-align:center}
 <div class="wrap"><section class="hero"><div><span class="badge" id="countdown"></span>
 <h1><b>AmneziaWG</b><br>конфиги для<br><em>Cloudflare WARP</em></h1><p>Профиль, маршруты и DNS уже выставлены под твоё устройство. Приватный ключ создаётся в браузере.</p></div>
 <div class="scene" aria-hidden="true"></div>
-<aside class="panel"><div class="row"><strong>Состояние</strong><span id="apiBadge" hidden><span id="apiBadgeText"></span></span></div>
-<div class="row"><span>API генератора</span><span id="stApi">Проверяю…</span></div><div class="row"><span>Ключи в браузере</span><span id="stKey">Проверяю…</span></div><div class="row"><span>Вариантов в архиве</span><span>12</span></div>
-<p class="tip" id="stHint" hidden></p><div class="actions"><button class="btn" type="button" id="recheck">Проверить снова</button></div></aside></section>
+<aside class="panel"><div class="row"><strong>Состояние</strong></div>
+<div class="row"><span>Ключи в браузере</span><span id="stKey">Проверяю…</span></div><div class="row"><span>Вариантов в архиве</span><span>12</span></div></aside></section>
 <div class="stockings" aria-hidden="true"></div>
 <main><section class="panel" id="gen"><div class="step"><b>1</b><div><h2>Выбери профиль</h2><p>Подсвечен подходящий твоему устройству.</p></div></div><div class="cards"><button type="button" data-proto="1.0"><strong>AWG 1.0</strong><span>Старые клиенты. Только мусорные пакеты.</span></button><button type="button" data-proto="1.5"><strong>AWG 1.5</strong><span>Добавляет маскировку под QUIC.</span></button><button type="button" data-proto="2.0"><strong>AWG 2.0</strong><span>Широкая совместимость.</span></button><button type="button" data-proto="3.0"><strong>AWG 3.0</strong><span>Случайные размеры пакетов и таймеры.</span></button><button type="button" data-proto="3.1"><strong>AWG 3.1</strong><span>Новейший. С WARP работает как 3.0.</span></button><button type="button" data-proto="wg"><strong>WireGuard</strong><span>Без маскировки.</span></button></div><select hidden id="proto"><option value="3.1">AWG 3.1 · новейшая</option><option value="3.0">AWG 3.0</option><option value="2.0">AWG 2.0</option><option value="1.5">AWG 1.5</option><option value="1.0">AWG 1.0</option><option value="wg">Обычный WireGuard</option></select><div class="step" id="settings"><b>2</b><div><h2>Настройки</h2><p>Уже выставлены, меняй при необходимости.</p></div></div><div class="grid"><div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div><div class="field"><label for="net">Сеть</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильный интернет</option></select></div><div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный WARP</option><option value="500">500</option><option value="4500">4500</option><option value="1701">1701</option><option value="854">854</option></select></div><div class="field"><label for="endpointHost">Адрес сервера</label><select id="endpointHost"><option value="162.159.195.1">162.159.195.1</option><option value="162.159.192.1">162.159.192.1</option><option value="162.159.193.1">162.159.193.1</option><option value="188.114.96.1">188.114.96.1</option><option value="188.114.97.1">188.114.97.1</option><option value="">Адрес от Cloudflare</option></select></div><div class="field"><label for="dnsPreset">DNS</label><select id="dnsPreset">
    <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option>
@@ -125,8 +124,8 @@ footer{color:var(--muted);font-size:13px;padding:12px 0 40px;text-align:center}
    <option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard</option>
    <option value="193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241">GeoHide</option>
    <option value="83.220.169.155, 212.109.195.93">Comss</option>
-  </select></div><div class="field"><label for="dns">Свои DNS</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="77.88.8.8, 77.88.8.1"></div><div class="field"><label for="routes">Маршруты</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select></div><div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильный интернет</option><option value="1412">1412 · домашний PPPoE</option><option value="1420">1420 · только если 1280 медленно</option><option value="1320">1320 · запасной</option></select></div><div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div><div class="field"><label for="junk">Мусорные пакеты</label><select id="junk"><option value="4,40,70">4 пакета · 40–70 байт</option><option value="3,40,70">3 пакета · мобильная сеть</option><option value="10,40,70">10 пакетов</option><option value="120,23,911">120 пакетов · 23–911 байт</option></select></div><div class="field"><label for="i1Type">Маскировка первого пакета</label><select id="i1Type"><option value="quic">QUIC (настоящий пакет)</option><option value="dns">DNS-запрос</option><option value="">Только мусорные пакеты</option></select></div><div class="field"><label for="i1Custom">Свой I1</label><input id="i1Custom" type="text" spellcheck="false" autocomplete="off" placeholder="&lt;b 0x...&gt;"></div><div class="field"><label for="apiUrl">Адрес API</label><input id="apiUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://имя.workers.dev"></div></div><p class="tip" id="presetInfo"></p>
-<div class="actions"><button class="btn" type="button" id="useRecommended">Вернуть рекомендуемые</button><button class="btn" type="button" id="saveApi">Сохранить адрес API</button><button class="btn" type="button" id="checkApi">Проверить API</button><button class="btn" type="button" id="resetApi">Адрес по умолчанию</button></div><div class="api-state" id="apiState"><i class="status-dot"></i><span></span></div>
+  </select></div><div class="field"><label for="dns">Свои DNS</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="77.88.8.8, 77.88.8.1"></div><div class="field"><label for="routes">Маршруты</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select></div><div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильный интернет</option><option value="1412">1412 · домашний PPPoE</option><option value="1420">1420 · только если 1280 медленно</option><option value="1320">1320 · запасной</option></select></div><div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div><div class="field"><label for="junk">Мусорные пакеты</label><select id="junk"><option value="4,40,70">4 пакета · 40–70 байт</option><option value="3,40,70">3 пакета · мобильная сеть</option><option value="10,40,70">10 пакетов</option><option value="120,23,911">120 пакетов · 23–911 байт</option></select></div><div class="field"><label for="i1Type">Маскировка первого пакета</label><select id="i1Type"><option value="quic">QUIC (настоящий пакет)</option><option value="dns">DNS-запрос</option><option value="">Только мусорные пакеты</option></select></div><div class="field"><label for="i1Custom">Свой I1</label><input id="i1Custom" type="text" spellcheck="false" autocomplete="off" placeholder="&lt;b 0x...&gt;"></div></div><p class="tip" id="presetInfo"></p>
+<div class="actions"><button class="btn" type="button" id="useRecommended">Вернуть рекомендуемые</button></div>
 <div class="step"><b>3</b><div><h2>Создай конфиг</h2><p>Нужно приложение AmneziaWG: <a href="https://play.google.com/store/apps/details?id=org.amnezia.awg" target="_blank" rel="noopener">Android</a>, <a href="https://apps.apple.com/app/amneziawg/id6478942365" target="_blank" rel="noopener">iPhone</a>, <a href="https://github.com/amnezia-vpn/amneziawg-windows-client/releases/latest" target="_blank" rel="noopener">Windows</a>.</p></div></div>
 <label><input type="checkbox" id="terms"> Принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия Cloudflare</a></label>
 <button class="primary" type="button" id="generate"><span id="generateLabel">Создать конфиг</span></button><div class="msg" id="message" role="status" aria-live="polite"></div>
@@ -150,7 +149,6 @@ const API_LIST=[
 ];
 const DEFAULT_API=API_LIST[0];
 const EXPECTED_API_VERSION="2.0.0";
-const STORE="nova_warp_api_url_v2";
 const HISTORY_KEY="nova_warp_history_v2";
 const PORTS=[2408,500,1701,4500,854,878,8886,934,5956,1074];
 const DEFAULT_PORT=2408;
@@ -237,20 +235,10 @@ function renderConfigPreview(){
   :"Приватный ключ скрыт в предпросмотре. Полный ключ добавляется в файл и при копировании.";
 }
 
-function normalizeApi(value){
- const raw=String(value||"").trim();
- if(!raw)throw new Error("Вставь адрес Worker.");
- let u;try{u=new URL(raw);}catch(_){throw new Error("Проверь адрес Worker. Нужна полная ссылка https://...workers.dev");}
- if(u.protocol!=="https:")throw new Error("Worker должен использовать HTTPS.");
- if(u.username||u.password||u.search||u.hash)throw new Error("Укажи только адрес Worker, без логина, параметров и якоря.");
- if(u.pathname!=="/"&&u.pathname!=="")throw new Error("Удали путь после домена. Нужен только основной адрес Worker.");
- return u.origin;
-}
-function storedApi(){try{return localStorage.getItem(STORE)||"";}catch(_){return "";}}
-function preferredApi(){try{return normalizeApi(storedApi()||DEFAULT_API);}catch(_){return DEFAULT_API;}}
+function preferredApi(){return DEFAULT_API;}
 // Адрес, который ответил последним. Пуст, пока рабочий не найден.
 let activeApi="";
-function getApi(){return activeApi||preferredApi();}
+function getApi(){return activeApi||DEFAULT_API;}
 // "ok": работает. "refused": сервер отвечает, но страницу не пускает. "down": не отвечает совсем.
 async function probe(base){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
@@ -278,9 +266,9 @@ async function findApi(){
 function apiProblem(r){
  if(r.state==="refused"){
   if(r.error&&r.error!=="Маршрут не найден.")return r.error;
-  return "Сервер отвечает, но не пускает эту страницу. Владельцу сайта: вставь актуальный worker/index.js в Cloudflare и нажми Deploy. Проверка: "+r.base+"/health";
+  return "Сервер отвечает, но не разрешает запрос с этой страницы. Проверь настройки Cloudflare Worker.";
  }
- return "Твоя сеть не достаёт до сервера генератора или он выключен. Попробуй другую сеть (мобильную или Wi-Fi). Проверка: "+r.base+"/health";
+ return "Сервер генератора недоступен из этой сети. Попробуй другую сеть (мобильную или Wi-Fi).";
 }
 function setBadge(text,ready){
  $("apiBadgeText").textContent=text;
@@ -481,11 +469,6 @@ const PRESETS={
 async function status(){
  const set=(id,ok,t)=>{$(id).textContent=t;$(id).className=ok?"ok":"bad";};
  try{await createKeyPair();set("stKey",true,"Работают");}catch(_){set("stKey",false,"Обнови браузер");}
- $("stApi").textContent="Проверяю…";$("stApi").className="";
- const api=await findApi(),ok=api.state==="ok";
- set("stApi",ok,ok?(api.base===preferredApi()?"Работает":"Работает · резервный"):(api.state==="down"?"Не отвечает":"Отклоняет запрос"));
- $("stHint").textContent=ok?"":apiProblem(api);
- $("stHint").hidden=ok;
 }
 function showPreset(){
  document.querySelectorAll("[data-proto]").forEach(x=>x.classList.toggle("on",x.dataset.proto===$("proto").value));
@@ -605,42 +588,6 @@ async function generate(){
   $("generateLabel").textContent="Создать конфиг";
  }
 }
-function saveApi(){
- try{
-  const value=normalizeApi($("apiUrl").value);
-  localStorage.setItem(STORE,value);
-  activeApi="";
-  $("apiUrl").value=value;
-  updateApiState("Адрес сохранён в этом браузере: "+value,true);
-  showMessage("Адрес Worker сохранён. Можно создавать конфигурацию.","ok");
- }catch(error){showMessage(error.message||"Не удалось сохранить адрес.","error");}
-}
-async function checkApi(){
- const button=$("checkApi");
- button.disabled=true;
- const oldLabel=button.textContent;
- button.textContent="Проверяем…";
- try{
-  const api=await findApi();
-  if(api.state!=="ok")throw new Error(apiProblem(api));
-  if(api.version!==EXPECTED_API_VERSION)throw new Error("Worker отвечает, но это версия "+(api.version||"?")+". Нужна "+EXPECTED_API_VERSION+": вставь актуальный worker/index.js в Cloudflare и нажми Deploy.");
-  updateApiState("Worker отвечает · "+api.base+" · версия "+api.version,true);
-  showMessage("Связь с NOVA API работает. Можно генерировать конфиг.","ok");
- }catch(error){
-  updateApiState("Проверка API не пройдена.",false);
-  showMessage(error.message,"error");
- }finally{
-  button.disabled=false;
-  button.textContent=oldLabel;
- }
-}
-function resetApi(){
- try{localStorage.removeItem(STORE);}catch(_){}
- activeApi="";
- $("apiUrl").value=DEFAULT_API;
- updateApiState("Используется твой основной NOVA Worker.",true);
- showMessage("Основной адрес NOVA Worker восстановлен.","info");
-}
 async function copyConfig(){
  if(!configText)return;
  try{
@@ -684,16 +631,13 @@ $("checkApi").addEventListener("click",checkApi);
 $("copy").addEventListener("click",copyConfig);
 $("download").addEventListener("click",downloadConfig);
 
-const initialApi=getApi();
-$("apiUrl").value=initialApi;
-updateApiState("Используется NOVA Worker: "+initialApi,true);
 const ua=navigator.userAgent;
 $("deviceType").value=/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac/i.test(ua)?"macOS":"Linux";
 applyPreset();
 renderHistory();
 setFlow(1);
 document.querySelectorAll("[data-proto]").forEach(x=>x.addEventListener("click",()=>{$("proto").value=x.dataset.proto;afterSettingsChanged();}));
-["recheck","saveApi","resetApi"].forEach(id=>$(id).addEventListener("click",status));
+
 status();
 })();
 </script>
