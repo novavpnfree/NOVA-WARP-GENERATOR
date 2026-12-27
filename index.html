@@ -527,12 +527,16 @@ function showPreset(){
  document.querySelectorAll("[data-proto]").forEach(x=>x.classList.toggle("on",x.dataset.proto===$("proto").value));
  $("presetInfo").textContent=modeName()+" · MTU "+$("mtu").value+" · Keepalive "+$("keepalive").value+". "+(PRESETS[$("deviceType").value]||PRESETS.Android).hint;
 }
+function recommendedJunk(){
+ if($("deviceType").value==="Windows")return "10,40,70";
+ return $("net").value==="mobile"?"3,40,70":"4,40,70";
+}
 function applyPreset(){
  const preset=PRESETS[$("deviceType").value]||PRESETS.Android;
  $("proto").value=preset.proto;
  $("mtu").value=preset.mtu;
  $("keepalive").value=preset.keepalive;
- $("junk").value=$("net").value==="mobile"?"3,40,70":"4,40,70";
+ $("junk").value=recommendedJunk();
  afterSettingsChanged();
 }
 function buildConfig(key,registration,port,variant){
@@ -602,7 +606,7 @@ function applyRecommended(){
  Object.entries(RECOMMENDED).forEach(([id,v])=>{$(id).value=v;});
  $("deviceType").value=device;
  const preset=PRESETS[device]||PRESETS.Android;
- $("proto").value=preset.proto;$("junk").value=$("net").value==="mobile"?"3,40,70":"4,40,70";$("i1Type").value="quic";$("i1Custom").value="";$("mtu").value=preset.mtu;$("keepalive").value=preset.keepalive;
+ $("proto").value=preset.proto;$("junk").value=recommendedJunk();$("i1Type").value="quic";$("i1Custom").value="";$("mtu").value=preset.mtu;$("keepalive").value=preset.keepalive;
  if(lastRegistration)applyEndpointPorts(lastRegistration);
  showPreset();
  if(lastKey&&lastRegistration){
@@ -676,7 +680,7 @@ function downloadConfig(){
 }
 $("generate").addEventListener("click",generate);
 $("zipBtn").addEventListener("click",downloadZip);
-$("net").addEventListener("change",()=>{const mobile=$("net").value==="mobile",wanted=mobile?4500:2408,options=Array.from($("endpointPort").options),preferred=options.find(item=>Number(item.value)===wanted&&!item.disabled),first=options.find(item=>!item.disabled);if(preferred)$("endpointPort").value=preferred.value;else if(first)$("endpointPort").value=first.value;const preset=PRESETS[$("deviceType").value]||PRESETS.Android;$("mtu").value=mobile?"1280":preset.mtu;$("keepalive").value=preset.keepalive;$("junk").value=mobile?"3,40,70":"4,40,70";afterSettingsChanged();});
+$("net").addEventListener("change",()=>{const mobile=$("net").value==="mobile",wanted=mobile?4500:2408,options=Array.from($("endpointPort").options),preferred=options.find(item=>Number(item.value)===wanted&&!item.disabled),first=options.find(item=>!item.disabled);if(preferred)$("endpointPort").value=preferred.value;else if(first)$("endpointPort").value=first.value;const preset=PRESETS[$("deviceType").value]||PRESETS.Android;$("mtu").value=mobile?"1280":preset.mtu;$("keepalive").value=preset.keepalive;$("junk").value=recommendedJunk();afterSettingsChanged();});
 ["proto","endpointHost","i1Type","i1Custom","junk"].forEach(id=>$(id).addEventListener("change",afterSettingsChanged));
 $("deviceType").addEventListener("change",applyPreset);
 
