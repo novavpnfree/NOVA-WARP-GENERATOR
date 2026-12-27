@@ -6,7 +6,7 @@ const WARP_REGISTER_URL = "https://api.cloudflareclient.com/v0a4005/reg";
 const WARP_CLIENT_VERSION = "a-6.30-3596";
 const WARP_USER_AGENT = "okhttp/3.12.1";
 
-const API_VERSION = "2.0.0";
+const API_VERSION = "2.1.0";
 const MAX_BODY_BYTES = 2048;
 const UPSTREAM_TIMEOUT_MS = 15000;
 const DEFAULT_PORT = 2408;
@@ -80,28 +80,32 @@ function validHost(host) {
 function parseEndpoint(value) {
   const raw = String(value || "").trim();
   if (!raw) return null;
-
   let host = raw;
   let port = DEFAULT_PORT;
-
+  let hasPort = false;
   const bracketed = raw.match(/^\[([0-9A-Fa-f:]+)\](?::(\d{1,5}))?$/);
   if (bracketed) {
     host = bracketed[1];
-    const candidate = Number(bracketed[2]);
-    if (ALLOWED_PORTS.has(candidate)) port = candidate;
+    if (bracketed[2]) {
+      const candidate = Number(bracketed[2]);
+      if (ALLOWED_PORTS.has(candidate)) {
+        port = candidate;
+        hasPort = true;
+      }
+    }
   } else {
-    const ipv4WithPort = raw.match(/^([0-9.]+):(\d{1,5})$/);
-    const domainWithPort = raw.match(/^([A-Za-z0-9.-]+):(\d{1,5})$/);
-    const match = ipv4WithPort || domainWithPort;
-    if (match) {
-      host = match[1];
-      const candidate = Number(match[2]);
-      if (ALLOWED_PORTS.has(candidate)) port = candidate;
+    const withPort = raw.match(/^([A-Za-z0-9.-]+):(\d{1,5})$/);
+    if (withPort) {
+      host = withPort[1];
+      const candidate = Number(withPort[2]);
+      if (ALLOWED_PORTS.has(candidate)) {
+        port = candidate;
+        hasPort = true;
+      }
     }
   }
-
   if (!validHost(host)) return null;
-  return { host, port };
+  return { host, port, hasPort };
 }
 
 function isRateLimited(ip) {
@@ -268,10 +272,14 @@ async function handle(request, origin) {
   const peer = (config.peers || [])[0] || {};
   const addresses = iface.addresses || {};
   const endpointInfo = peer.endpoint || {};
-  const endpointValue = typeof endpointInfo === "string"
-    ? endpointInfo
-    : (endpointInfo.v4 || endpointInfo.host || endpointInfo.ip || "");
-  const endpoint = parseEndpoint(endpointValue);
+  const endpointCandidates = typeof endpointInfo === "string"
+    ? [endpointInfo]
+    : [endpointInfo.v4, endpointInfo.host, endpointInfo.ip, endpointInfo.v6].filter(Boolean);
+  let endpoint = null;
+  for (const candidate of endpointCandidates) {
+    endpoint = parseEndpoint(candidate);
+    if (endpoint) break;
+  }
 
   if (!validKey(peer.public_key) || !validIPv4(String(addresses.v4 || "").split("/")[0]) || !endpoint) {
     return json({ ok: false, error: "Cloudflare вернул неполные параметры WireGuard-профиля." }, 502, origin);
@@ -282,10 +290,20 @@ async function handle(request, origin) {
     return json({ ok: false, error: "Cloudflare вернул некорректный IPv6-адрес." }, 502, origin);
   }
 
+  const advertisedPorts = Array.isArray(endpointInfo.ports)
+    ? [...new Set(endpointInfo.ports.map(Number).filter(value => Number.isInteger(value) && ALLOWED_PORTS.has(value)))]
+    : [];
+  const availablePorts = advertisedPorts.length
+    ? advertisedPorts
+    : [endpoint.hasPort ? endpoint.port : DEFAULT_PORT];
+  const selectedPort = availablePorts.includes(port)
+    ? port
+    : (availablePorts.includes(endpoint.port) ? endpoint.port : availablePorts[0]);
+
   return json({
     ok: true,
     addresses: { v4: addresses.v4, v6: addresses.v6 || null },
     peer: { publicKey: peer.public_key },
-    endpoint: { host: endpoint.host, port: port }
+    endpoint: { host: endpoint.host, port: selectedPort, ports: availablePorts }
   }, 200, origin);
 }
