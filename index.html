@@ -1459,22 +1459,67 @@ function updateSettingsSummary(){
  const selectedDevice=device.options[device.selectedIndex];
  const routes=route.value;
  const packetParts=$("junk").value.split(",");
- const packetCount=packetParts[0]||"—";
- const packetMin=packetParts[1]||"—";
- const packetMax=packetParts[2]||"—";
+ const packetCount=packetParts[0]||"—",packetMin=packetParts[1]||"—",packetMax=packetParts[2]||"—";
  const i1Labels={quic:"QUIC",dns:"DNS","":"Нет"};
  $("summaryRoutes").textContent=route.options[route.selectedIndex]?.textContent.split("·")[0].trim()||"Маршруты";
  $("summaryDns").textContent=selectedDns?selectedDns.textContent.split("·")[0].trim():"Пользовательский";
  $("summaryEndpoint").textContent=$("endpointHost").value||"Авто Cloudflare";
  $("summaryPort").textContent=$("endpointPort").value;
- $("summaryIpv6").textContent=routes.includes("::/0")?"Включён":"Выключен";
+ $("summaryIpv6").textContent=(routes.includes("::/0")||$("routesCustom").value.includes("::/"))?"Включён":"Выключен";
  $("summaryDevice").textContent=selectedDevice?selectedDevice.textContent.trim():"Устройство";
  $("summaryProfile").textContent=$("proto").value==="wg"?"WireGuard":"AWG "+$("proto").value;
  $("summaryMtu").textContent=$("mtu").value;
  $("summaryKeepalive").textContent=$("keepalive").value==="0"?"Выкл":$("keepalive").value+" сек";
  $("summaryJunk").textContent=packetCount+" · "+packetMin+"–"+packetMax;
  $("summaryI1").textContent=i1Labels[$("i1Type").value]||"Свой";
+ const warning=$("ipv6Warning");
+ if(warning)warning.hidden=!(routes.includes("::/0")||$("routesCustom").value.includes("::/"));
 }
+
+let activeQuickPreset="balanced",applyingQuickPreset=false;
+const QUICK_PRESETS={
+ balanced:{title:"Баланс / Рекомендуемый",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false},
+ gaming:{title:"Игры / Низкий пинг",proto:"3.1",mtu:"1380",keepalive:"15",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false},
+ mobile:{title:"Мобильный / Экономия батареи",proto:"3.1",mtu:"1280",keepalive:"40",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false},
+ home:{title:"Домашняя сеть / Весь трафик",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"lan-bypass",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:true},
+ awg:{title:"AWG / Дополнительно",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false}
+};
+function applyQuickPreset(id,initial){
+ const preset=QUICK_PRESETS[id];if(!preset)return;
+ applyingQuickPreset=true;activeQuickPreset=id;
+ $("proto").value=preset.proto;$("mtu").value=preset.mtu;$("keepalive").value=preset.keepalive;
+ $("junk").value=preset.junk;$("dns").value=preset.dns;$("endpointPort").value=preset.port;
+ const dnsOption=Array.from($("dnsPreset").options).find(option=>option.value===preset.dns);
+ if(dnsOption)$("dnsPreset").value=preset.dns;
+ if($("endpointPort").selectedOptions[0]?.disabled){
+  const available=Array.from($("endpointPort").options).find(option=>!option.disabled);
+  if(available)$("endpointPort").value=available.value;
+ }
+ $("routes").value=preset.routes;$("routesCustom").value="";$("lanBypass").checked=!!preset.lan;
+ $("i1Type").value=preset.i1Type;$("i1Custom").value="";
+ document.querySelectorAll("[data-quick-preset]").forEach(button=>button.classList.toggle("active",button.dataset.quickPreset===id));
+ $("presetDirty").hidden=true;$("resetQuickPreset").hidden=true;
+ applyingQuickPreset=false;
+ showPreset();afterSettingsChanged();
+ $("presetToast").textContent=initial?"Рекомендуемый пресет загружен.":"Пресет «"+preset.title+"» применён. Нажмите «Создать конфиг», чтобы пересобрать файл.";
+ if(!initial)showMessage("Пресет «"+preset.title+"» применён. Нажмите «Создать конфиг», чтобы пересобрать файл.","info");
+}
+function markPresetManual(){
+ if(applyingQuickPreset)return;
+ $("presetDirty").hidden=false;$("resetQuickPreset").hidden=false;
+ $("presetToast").textContent="Параметры изменены вручную после пресета.";
+}
+function updateProfileRecommendation(){
+ const node=$("profileRecommendation");if(!node)return;
+ const device=$("deviceType").value,profile=$("proto").value;
+ if(profile==="wg")node.textContent="WireGuard NATIVE — стандартный профиль для официального WireGuard и совместимых роутеров.";
+ else if(device==="Windows"||device==="macOS"||device==="Linux")node.textContent="Для "+device+" проверьте поддержку AWG "+profile+" в установленной версии клиента. Для стандартных роутеров используйте WireGuard.";
+ else if(profile==="1.0"||profile==="1.5")node.textContent="Legacy-профиль: выбирайте его для старых приложений, которые не поддерживают новые форматы.";
+ else node.textContent="Рекомендуем для актуального приложения, если оно явно поддерживает AWG "+profile+".";
+}
+function openNovaModal(id){const modal=$(id);if(!modal)return;modal.hidden=false;document.body.style.overflow="hidden";}
+function closeNovaModal(modal){if(modal)modal.hidden=true;document.body.style.overflow="";}
+
 function showPreset(){
  document.querySelectorAll("[data-proto]").forEach(x=>x.classList.toggle("on",x.dataset.proto===$("proto").value));
  $("presetInfo").textContent=modeName()+" · MTU "+$("mtu").value+" · Keepalive "+$("keepalive").value+". "+(PRESETS[$("deviceType").value]||PRESETS.Android).hint;
