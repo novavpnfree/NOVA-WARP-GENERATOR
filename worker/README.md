@@ -1,16 +1,20 @@
 # NOVA WARP Worker
 
-Cloudflare Worker API for the NOVA WARP Generator.
+Cloudflare Worker API for NOVA WARP Generator.
 
 ## Routes
 
-- \`GET /health\` returns a small status response.
-- \`POST /api/register\` registers a device with the Cloudflare WARP client registration endpoint.
+- `GET /health` — service status and API version.
+- `POST /api/register` — registers a WireGuard public key with the consumer WARP registration API and returns only the connection parameters needed by the client.
 
 ## Deploy
 
-In Cloudflare Workers & Pages, open the Worker named \`nova-warp-generator-api\`, choose **Edit code**, replace the editor contents with \`index.js\`, and click **Deploy**.
+In Cloudflare Dashboard, open **Workers & Pages → nova-warp-generator-api → Edit code**, replace the Worker source with this file, and click **Deploy**.
 
-The Worker must allow the GitHub Pages origin used by the site. The current allowed origin is \`https://novavpnfree.github.io\`.
+The Worker allows only this browser origin:
 
-Do not add a registration token or private WireGuard key to this Worker. The browser generates and keeps the private key.
+`https://novavpnfree.github.io`
+
+Do not place private WireGuard keys, Cloudflare registration tokens, API tokens, or other secrets in the Worker response or GitHub Pages source.
+
+The current registration endpoint and client version are internal Cloudflare client details and may change without notice.
