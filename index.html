@@ -947,7 +947,7 @@ body:before{
     </button>
    </div>
    <select hidden id="proto"><option value="3.1">AWG 3.1</option><option value="3.0">AWG 3.0</option><option value="2.0">AWG 2.0</option><option value="1.5">AWG 1.5</option><option value="1.0">AWG 1.0</option><option value="wg">Обычный WireGuard</option></select>
-   <p class="profile-note">Cloudflare WARP предоставляет сервер WireGuard. Параметры Jc/Jmin/Jmax относятся к дополнительной обработке пакетов AWG и не гарантируют совместимость с Cloudflare.</p>
+   <p class="profile-note">Cloudflare WARP предоставляет сервер WireGuard. Параметры Jc/Jmin/Jmax относятся к дополнительной обработке пакетов AWG и не гарантируют совместимость с Cloudflare.</p><p class="profile-recommendation" id="profileRecommendation">Не уверены в выборе? Для актуальных клиентов выбирайте профиль, который поддерживает установленная версия; для стандартного клиента — WireGuard.</p>
    <div class="section-head" id="settings" style="margin-top:22px"><div class="step-title"><span class="step-number">2</span><div><h2>Параметры подключения</h2><p>Сводка текущих параметров и настройки при необходимости.</p></div></div></div>
    <div class="settings-summary" id="settingsSummary">
     <div class="summary-item"><span class="summary-top">⇄ Маршруты</span><b class="summary-value" id="summaryRoutes">Полный туннель</b></div>
@@ -978,7 +978,7 @@ body:before{
      <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
      <div class="field"><label for="net">Тип сети</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильная сеть</option></select></div>
      <div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный</option><option value="500">500</option><option value="1701">1701</option><option value="4500">4500</option><option value="854">854</option></select></div>
-     <div class="field"><label for="endpointHost">Endpoint</label><select id="endpointHost"><option value="" selected>Автоматически · Cloudflare</option><option value="162.159.195.1">162.159.195.1 · вручную</option><option value="162.159.192.1">162.159.192.1 · вручную</option><option value="162.159.193.1">162.159.193.1 · вручную</option><option value="188.114.96.1">188.114.96.1 · вручную</option><option value="188.114.97.1">188.114.97.1 · вручную</option></select><button class="btn endpoint-check-btn" type="button" id="checkEndpoint">Проверить API и задержку</button><p class="tip">Браузер не может открыть произвольный UDP-сокет: здесь измеряется отклик API, а не доступность UDP-порта.</p></div>
+     <div class="field"><label for="endpointHost">Endpoint</label><select id="endpointHost"><option value="" selected>Автоматически · Cloudflare</option><option value="162.159.195.1">162.159.195.1 · вручную</option><option value="162.159.192.1">162.159.192.1 · вручную</option><option value="162.159.193.1">162.159.193.1 · вручную</option><option value="188.114.96.1">188.114.96.1 · вручную</option><option value="188.114.97.1">188.114.97.1 · вручную</option></select><button class="btn endpoint-check-btn" type="button" id="checkEndpoint">Проверить API и задержку</button><span id="endpointCheckResult" aria-live="polite"></span><p class="tip">Браузер не может открыть произвольный UDP-сокет: здесь измеряется отклик API, а не доступность UDP-порта.</p></div>
      <div class="field"><label for="dnsPreset">DNS preset</label><select id="dnsPreset">
       <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option><option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option><option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option><option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option><option value="9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10">Quad9</option><option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard</option><option value="193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241">GeoHide</option><option value="83.220.169.155, 212.109.195.93">Comss</option>
      </select></div>
@@ -1098,15 +1098,56 @@ function saveHistory(){
  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(entries));}catch(_){}
  renderHistory();
 }
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function renderQrCode(){
+ const box=$("configQr");
+ if(!box||!configText)return;
+ try{
+  if(typeof qrcode!=="function")throw new Error("Локальный QR-модуль не загрузился.");
+  const qr=qrcode(0,"M");
+  qr.addData(configText,"Byte");
+  qr.make();
+  box.innerHTML=qr.createSvgTag({cellSize:4,margin:3,scalable:true});
+  const svg=box.querySelector("svg");
+  if(svg){svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-код конфигурации NOVA");svg.setAttribute("focusable","false");}
+ }catch(error){
+  box.textContent=error&&error.message?error.message:"Не удалось создать QR-код.";
+ }
+}
+function renderImportInstruction(tab){
+ const instructions={
+  awg:"Откройте AmneziaWG → Добавить туннель из файла → выберите скачанный .conf. Убедитесь, что клиент поддерживает выбранную версию профиля.",
+  wg:"Подходит только для профиля WireGuard NATIVE. В официальном клиенте используйте импорт из файла.",
+  amnezia:"Откройте AmneziaVPN → Добавить конфигурацию → Импортировать файл. Совместимость .conf зависит от сборки приложения и выбранного протокола.",
+  router:"Для совместимого AmneziaWG/OpenWrt окружения поместите файл в /etc/amneziawg/ и укажите его в секции интерфейса. Сначала проверьте, что пакет роутера поддерживает выбранную версию."
+ };
+ document.querySelectorAll("[data-import-tab]").forEach(button=>button.classList.toggle("active",button.dataset.importTab===tab));
+ $("importInstruction").textContent=instructions[tab]||instructions.awg;
+}
 function renderConfigPreview(){
  const match=configText.match(/^PrivateKey\s*=\s*(.+)$/m);
- if(!match){$("configOutput").value=configText;return;}
- const masked=privateKeyVisible?match[0]:"PrivateKey = ••••••••••••••••••••••••••••••••";
- $("configOutput").value=configText.replace(match[0],masked);
+ let preview=configText;
+ if(match){
+  const masked=privateKeyVisible?match[0]:"PrivateKey = ••••••••••••••••••••••••••••••••";
+  preview=configText.replace(match[0],masked);
+ }
+ $("configOutput").value=preview;
  $("toggleKeyVisibility").textContent=privateKeyVisible?"Скрыть приватный ключ":"Показать приватный ключ";
  $("keyPreviewNote").textContent=privateKeyVisible
   ?"Приватный ключ виден на экране. Не делай скриншоты и не показывай конфиг другим."
   :"Приватный ключ скрыт в предпросмотре. Полный ключ добавляется в файл и при копировании.";
+ const highlighted=preview.split("\n").map(line=>{
+  if(/^\s*\[.+\]\s*$/.test(line))return '<span class="conf-section">'+escapeHtml(line)+"</span>";
+  const pair=line.match(/^([^=]+)=\s*(.*)$/);
+  if(!pair)return escapeHtml(line);
+  const key=escapeHtml(pair[1].trim()),value=escapeHtml(pair[2]);
+  const valueClass=pair[1].trim()==="PrivateKey"?"conf-private":"conf-value";
+  return '<span class="conf-key">'+key+' = </span><span class="'+valueClass+'">'+value+"</span>";
+ }).join("\n");
+ $("confHighlight").innerHTML=highlighted;
+ renderQrCode();
 }
 
 // Проверяем только внутренний адрес NOVA Worker. Пользователь не вводит и не меняет его через интерфейс.
