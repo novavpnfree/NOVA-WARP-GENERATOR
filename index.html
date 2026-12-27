@@ -1665,7 +1665,7 @@ const QUICK_PRESETS={
  gaming:{title:"Игры / Низкий пинг",proto:"3.1",mtu:"1380",keepalive:"15",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false},
  mobile:{title:"Мобильный / Экономия батареи",proto:"3.1",mtu:"1280",keepalive:"40",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false},
  home:{title:"Домашняя сеть / Весь трафик",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"lan-bypass",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:true},
- awg:{title:"AWG / Дополнительно",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false}
+ awg:{title:"AWG / Совместимость",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false}
 };
 function applyQuickPreset(id,initial){
  const preset=QUICK_PRESETS[id];if(!preset)return;
@@ -1950,6 +1950,24 @@ $("download").addEventListener("click",downloadConfig);
 $("refreshStatus").addEventListener("click",status);
 
 
+function saveCurrentArchiveNow(){
+ if(!lastCreatedIso||!lastKey||!lastRegistration){
+  showMessage("Сначала создай конфигурацию. Архив хранит только параметры и не сохраняет приватные ключи.","info");
+  return;
+ }
+ if(readHistory().some(entry=>entry.created===lastCreatedIso)){
+  openNovaModal("archiveModal");renderArchiveModal();
+  showMessage("Параметры этой генерации уже есть в архиве.","info");
+  return;
+ }
+ if(!saveHistory()){
+  openNovaModal("archiveModal");renderArchiveModal();
+  showMessage("Архив заполнен (10/10). Удали старую запись, затем сохрани параметры снова.","info");
+  return;
+ }
+ renderArchiveModal();
+ showMessage("Параметры сохранены в архиве. Приватный ключ не сохранялся.","ok");
+}
 function wireNovaExtensions(){
  // Profile comparison and modal lifecycle.
  $("compareProfiles").addEventListener("click",()=>openNovaModal("compareModal"));
