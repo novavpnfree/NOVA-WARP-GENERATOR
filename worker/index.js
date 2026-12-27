@@ -181,9 +181,13 @@ async function handle(request, origin) {
     return json({ ok: false, error: "Слишком много запросов. Повтори попытку позже." }, 429, origin, { "Retry-After": "60" });
   }
 
+  // Браузер отправляет text/plain;charset=UTF-8, чтобы избежать CORS preflight.
+  // Тело при этом остаётся JSON. Также поддерживаем application/json для старых клиентов.
   const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
-  if (!contentType.startsWith("application/json")) {
-    return json({ ok: false, error: "Нужен запрос в формате JSON." }, 415, origin);
+  const isJson = contentType.startsWith("application/json");
+  const isPlainJson = contentType.startsWith("text/plain");
+  if (!isJson && !isPlainJson) {
+    return json({ ok: false, error: "Нужен JSON-запрос (application/json или text/plain)." }, 415, origin);
   }
 
   const contentLength = Number(request.headers.get("Content-Length") || 0);
