@@ -837,7 +837,7 @@ body:before{
    <span class="brandmark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8 21 8v8l-9 5.2L3 16V8l9-5.2Z" stroke="white" stroke-width="1.5"/><path d="m7.3 9.3 4.7 2.8 4.7-2.8M12 12.1v5.2" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="7.4" r="1.5" fill="#8edfff"/></svg></span>
    <span class="brand-copy"><strong>NOVA WARP</strong><small>CONFIG STUDIO</small></span>
   </a>
-  <nav class="nav" aria-label="Основная навигация"><a class="active" href="#gen">Генератор</a><a href="#settings">Настройки</a><a href="#faq">FAQ</a><a href="#history">История <button type="button" id="historyCount" class="history-trigger" aria-label="Открыть архив">0 / 10</button></a></nav>
+  <nav class="nav" aria-label="Основная навигация"><a class="active" href="#gen">Генератор</a><a href="#settings">Настройки</a><a href="#faq">FAQ</a><button type="button" id="historyCount" class="history-trigger" aria-label="Открыть архив">История · 0 / 10</button></nav>
   <div class="header-right"><label class="header-tag winter-control">Зима <select id="winterMode" aria-label="Оформление зимней темы"><option value="auto" selected>Авто</option><option value="on">Вкл</option><option value="off">Выкл</option></select></label><span class="header-tag">FREE · OPEN SOURCE</span>
    <a class="github-link" href="https://github.com/novavpnfree/NOVA-WARP-GENERATOR" target="_blank" rel="noopener" aria-label="GitHub">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.2 3.23.92.1-.72.39-1.2.7-1.48-2.47-.28-5.07-1.24-5.07-5.5 0-1.21.44-2.2 1.15-2.98-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.53.23 2.67.12 2.95.71.78 1.14 1.77 1.14 2.98 0 4.27-2.61 5.21-5.1 5.49.4.34.75 1.02.75 2.05v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
@@ -976,6 +976,7 @@ body:before{
    <details class="settings-details" id="settingsDetails" open>
     <summary>Изменить параметры</summary><div class="settings-inner"><div class="grid">
      <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
+      <div class="field"><label for="winterModeMobile">Зимнее оформление</label><select id="winterModeMobile"><option value="auto" selected>Авто</option><option value="on">Включено</option><option value="off">Выключено</option></select><p class="tip">Экономный режим снижает нагрузку на слабые устройства и батарею. Reduce Motion отключает анимации независимо от выбора.</p></div>
      <div class="field"><label for="net">Тип сети</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильная сеть</option></select></div>
      <div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный</option><option value="500">500</option><option value="1701">1701</option><option value="4500">4500</option><option value="854">854</option></select></div>
      <div class="field"><label for="endpointHost">Endpoint</label><select id="endpointHost"><option value="" selected>Автоматически · Cloudflare</option><option value="162.159.195.1">162.159.195.1 · вручную</option><option value="162.159.192.1">162.159.192.1 · вручную</option><option value="162.159.193.1">162.159.193.1 · вручную</option><option value="188.114.96.1">188.114.96.1 · вручную</option><option value="188.114.97.1">188.114.97.1 · вручную</option></select><button class="btn endpoint-check-btn" type="button" id="checkEndpoint">Проверить API и задержку</button><span id="endpointCheckResult" aria-live="polite"></span><p class="tip">Браузер не может открыть произвольный UDP-сокет: здесь измеряется отклик API, а не доступность UDP-порта.</p></div>
@@ -1916,7 +1917,12 @@ $("dns").addEventListener("input",()=>{updateSettingsSummary();setFlow(2);});
 $("dns").addEventListener("change",afterSettingsChanged);
 $("mtu").addEventListener("change",afterSettingsChanged);
 $("keepalive").addEventListener("change",afterSettingsChanged);
-$("routes").addEventListener("change",afterSettingsChanged);
+$("routes").addEventListener("change",()=>{
+ $("routesCustom").value="";
+ $("lanBypass").checked=$("routes").value==="lan-bypass";
+ updateSettingsSummary();
+ afterSettingsChanged();
+});
 $("endpointPort").addEventListener("change",afterSettingsChanged);
 $("useRecommended").addEventListener("click",applyRecommended);
 $("toggleKeyVisibility").addEventListener("click",()=>{privateKeyVisible=!privateKeyVisible;renderConfigPreview();});
@@ -1927,10 +1933,126 @@ $("copy").addEventListener("click",copyConfig);
 $("download").addEventListener("click",downloadConfig);
 $("refreshStatus").addEventListener("click",status);
 
+
+function wireNovaExtensions(){
+ // Profile comparison and modal lifecycle.
+ $("compareProfiles").addEventListener("click",()=>openNovaModal("compareModal"));
+ $("historyCount").addEventListener("click",()=>{openNovaModal("archiveModal");renderArchiveModal();});
+ document.querySelectorAll("[data-close-modal]").forEach(node=>node.addEventListener("click",()=>{
+  closeNovaModal(node.closest(".nova-modal"));
+ }));
+ document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")document.querySelectorAll(".nova-modal:not([hidden])").forEach(modal=>closeNovaModal(modal));
+ });
+
+ // Archive search, filters, import and export.
+ $("archiveSearch").addEventListener("input",renderArchiveModal);
+ $("archiveDeviceFilter").addEventListener("change",renderArchiveModal);
+ $("exportArchive").addEventListener("click",exportArchiveJson);
+ $("importArchive").addEventListener("click",()=>$("archiveFileInput").click());
+ $("archiveFileInput").addEventListener("change",async()=>{
+  const file=$("archiveFileInput").files&&$("archiveFileInput").files[0];
+  if(file)await importArchiveJson(file);
+  $("archiveFileInput").value="";
+ });
+ $("clearArchiveModal").addEventListener("click",()=>{
+  if(!confirm("Очистить все сохранённые параметры?"))return;
+  try{localStorage.removeItem(HISTORY_KEY);}catch(_){}
+  renderHistory();renderArchiveModal();
+  showMessage("Локальный архив очищен. Файлы и ключи не затронуты.","info");
+ });
+ $("saveArchiveNow").addEventListener("click",saveCurrentArchiveNow);
+ $("rebuildSameKey").addEventListener("click",()=>{
+  if(!lastKey||!lastRegistration){showMessage("Сначала создай конфигурацию. Архив намеренно не хранит приватные ключи.","info");return;}
+  if(rebuildFromLast())showMessage("Файл пересобран с тем же ключом и той же регистрацией.","ok");
+ });
+ $("shareSettings").addEventListener("click",shareSettingsWithoutKey);
+
+ // API latency only; no raw UDP scan.
+ $("checkEndpoint").addEventListener("click",checkApiLatency);
+
+ // Troubleshooter copies only non-secret settings/status.
+ $("copyDiagnostics").addEventListener("click",async()=>{
+  let allowed="не прошли проверку";
+  try{allowed=getAllowedIPs();}catch(error){allowed="Ошибка CIDR: "+error.message;}
+  const selected=Array.from(document.querySelectorAll(".diag-choice:checked")).map(node=>node.value);
+  const report=[
+   "NOVA WARP diagnostics",
+   "Profile: "+$("proto").value,
+   "Device: "+$("deviceType").value,
+   "Network: "+$("net").value,
+   "Port: "+$("endpointPort").value,
+   "MTU: "+$("mtu").value,
+   "Keepalive: "+$("keepalive").value,
+   "AllowedIPs: "+allowed,
+   "DNS: "+$("dns").value,
+   "API status: "+$("stApi").textContent,
+   "API test: "+$("endpointCheckResult").textContent,
+   "Selected issues: "+(selected.join(" | ")||"not selected"),
+   "Private key and full config intentionally excluded."
+  ].join("\n");
+  try{await navigator.clipboard.writeText(report);showMessage("Диагностика скопирована без приватного ключа.","ok");}
+  catch(_){showMessage("Буфер обмена недоступен. Скопируй только диагностические параметры вручную.","info");}
+ });
+
+ // Import tabs.
+ document.querySelectorAll("[data-import-tab]").forEach(button=>button.addEventListener("click",()=>renderImportInstruction(button.dataset.importTab)));
+
+ // Quick presets; user edits after applying a preset get a visible marker.
+ document.querySelectorAll("[data-quick-preset]").forEach(button=>button.addEventListener("click",()=>applyQuickPreset(button.dataset.quickPreset,false)));
+ $("resetQuickPreset").addEventListener("click",()=>applyQuickPreset(activeQuickPreset,false));
+
+ const manualFields=["proto","deviceType","net","endpointHost","endpointPort","dnsPreset","dns","routes","routesCustom","lanBypass","mtu","keepalive","junk","i1Type","i1Custom"];
+ manualFields.forEach(id=>{
+  const node=$(id);if(!node)return;
+  node.addEventListener("change",()=>{markPresetManual();updateSettingsSummary();});
+  if(node.tagName==="INPUT"&&node.type!=="checkbox")node.addEventListener("input",()=>{markPresetManual();updateSettingsSummary();});
+ });
+ document.querySelectorAll("[data-proto]").forEach(button=>button.addEventListener("click",()=>{
+  $("proto").value=button.dataset.proto;
+  markPresetManual();
+  afterSettingsChanged();
+ }));
+
+ // CIDR validation and LAN bypass.
+ $("routesCustom").addEventListener("change",()=>{
+  try{if($("routesCustom").value.trim())normalizeAllowedIPs($("routesCustom").value);getAllowedIPs();afterSettingsChanged();}
+  catch(error){showMessage(error.message,"error");}
+ });
+ $("lanBypass").addEventListener("change",()=>{
+  try{getAllowedIPs();afterSettingsChanged();}
+  catch(error){showMessage(error.message,"error");}
+ });
+ $("routesCustom").addEventListener("input",updateSettingsSummary);
+
+ // Winter theme preferences: always respect the OS reduced-motion preference.
+ const winterControls=[$("winterMode"),$("winterModeMobile")].filter(Boolean);
+ let winterMode="auto";
+ try{winterMode=localStorage.getItem("nova_winter_mode")||"auto";}catch(_){}
+ winterControls.forEach(select=>{
+  select.value=winterMode;
+  select.addEventListener("change",()=>{
+   winterMode=select.value;
+   try{localStorage.setItem("nova_winter_mode",winterMode);}catch(_){}
+   winterControls.forEach(other=>{other.value=winterMode;});
+   document.documentElement.dataset.winterMode=winterMode;
+   window.dispatchEvent(new CustomEvent("nova-winter-mode",{detail:winterMode}));
+  });
+ });
+ document.documentElement.dataset.winterMode=winterMode;
+
+ // Small explanations for the profile reset action.
+ $("useRecommended").title="Вернёт версию профиля, MTU, Keepalive, пакеты и I1 для выбранного устройства. DNS, маршруты и Endpoint останутся без изменений.";
+}
+
 const ua=navigator.userAgent;
 $("deviceType").value=/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac/i.test(ua)?"macOS":"Linux";
 $("net").value="wifi";
 applyPreset();
+applyQuickPreset("balanced",true);
+applySharedSettingsFromUrl();
+wireNovaExtensions();
+renderImportInstruction("awg");
 prepareQuic().catch(()=>{});
 renderHistory();
 setFlow(1);
@@ -1945,6 +2067,10 @@ status();
 (()=>{
  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const mobile=window.matchMedia("(max-width:760px), (pointer:coarse)").matches;
+ let winterMode="auto";
+ try{winterMode=localStorage.getItem("nova_winter_mode")||document.documentElement.dataset.winterMode||"auto";}catch(_){}
+ document.documentElement.dataset.winterMode=winterMode;
+ const animationAllowed=()=>!reduced&&winterMode!=="off";
  const bulbColors=["#ff6484","#6fd4ff","#79e8bd","#c39aff","#ffd17a"];
  const bulbs=document.getElementById("winterBulbs");
  if(bulbs){
@@ -2001,6 +2127,11 @@ status();
   ctx.restore();
  }
  function animate(now){
+  if(!animationAllowed()){
+   ctx.clearRect(0,0,width,height);
+   frameId=0;
+   return;
+  }
   if(document.hidden){last=now;frameId=requestAnimationFrame(animate);return;}
   const interval=mobile?50:34;
   if(now-last<interval){frameId=requestAnimationFrame(animate);return;}
@@ -2020,8 +2151,20 @@ status();
  resize();
  window.addEventListener("resize",resize,{passive:true});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){last=performance.now();}});
- if(!mobile){frameId=requestAnimationFrame(animate);}else{frameId=requestAnimationFrame(animate);}
- window.addEventListener("pagehide",()=>cancelAnimationFrame(frameId),{once:true});
+ function startSnow(){
+  if(animationAllowed()&&!frameId){last=performance.now();frameId=requestAnimationFrame(animate);}
+ }
+ function stopSnow(){
+  if(frameId)cancelAnimationFrame(frameId);
+  frameId=0;
+  ctx.clearRect(0,0,width,height);
+ }
+ startSnow();
+ window.addEventListener("nova-winter-mode",event=>{
+  winterMode=event.detail||"auto";
+  if(animationAllowed())startSnow();else stopSnow();
+ });
+ window.addEventListener("pagehide",()=>stopSnow(),{once:true});
 })();
 </script>
 </body>
