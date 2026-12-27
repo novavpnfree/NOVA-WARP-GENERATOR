@@ -769,6 +769,143 @@ footer::after{
  .winter-mid-art circle{animation:none}
 }
 
+
+/* LIQUID GLASS 2 — gesture-driven surfaces, adjustable opacity */
+:root{
+ --glass-opacity:68%;
+ --glass-blur:24px;
+ --glass-saturation:185%;
+ --glass-edge:#d6eaff38;
+ --glass-refraction:rgba(176,220,255,.19);
+}
+.liquid-island{
+ position:relative;z-index:5;display:flex;align-items:center;justify-content:center;
+ gap:11px;width:max-content;max-width:100%;min-height:39px;margin:15px auto 5px;
+ padding:7px 15px 7px 10px;border:1px solid #e2d2a044;border-radius:999px;
+ color:#ecdfc3;background:linear-gradient(120deg,#101810cc,#14141bd9);
+ box-shadow:0 6px 24px #0009,inset 0 1px #ffffff25,0 0 24px #bd9b4a1c;
+ backdrop-filter:blur(28px) saturate(185%);-webkit-backdrop-filter:blur(28px) saturate(185%);
+}
+.island-orb{
+ width:13px;height:13px;flex:none;border-radius:45% 55% 60% 40%;
+ background:radial-gradient(circle at 32% 28%,#ffe5a6,#e9a34c 42%,#9e3548 77%);
+ box-shadow:0 0 12px #e3a34b88,0 0 24px #cd5c6b44;
+ animation:islandBlob 3.4s ease-in-out infinite;
+}
+.island-title{font-size:9px;font-weight:800;letter-spacing:.2em;white-space:nowrap}
+.island-live{font-size:8px;font-weight:800;letter-spacing:.12em;color:#86dda0}
+.island-wave{height:17px;display:flex;align-items:center;gap:2px}
+.island-wave i{display:block;width:2px;height:5px;border-radius:4px;background:#a3d9ff;box-shadow:0 0 6px #7ccfff88;animation:islandWave 1s ease-in-out infinite alternate}
+.island-wave i:nth-child(2){height:12px;animation-delay:-.2s}
+.island-wave i:nth-child(3){height:8px;animation-delay:-.4s}
+.island-wave i:nth-child(4){height:15px;animation-delay:-.6s}
+.island-wave i:nth-child(5){height:6px;animation-delay:-.8s}
+@keyframes islandWave{to{height:3px;opacity:.5}}
+@keyframes islandBlob{
+ 0%,100%{border-radius:45% 55% 60% 40%;transform:scale(.94) rotate(0)}
+ 35%{border-radius:62% 38% 43% 57%;transform:scale(1.12) rotate(40deg)}
+ 68%{border-radius:38% 62% 58% 42%;transform:scale(.99) rotate(90deg)}
+}
+.glass-control{
+ display:grid;grid-template-columns:minmax(170px,.85fr) minmax(220px,1.4fr);
+ align-items:center;gap:18px;margin:14px 0 18px;padding:14px 17px;
+ border:1px solid #9dbbdc35;border-radius:16px;
+ background:linear-gradient(125deg,#111b29aa,#0b111bb8);
+ backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturation));
+ -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturation));
+ box-shadow:inset 0 1px #ffffff1b,0 12px 30px #0005;
+}
+.glass-control-copy strong{display:block;color:#f1e7d2;font-size:13px;letter-spacing:.04em}
+.glass-control-copy span{display:block;margin-top:3px;color:#a9b8c8;font-size:11px}
+.glass-slider-wrap{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+.glass-slider-wrap label{grid-column:1/-1;color:#c5d7e7;font-size:11px;margin-bottom:6px}
+#glassTransparency{
+ width:100%;height:5px;margin:7px 0;appearance:none;-webkit-appearance:none;
+ border-radius:99px;background:linear-gradient(90deg,#6b8fbd,#b5e9ff,#e8c57c);
+ outline:none;cursor:ew-resize;touch-action:pan-y;
+}
+#glassTransparency::-webkit-slider-thumb{
+ appearance:none;-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+ border:1px solid #fff9;background:radial-gradient(circle at 35% 30%,#fff,#b4e8ff 50%,#5f88c4);
+ box-shadow:0 0 0 4px #8bd5ff20,0 2px 8px #0009;
+}
+#glassTransparency::-moz-range-thumb{
+ width:17px;height:17px;border-radius:50%;border:1px solid #fff9;
+ background:radial-gradient(circle at 35% 30%,#fff,#b4e8ff 50%,#5f88c4);
+ box-shadow:0 0 0 4px #8bd5ff20,0 2px 8px #0009;
+}
+#glassTransparencyValue{min-width:39px;color:#e6ca85;font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
+.profile-card,.quick-preset,.status-card,.generator-panel,.settings-summary,.settings-details,.result,.history-item,.archive-entry,.nova-modal-card{
+ backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturation));
+ -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+.profile-card,.quick-preset,.history-item,.archive-entry{
+ position:relative;isolation:isolate;overflow:hidden;
+}
+.profile-card::before,.quick-preset::before,.settings-summary::before,.history-item::before,.archive-entry::before,.nova-modal-card::before{
+ content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;
+ background:
+  radial-gradient(360px circle at var(--liquid-x,50%) var(--liquid-y,50%),rgba(185,225,255,.16),transparent 68%),
+  linear-gradient(145deg,#ffffff0d,transparent 48%,#8acbff08);
+ opacity:.9;transition:opacity .35s ease;
+}
+.profile-card::after,.quick-preset::after{
+ content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(260px circle at var(--liquid-x,50%) var(--liquid-y,50%),rgba(191,231,255,.2),transparent 70%);
+ opacity:var(--liquid-glow,0);transition:opacity .3s ease;
+}
+.profile-card,.quick-preset,.status-card,.history-item,.archive-entry{
+ --liquid-rotate-x:0deg;--liquid-rotate-y:0deg;--liquid-scale:1;
+ transition:transform .22s cubic-bezier(.18,.8,.22,1),border-color .35s,box-shadow .4s,background .35s;
+}
+.profile-card,.quick-preset,.history-item,.archive-entry{
+ transform:perspective(900px) rotateX(var(--liquid-rotate-x)) rotateY(var(--liquid-rotate-y)) scale(var(--liquid-scale));
+ transform-style:preserve-3d;
+}
+.profile-card:hover,.quick-preset:hover{--liquid-glow:1;z-index:2}
+.profile-card:active,.quick-preset:active,.history-item:active,.archive-entry:active{--liquid-scale:.982}
+.status-card,.generator-panel,.settings-summary,.settings-details,.result,.nova-modal-card{
+ background:color-mix(in srgb,#101710 var(--glass-opacity),transparent)!important;
+ border-color:color-mix(in srgb,#b9dbff 24%,transparent)!important;
+}
+.profile-card{
+ background:linear-gradient(145deg,color-mix(in srgb,#1b2b20 var(--glass-opacity),transparent),color-mix(in srgb,#0b100c var(--glass-opacity),transparent))!important;
+}
+.profile-card.on{
+ background:linear-gradient(145deg,color-mix(in srgb,#34442a var(--glass-opacity),transparent),color-mix(in srgb,#111b12 var(--glass-opacity),transparent))!important;
+}
+.quick-preset{
+ background:color-mix(in srgb,#111b15 var(--glass-opacity),transparent)!important;
+}
+.quick-preset.active{
+ background:color-mix(in srgb,#30402b var(--glass-opacity),transparent)!important;
+}
+.settings-summary,.settings-details,.result,.history-item,.archive-entry{
+ background:color-mix(in srgb,#0e170f var(--glass-opacity),transparent)!important;
+}
+.nova-modal-card{background:color-mix(in srgb,#0b100c var(--glass-opacity),transparent)!important}
+.status-card,.generator-panel,.profile-card,.quick-preset,.settings-summary,.settings-details,.result,.history-item,.archive-entry,.nova-modal-card{
+ box-shadow:inset 0 1px #ffffff18,0 12px 34px #0007;
+}
+.profile-icon{
+ position:relative;flex:none;width:42px;height:42px;border:1px solid #a8d4ff30;
+ border-radius:13px;background:linear-gradient(145deg,#d7edff1b,#ffffff08)!important;
+ box-shadow:inset 0 1px #ffffff25,0 5px 15px #0006;
+}
+.profile-icon svg{width:27px;height:27px;filter:drop-shadow(0 0 5px currentColor)}
+.profile-card .profile-title{letter-spacing:.015em}
+.hero-point svg{border-radius:13px}
+.primary::after{display:none!important;animation:none!important}
+.profile-icon,.hero-point svg,.brandmark{animation:none!important}
+@media(max-width:760px){
+ .liquid-island{margin-top:10px;margin-bottom:4px}
+ .glass-control{grid-template-columns:1fr;gap:9px;padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .island-orb,.island-wave i{animation:none}
+ .profile-card,.quick-preset,.history-item,.archive-entry{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -794,6 +931,11 @@ footer::after{
   <svg viewBox="0 0 64 86"><defs><linearGradient id="sockGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#74f1cc"/><stop offset=".48" stop-color="#159c83"/><stop offset="1" stop-color="#075b62"/></linearGradient></defs><path d="M17 15h30v36c0 8 4 12 11 17 8 8 3 18-8 18-8 0-14-7-21-10-8-4-12-8-12-17V15Z" fill="url(#sockGreen)" stroke="#b4ffe7" stroke-opacity=".6"/><path d="M14 9h36v17H14z" fill="#f4f5f4"/><path d="M14 20h36" stroke="#d7e7ff" stroke-width="3"/><path d="M32 34c2 7 5 10 12 12-7 2-10 5-12 12-2-7-5-10-12-12 7-2 10-5 12-12Z" fill="#fff1c7"/><path d="M22 65q12 8 25 0" stroke="#b6ffe8" stroke-width="2" fill="none" opacity=".65"/></svg>
  </div><div class="winter-bauble" style="--left:20px;--top:190px;--orb:#ff5f7e"></div><div class="winter-bauble" style="--left:10px;--top:330px;--orb:#ffc45c"></div><div class="winter-bauble" style="--left:calc(100% - 44px);--top:230px;--orb:#57c5ff"></div><div class="winter-bauble" style="--left:calc(100% - 58px);--top:360px;--orb:#b08cff"></div></div>
 <div class="wrap">
+ <div class="liquid-island" aria-label="NOVA Liquid Glass">
+  <span class="island-orb"></span><span class="island-title">NOVA · LIQUID GLASS</span>
+  <span class="island-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="island-live">LIVE</span>
+ </div>
  <section class="hero">
   <div class="hero-copy">
    <span class="eyebrow"><i class="eyebrow-dot"></i><span id="countdown">WINTER EDITION · 2027</span></span>
@@ -862,37 +1004,37 @@ footer::after{
    <div class="profile-grid nova-profile-grid">
     <button class="profile-card" type="button" data-proto="1.0" title="AWG 1.0: базовый legacy-профиль. Используйте только с клиентом, который явно поддерживает этот формат.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-orbit"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="12" stroke="currentColor" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="20" ry="8.5" stroke="currentColor" stroke-width="1.8" transform="rotate(-32 24 24)"/><circle cx="38.5" cy="13" r="3.4" fill="currentColor"/><circle cx="16" cy="28" r="2.2" fill="currentColor"/></svg></i><span class="profile-title">AWG 1.0</span><span class="profile-tag tag-legacy">CLASSIC</span></span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-orbit"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="23" r="7" stroke="currentColor" stroke-width="2"/><path d="M11 17c7-6 19-7 26 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="35" cy="15" r="2.5" fill="currentColor"/></svg></i><span class="profile-title">AWG 1.0</span><span class="profile-tag tag-legacy">CLASSIC</span></span>
      <span class="profile-desc">Исходная линия NOVA. Для клиентов старого поколения.</span>
      <span class="profile-index">01 <i></i> ORBIT</span>
     </button>
     <button class="profile-card" type="button" data-proto="1.5" title="Legacy 1.5: переходный формат. Поддержка зависит от конкретной версии клиента AmneziaWG.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-signal"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 29c4.5-11 11-16.5 17-16.5S36.5 18 41 29" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M13 32c3.2-7.1 7-10.5 11-10.5S31.8 24.9 35 32" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M20 35.5c1.2-2.3 2.5-3.5 4-3.5s2.8 1.2 4 3.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="24" cy="39" r="2.5" fill="currentColor"/></svg></i><span class="profile-title">Legacy 1.5</span><span class="profile-tag tag-legacy">CLASSIC+</span></span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-signal"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 23c3-5 6-7 10-7s7 2 10 7M17 27c2-3 4-4 7-4s5 1 7 4M22 31c.6-1 1.2-1.5 2-1.5s1.4.5 2 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i><span class="profile-title">Legacy 1.5</span><span class="profile-tag tag-legacy">CLASSIC+</span></span>
      <span class="profile-desc">Переходный формат для совместимых ранних клиентов.</span>
      <span class="profile-index">02 <i></i> SIGNAL</span>
     </button>
     <button class="profile-card" type="button" data-proto="2.0" title="AWG 2.0: выбирайте только при подтверждённой поддержке версии 2.0 вашим клиентом.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-wave"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 17c6-8 12-8 19 0s13 8 19 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 27c6-8 12-8 19 0s13 8 19 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".8"/><path d="M5 37c6-8 12-8 19 0s13 8 19 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg></i><span class="profile-title">AWG 2.0</span><span class="profile-tag tag-recommended">CORE</span></span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-wave"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m15 24 6 6 12-13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 14h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".65"/></svg></i><span class="profile-title">AWG 2.0</span><span class="profile-tag tag-recommended">CORE</span></span>
      <span class="profile-desc">Сбалансированный профиль для актуальных клиентов.</span>
      <span class="profile-index">03 <i></i> FLUX</span>
     </button>
     <button class="profile-card" type="button" data-proto="3.0" title="AWG 3.0: выбирайте только при подтверждённой поддержке версии 3.0 вашим клиентом.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-prism"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m24 5 17 10v18L24 43 7 33V15L24 5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m24 5 0 38M7 15l17 10 17-10M7 33l17-8 17 8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="25" r="3" fill="currentColor"/></svg></i><span class="profile-title">AWG 3.0</span><span class="profile-tag tag-generation">VECTOR</span></span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-prism"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m24 13 9 10-9 12-9-12 9-10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m15 23 9 4 9-4M24 13v14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></i><span class="profile-title">AWG 3.0</span><span class="profile-tag tag-generation">VECTOR</span></span>
      <span class="profile-desc">Многослойная структура для нового поколения клиентов.</span>
      <span class="profile-index">04 <i></i> PRISM</span>
     </button>
     <button class="profile-card" type="button" data-proto="3.1" title="AWG 3.1: нужен клиент с поддержкой AWG 3.1. Не является стандартным профилем Cloudflare WARP.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-star"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4.5 28.4 17l13.1-5.4-5.4 13.1 12.5 4.3-12.5 4.4 5.4 13.1-13.1-5.4L24 53.5l-4.4-12.4-13.1 5.4 5.4-13.1L-.5 29.1 12 24.7 6.5 11.6 19.6 17 24 4.5Z" transform="translate(0 -5)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="currentColor"/></svg></i><span class="profile-title">AWG 3.1</span><span class="profile-tag tag-newest">NOVA X</span></span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-star"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m24 13 3.2 6.6 7.3 1-5.3 5.1 1.3 7.2-6.5-3.4-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1L24 13Z" fill="currentColor"/></svg></i><span class="profile-title">AWG 3.1</span><span class="profile-tag tag-newest">NOVA X</span></span>
      <span class="profile-desc">Самый новый вариант в линейке. Нужен совместимый клиент AWG 3.1.</span>
      <span class="profile-index">05 <i></i> SUPERNOVA</span>
     </button>
     <button class="profile-card" type="button" data-proto="wg" title="WireGuard: стандартный профиль для официального клиента WireGuard и совместимых роутеров.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-node"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 7v10m0 14v10M7 24h10m14 0h10M12 12l7 7m10 10 7 7m0-24-7 7m-10 10-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="24" r="8" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="3" fill="currentColor"/><circle cx="24" cy="7" r="2.4" fill="currentColor"/><circle cx="41" cy="24" r="2.4" fill="currentColor"/><circle cx="24" cy="41" r="2.4" fill="currentColor"/><circle cx="7" cy="24" r="2.4" fill="currentColor"/></svg></i><span class="profile-title">WireGuard</span><span class="profile-tag tag-standard">NATIVE</span></span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-node"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="23" r="4" fill="currentColor"/><circle cx="16" cy="17" r="2.3" stroke="currentColor" stroke-width="1.8"/><circle cx="32" cy="17" r="2.3" stroke="currentColor" stroke-width="1.8"/><circle cx="24" cy="33" r="2.3" stroke="currentColor" stroke-width="1.8"/><path d="m18 18 3.5 3m8-3-3.5 3m-2 6v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><span class="profile-title">WireGuard</span><span class="profile-tag tag-standard">NATIVE</span></span>
      <span class="profile-desc">Базовый стандартный профиль без дополнительных AWG-полей.</span>
      <span class="profile-index">06 <i></i> NETWORK</span>
     </button>
@@ -913,6 +1055,17 @@ footer::after{
     <div class="summary-item"><span class="summary-top">◷ Keepalive</span><b class="summary-value" id="summaryKeepalive">25 сек</b></div>
     <div class="summary-item"><span class="summary-top">❄ Пакеты</span><b class="summary-value" id="summaryJunk">4 · 40–70</b></div>
     <div class="summary-item"><span class="summary-top">✦ I1</span><b class="summary-value" id="summaryI1">QUIC</b></div>
+   </div>
+   <div class="glass-control" id="glassControl">
+    <div class="glass-control-copy">
+     <strong>Liquid Glass 2</strong>
+     <span>Прозрачность и преломление стекла</span>
+    </div>
+    <div class="glass-slider-wrap">
+     <label for="glassTransparency">Прозрачность</label>
+     <input id="glassTransparency" type="range" min="28" max="88" step="1" value="68">
+     <output id="glassTransparencyValue" for="glassTransparency">68%</output>
+    </div>
    </div>
    <section class="quick-presets" aria-label="Быстрые пресеты">
     <div class="quick-presets-head"><div><h3>Быстрые пресеты</h3><p>Применяют набор параметров одним кликом. Ключ и регистрация WARP не меняются.</p></div><span class="preset-dirty" id="presetDirty" hidden>Изменено вручную</span></div>
@@ -952,7 +1105,7 @@ footer::after{
     <label class="terms-label"><input type="checkbox" id="terms"> <span>Принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия Cloudflare</a>.</span></label><details class="inline-privacy"><summary>Что отправляется в Cloudflare?</summary><p>Worker получает публичный ключ, тип устройства, выбранный порт и подтверждение условий. Как обычный веб-сервер, он также получает стандартные сетевые метаданные запроса (например, IP и Origin) для обработки и ограничения частоты. Приватный ключ создаётся и остаётся в этом браузере.</p></details>
     <button class="primary" type="button" id="generate"><span id="generateLabel">Создать конфиг&nbsp; →</span></button>
     <div class="msg" id="message" role="status" aria-live="polite"></div>
-    <section class="result" id="result"><h3>Конфигурация готова</h3><p class="tip" id="resultMeta"></p><div class="security-notice"><strong>Защита приватного ключа</strong><p>Приватный ключ создан локально в вашем браузере и не отправлялся на сервер. Файл содержит секретные данные — передавайте его только на свои устройства.</p></div><div class="import-box"><div class="import-tabs" role="tablist" aria-label="Инструкции по импорту"><button type="button" class="import-tab active" data-import-tab="awg">AmneziaWG</button><button type="button" class="import-tab" data-import-tab="wg">WireGuard</button><button type="button" class="import-tab" data-import-tab="amnezia">AmneziaVPN</button><button type="button" class="import-tab" data-import-tab="router">OpenWrt / роутер</button></div><p id="importInstruction" class="import-instruction" aria-live="polite">Откройте AmneziaWG → Добавить туннель из файла → выберите скачанный .conf.</p></div><button class="primary" type="button" id="download">↓ Скачать .conf</button><div class="actions"><button class="btn" type="button" id="zipBtn">12 запасных вариантов (.zip)</button><button class="btn" type="button" id="copy">Копировать текст конфига</button><button class="btn" type="button" id="saveArchiveNow">Сохранить параметры в архив</button><button class="btn" type="button" id="rebuildSameKey">Собрать заново без смены ключа</button><button class="btn" type="button" id="shareSettings">Поделиться настройками без ключа</button><button class="btn" type="button" id="toggleKeyVisibility">Показать приватный ключ</button></div><pre class="conf-highlight" id="confHighlight" aria-label="Подсвеченный предпросмотр"></pre><textarea class="output" id="configOutput" readonly spellcheck="false" aria-label="Текст конфигурации"></textarea><p class="tip" id="keyPreviewNote">Приватный ключ скрыт в предпросмотре.</p><div class="actions"><button class="btn" type="button" id="connectedYes">Работает</button><button class="btn" type="button" id="connectedNo">Не работает</button></div><div class="connect-feedback" id="connectFeedback" aria-live="polite"></div></section>
+    <section class="result" id="result"><h3>Конфигурация готова</h3><p class="tip" id="resultMeta"></p><div class="security-notice"><strong>Защита приватного ключа</strong><p>Приватный ключ создан локально в вашем браузере и не отправлялся на сервер. Файл содержит секретные данные — передавайте его только на свои устройства.</p></div><div class="import-box"><div class="import-tabs" role="tablist" aria-label="Инструкции по импорту"><button type="button" class="import-tab active" data-import-tab="awg">AmneziaWG</button><button type="button" class="import-tab" data-import-tab="wg">WireGuard</button><button type="button" class="import-tab" data-import-tab="amnezia">AmneziaVPN</button><button type="button" class="import-tab" data-import-tab="router">OpenWrt / роутер</button></div><p id="importInstruction" class="import-instruction" aria-live="polite">Откройте AmneziaWG → Добавить туннель из файла → выберите скачанный .conf.</p></div><button class="primary" type="button" id="download">↓ Скачать .conf</button><div class="actions"><button class="btn" type="button" id="zipBtn">12 запасных вариантов (.zip)</button><button class="btn" type="button" id="copy">Копировать текст конфига</button><button class="btn" type="button" id="saveArchiveNow">Сохранить параметры в архив</button><button class="btn" type="button" id="rebuildSameKey">Собрать заново без смены ключа</button><button class="btn" type="button" id="shareSettings">Поделиться настройками без ключа</button><button class="btn" type="button" id="toggleKeyVisibility">Показать приватный ключ</button></div><pre class="conf-highlight" id="confHighlight" aria-label="Подсвеченный предпросмотр"></pre><p class="tip" id="keyPreviewNote">Приватный ключ скрыт в предпросмотре.</p><div class="actions"><button class="btn" type="button" id="connectedYes">Работает</button><button class="btn" type="button" id="connectedNo">Не работает</button></div><div class="connect-feedback" id="connectFeedback" aria-live="polite"></div></section>
    </div>
   </section>
   <section class="generator-panel" id="history"><div class="section-head"><div class="step-title"><span class="step-number">↺</span><div><h2>История</h2><p>Последние созданные настройки на этом устройстве.</p></div></div></div><div class="history-list" id="historyList"></div><div class="actions"><button class="btn" type="button" id="clearHistory">Очистить историю</button></div></section>
@@ -1286,7 +1439,6 @@ function renderConfigPreview(){
   const masked=privateKeyVisible?match[0]:"PrivateKey = ••••••••••••••••••••••••••••••••";
   preview=configText.replace(match[0],masked);
  }
- $("configOutput").value=preview;
  $("toggleKeyVisibility").textContent=privateKeyVisible?"Скрыть приватный ключ":"Показать приватный ключ";
  $("keyPreviewNote").textContent=privateKeyVisible
   ?"Приватный ключ виден на экране. Не делай скриншоты и не показывай конфиг другим."
@@ -1866,8 +2018,18 @@ async function copyConfig(){
   await navigator.clipboard.writeText(configText);
   showMessage("Конфигурация скопирована. Береги приватный ключ.","ok");
  }catch(_){
-  $("configOutput").focus();$("configOutput").select();
-  showMessage("Автокопирование недоступно. Текст выделен — скопируй его вручную.","info");
+  const fallback=document.createElement("textarea");
+  fallback.value=configText;
+  fallback.setAttribute("readonly","");
+  fallback.style.position="fixed";
+  fallback.style.left="-9999px";
+  fallback.style.opacity="0";
+  document.body.appendChild(fallback);
+  fallback.select();
+  let copied=false;
+  try{copied=document.execCommand("copy");}catch(__){}
+  fallback.remove();
+  showMessage(copied?"Конфигурация скопирована. Береги приватный ключ.":"Браузер заблокировал копирование. Используй скачивание .conf.","info");
  }
 }
 function downloadConfig(){
@@ -2192,11 +2354,49 @@ status();
 (()=>{
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(still){document.querySelector(".hero-art svg").pauseAnimations();return;}
-document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".profile-card,.quick-preset,.status-card,.generator-panel");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px");},{passive:true});
+const liquidSelector=".profile-card,.quick-preset,.status-card,.history-item,.archive-entry,.settings-summary,.nova-modal-card";
+document.addEventListener("pointermove",e=>{
+ const c=e.target.closest&&e.target.closest(liquidSelector);
+ if(!c)return;
+ const r=c.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),y=Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)));
+ c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px");
+ c.style.setProperty("--liquid-x",(x*100)+"%");c.style.setProperty("--liquid-y",(y*100)+"%");
+ c.style.setProperty("--liquid-rotate-x",((.5-y)*5)+"deg");c.style.setProperty("--liquid-rotate-y",((x-.5)*5)+"deg");c.style.setProperty("--liquid-glow","1");
+},{passive:true});
+document.addEventListener("pointerout",e=>{
+ const c=e.target.closest&&e.target.closest(liquidSelector);
+ if(!c||c.contains(e.relatedTarget))return;
+ c.style.setProperty("--liquid-rotate-x","0deg");c.style.setProperty("--liquid-rotate-y","0deg");c.style.setProperty("--liquid-glow","0");
+},{passive:true});
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(liquidSelector);if(c)c.style.setProperty("--liquid-scale",".982");},{passive:true});
+document.addEventListener("pointerup",e=>{const c=e.target.closest&&e.target.closest(liquidSelector);if(c)c.style.setProperty("--liquid-scale","1");},{passive:true});
+document.addEventListener("pointercancel",()=>document.querySelectorAll(liquidSelector).forEach(c=>c.style.setProperty("--liquid-scale","1")),{passive:true});
 if("IntersectionObserver" in window){const io=new IntersectionObserver(list=>list.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}}),{threshold:.02});document.querySelectorAll("main>.generator-panel").forEach(p=>{p.classList.add("reveal");io.observe(p);});}
 document.querySelectorAll(".summary-value").forEach(el=>{let prev=el.textContent;new MutationObserver(()=>{if(el.textContent===prev)return;prev=el.textContent;el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");}).observe(el,{childList:true,characterData:true,subtree:true});});
 const res=document.getElementById("result");let was=false;
 new MutationObserver(()=>{const now=res.classList.contains("show");if(now&&!was){const r=document.getElementById("generate").getBoundingClientRect();for(let i=0;i<40;i++){const p=document.createElement("i"),a=Math.random()*6.28,d=80+Math.random()*180;p.className="spark";p.style.cssText="left:"+(r.left+r.width*Math.random())+"px;top:"+(r.top+r.height/2)+"px;background:"+["#ff5f7e","#ffd27a","#6fd4ff","#79e8bd","#fff"][i%5]+";--dx:"+Math.cos(a)*d+"px;--dy:"+Math.sin(a)*d+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1100);}}was=now;}).observe(res,{attributes:true,attributeFilter:["class"]});
+})();
+</script>
+
+<script>
+(()=>{
+ const slider=document.getElementById("glassTransparency");
+ const readout=document.getElementById("glassTransparencyValue");
+ if(!slider||!readout)return;
+ const key="nova_liquid_glass_opacity";
+ let initial=68;
+ try{const saved=Number(localStorage.getItem(key));if(Number.isFinite(saved)&&saved>=28&&saved<=88)initial=saved;}catch(_){}
+ const apply=value=>{
+  const n=Math.max(28,Math.min(88,Math.round(Number(value)||68)));
+  document.documentElement.style.setProperty("--glass-opacity",n+"%");
+  document.documentElement.style.setProperty("--glass-blur",(14+n*.15).toFixed(1)+"px");
+  slider.value=String(n);readout.textContent=n+"%";
+ };
+ apply(initial);
+ slider.addEventListener("input",()=>apply(slider.value),{passive:true});
+ slider.addEventListener("change",()=>{
+  try{localStorage.setItem(key,slider.value);}catch(_){}
+ });
 })();
 </script>
 </body>
