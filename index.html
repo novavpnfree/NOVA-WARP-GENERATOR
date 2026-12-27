@@ -270,15 +270,6 @@ function apiProblem(r){
  }
  return "Сервер генератора недоступен из этой сети. Попробуй другую сеть (мобильную или Wi-Fi).";
 }
-function setBadge(text,ready){
- $("apiBadgeText").textContent=text;
- $("apiBadge").classList.toggle("ready",!!ready);
-}
-function updateApiState(text,ready){
- $("apiState").querySelector("span").textContent=text;
- $("apiState").querySelector(".status-dot").style.background=ready?"var(--green)":"var(--orange)";
- setBadge(ready?"АДРЕС СОХРАНЁН":"ПРОВЕРЬ АДРЕС",ready);
-}
 function bytesToBase64(bytes){
  let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary);
 }
