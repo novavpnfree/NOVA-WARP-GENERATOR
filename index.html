@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://novavpnfree.github.io; font-src 'self'; connect-src 'self' https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#07090c">
 <meta name="description" content="NOVA WARP GENERATOR — создай конфигурацию Cloudflare WARP в несколько нажатий.">
@@ -24,48 +24,98 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap">
 <title>NOVA WARP GENERATOR</title>
 <style>
-:root{color-scheme:dark;--panel:#101720;--line:#1f2a37;--muted:#94a3b8;--orange:#ff7a1a;--blue:#2563eb;--sky:#5b93f7;--green:#22c55e;--red:#f87171}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:#07090c;color:#f1f5f9;font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--sky);text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
-.wrap{width:min(1190px,100% - 32px);margin:auto}header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
-.brand{display:flex;gap:11px;align-items:center;font-weight:800;line-height:1.2;color:inherit}.brand i{width:44px;height:44px;border-radius:11px;background:linear-gradient(140deg,var(--orange),var(--blue));display:grid;place-items:center;font-style:normal;font-size:20px}.brand small{display:block;font-weight:400;color:var(--muted)}
-nav{display:flex;gap:28px}nav a{color:var(--muted)}nav a:first-child{color:var(--orange)}
-.hero{display:grid;grid-template-columns:1fr 400px;gap:32px;align-items:center;padding:40px 0}
-.badge{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:5px 12px;font-size:13px;color:var(--muted)}
-h1{font-size:clamp(34px,5vw,54px);line-height:1.08;margin:20px 0}h1 b{color:var(--orange)}h1 em{font-style:normal;color:var(--sky)}.hero p{color:var(--muted);font-size:17px;max-width:540px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.ok{color:var(--green)}.bad{color:var(--red)}
-.step{display:flex;gap:14px;align-items:center;margin:26px 0 16px}.step:first-child{margin-top:0}.step b{width:42px;height:42px;border-radius:50%;background:var(--blue);display:grid;place-items:center;flex:none}.step h2{margin:0;font-size:21px}.step p{margin:0;color:var(--muted);font-size:14px}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+:root{color-scheme:dark;--muted:#aebbd8;--orange:#ff8a2a;--red:#ff4d6d;--blue:#4f8cff;--green:#2fd48a;--gold:#ffd36b;--edge:#ffffff26;--ease:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;position:relative;min-height:100vh;overflow-x:hidden;background:#070b18;color:#eef5ff;font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:-20%;pointer-events:none;background:radial-gradient(40% 35% at 20% 15%,#1d4ed866,transparent),radial-gradient(35% 30% at 82% 22%,#be123c55,transparent),radial-gradient(40% 40% at 72% 85%,#05966955,transparent),radial-gradient(30% 30% at 22% 80%,#7c3aed55,transparent);animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate3d(4%,-3%,0) scale(1.08)}}
+h1,h2,h3,.brand{font-family:Unbounded,Inter,system-ui,sans-serif}
+a{color:#8db4ff;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}select option{background:#101830}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+.wrap{position:relative;z-index:2;width:min(1190px,100% - 28px);margin:auto}
+header{position:sticky;top:0;z-index:30;background:#090e1e8c;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border-bottom:1px solid var(--edge)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.brand{display:flex;gap:11px;align-items:center;font-weight:800;font-size:14px;line-height:1.25;color:inherit}
+.brand i{width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,var(--gold),var(--red) 55%,var(--blue));display:grid;place-items:center;font-style:normal;box-shadow:inset 0 1px 0 #fff8,0 6px 22px #ff4d6d66}
+.brand small{display:block;font:400 12px Inter,system-ui,sans-serif;color:var(--muted)}
+nav{display:flex;gap:6px}nav a{color:var(--muted);padding:8px 14px;border-radius:99px;transition:background .25s,color .25s}nav a:hover{background:#ffffff17;color:#fff}
+.garland{position:relative;z-index:2;display:flex;justify-content:space-around;align-items:flex-start;height:30px}
+.garland::before{content:"";position:absolute;left:0;right:0;top:-12px;height:24px;border-bottom:1px solid #ffffff44;border-radius:50%}
+.garland i{position:relative;width:9px;height:13px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 10px var(--c),0 0 22px var(--c);animation:twinkle 1.6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
+.hang{position:absolute;top:96px;z-index:1;pointer-events:none;transform-origin:50% 0;animation:swing 4s ease-in-out infinite alternate;display:flex;flex-direction:column;align-items:center}
+.hang::before{content:"";width:1px;height:var(--len);background:linear-gradient(#fff2,#e2b95b)}
+.hang svg{filter:drop-shadow(0 8px 14px #0008)}
+@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 240px 340px;gap:22px;align-items:center;padding:24px 0 20px}
+.badge{display:inline-block;border:1px solid var(--edge);background:#ffffff12;border-radius:99px;padding:7px 14px;font-size:13px;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 #fff4}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.14;margin:18px 0}
+h1 b,h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--orange),var(--red),var(--gold));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+h1 em{background-image:linear-gradient(90deg,#9fd0ff,var(--blue),#b794ff,#9fd0ff)}
+@keyframes flow{to{background-position:220% 0}}
+.hero p{color:var(--muted);font-size:16px;max-width:460px}
+.scene svg{display:block;width:100%;filter:drop-shadow(0 0 28px #2fd48a44)}.lt{animation:blink 1.3s ease-in-out infinite alternate}@keyframes blink{from{opacity:.25}to{opacity:1}}
+.star{animation:star 2.4s ease-in-out infinite alternate}@keyframes star{from{filter:drop-shadow(0 0 3px #ffd36b)}to{filter:drop-shadow(0 0 14px #ffd36b)}}
+.stockings{position:relative;display:flex;justify-content:center;gap:clamp(14px,6vw,74px);margin-bottom:20px}
+.stockings::before{content:"";position:absolute;left:6%;right:6%;top:-10px;height:22px;border-bottom:2px solid #e2b95b99;border-radius:50%}
+.stockings div{transform-origin:50% 0;animation:swing 3.6s ease-in-out infinite alternate;margin-top:6px;filter:drop-shadow(0 10px 14px #0007)}
+.panel{position:relative;background:linear-gradient(140deg,#ffffff1c,#ffffff09 45%,#6e96ff12);border:1px solid var(--edge);border-radius:28px;padding:24px;margin-bottom:20px;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 #ffffff47,inset 0 -1px 0 #ffffff12,inset 0 0 44px #ffffff08,0 26px 60px #0007}
+.panel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(380px circle at var(--mx,15%) var(--my,0%),#ffffff1a,transparent 60%)}
+.reveal{opacity:0;transform:translateY(36px) scale(.98)}.reveal.in{opacity:1;transform:none;transition:opacity .6s,transform .7s var(--ease)}
+aside.panel{margin:0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff17}.ok{color:#5ff0ac}.bad{color:#ff8ca0}
+.step{display:flex;gap:14px;align-items:center;margin:28px 0 16px}.step:first-child{margin-top:0}
+.step b{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,#8db8ff,#2f5fe0);box-shadow:inset 0 2px 0 #fff7,0 8px 22px #2563eb77}
+.step h2{margin:0;font-size:17px}.step p{margin:0;color:var(--muted);font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
-.cards button{text-align:left;background:#0d131b;border:2px solid var(--line);border-radius:12px;padding:15px;cursor:pointer}.cards button.on{border-color:var(--blue);box-shadow:0 0 24px #2563eb44}.cards strong{display:block;font-size:18px}.cards span{color:var(--muted);font-size:13px}
+.cards button{text-align:left;padding:16px;cursor:pointer;border-radius:20px;border:2px solid var(--edge);background:linear-gradient(150deg,#ffffff17,#ffffff05);box-shadow:inset 0 1px 0 #ffffff3d;transition:transform .4s var(--ease),box-shadow .3s}
+.cards button:hover{transform:translateY(-5px)}.cards button:active{transform:scale(.96)}
+.cards button.on{border-color:transparent;background:linear-gradient(#17213f,#101830) padding-box,conic-gradient(from var(--a),var(--gold),var(--red),var(--blue),var(--green),var(--gold)) border-box;box-shadow:0 0 30px #4f8cff55;animation:ring 3.5s linear infinite}
+@keyframes ring{to{--a:360deg}}
+.cards strong{display:block;font-size:17px}.cards span{color:var(--muted);font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}.field select,.field input,.output{width:100%;min-height:44px;background:#0b1017;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-.output{min-height:220px;margin-top:12px;font:12px/1.6 ui-monospace,Consolas,monospace}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field select,.field input,.output{width:100%;min-height:46px;background:#0509168c;border:1px solid var(--edge);border-radius:14px;padding:10px 12px;box-shadow:inset 0 2px 8px #0005;transition:border-color .2s,box-shadow .2s}
+.field select:focus,.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd36b33}
+.output{min-height:220px;margin-top:14px;font:12px/1.6 ui-monospace,Consolas,monospace}
 .tip,.api-state{color:var(--muted);font-size:13px}
-.primary{width:100%;border:0;border-radius:14px;background:var(--orange);color:#140a02;font-weight:800;font-size:18px;padding:17px;cursor:pointer;margin-top:14px}.primary:disabled{opacity:.6;cursor:wait}
-.btn,.history-item{background:#0d131b;border:1px solid var(--line);border-radius:10px;padding:10px 15px;cursor:pointer}.btn:hover,.history-item:hover{border-color:var(--blue)}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
-.msg,.result,.connect-feedback{display:none;margin-top:14px}.msg.show,.result.show,.connect-feedback.show{display:block}.msg{border:1px solid var(--line);border-radius:10px;padding:12px}.msg.error{border-color:var(--red)}.msg.ok{border-color:var(--green)}
+.primary{position:relative;overflow:hidden;display:block;width:100%;margin-top:14px;padding:18px;border:0;border-radius:20px;cursor:pointer;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(100deg,var(--orange),var(--red),var(--orange));background-size:220% 100%;animation:flow 5s linear infinite;box-shadow:inset 0 2px 0 #fff7,inset 0 -3px 8px #0003,0 16px 40px #ff4d6d66;text-shadow:0 1px 3px #0006;transition:transform .35s var(--ease)}
+.primary::after{content:"";position:absolute;top:-60%;left:-40%;width:22%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffff8c,transparent);animation:sheen 3.8s ease-in-out infinite}@keyframes sheen{55%,100%{left:130%}}
+.primary:hover{transform:translateY(-3px)}.primary:disabled{opacity:.65;cursor:wait}
+.btn,.history-item{cursor:pointer;background:linear-gradient(150deg,#ffffff1c,#ffffff08);border:1px solid var(--edge);border-radius:14px;padding:11px 16px;box-shadow:inset 0 1px 0 #ffffff3a;transition:transform .35s var(--ease),border-color .2s}
+.btn:hover,.history-item:hover{transform:translateY(-2px);border-color:#ffd36b88}.btn:active,.primary:active{transform:scale(.96)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.msg,.result,.connect-feedback{display:none;margin-top:14px}.msg.show,.result.show,.connect-feedback.show{display:block;animation:pop .55s var(--ease)}@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}}
+.msg{border:1px solid var(--edge);border-radius:14px;padding:12px;background:#ffffff0d}.msg.error{border-color:var(--red)}.msg.ok{border-color:var(--green)}
 .status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--orange)}
 .spinner{display:inline-block;width:15px;height:15px;margin-right:8px;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .history-list{display:grid;gap:8px}.history-item{display:flex;gap:10px;text-align:left}.history-item small{display:block;color:var(--muted)}
-details{border-bottom:1px solid var(--line);padding:11px 0}summary{cursor:pointer}details p{color:var(--muted)}footer{color:var(--muted);font-size:13px;padding:12px 0 40px}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);padding:24px 0}.grid{grid-template-columns:1fr 1fr}nav{display:none}}
-@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.panel{padding:16px}}
+details{border-bottom:1px solid #ffffff17;padding:12px 0}summary{cursor:pointer}details[open] p{animation:pop .45s var(--ease)}details p{color:var(--muted)}
+footer{color:var(--muted);font-size:13px;padding:12px 0 40px;text-align:center}
+@media(max-width:1020px){.hero{grid-template-columns:minmax(0,1fr) 340px}.scene{display:none}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.scene{display:block;width:190px;margin:auto}.grid{grid-template-columns:1fr 1fr}nav{display:none}}
+@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.panel{padding:17px;border-radius:22px}}
+@media(pointer:coarse){body::before{animation:none}.panel{backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%)}.panel::after{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}#snow{display:none}}
 </style>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
 <header><div class="wrap"><a class="brand" href="#"><i>▲</i><span>NOVA WARP<small>Config Generator</small></span></a>
 <nav><a href="#gen">Генератор</a><a href="#settings">Настройки</a><a href="#faq">FAQ</a><a href="#history">История <span id="historyCount"></span></a></nav>
 <a href="https://github.com/novavpnfree/NOVA-WARP-GENERATOR" target="_blank" rel="noopener">GitHub</a></div></header>
-<div class="wrap"><section class="hero"><div><span class="badge">Бесплатный инструмент с открытым кодом</span>
+<div class="garland" aria-hidden="true"></div>
+<div class="wrap"><section class="hero"><div><span class="badge" id="countdown"></span>
 <h1><b>AmneziaWG</b><br>конфиги для<br><em>Cloudflare WARP</em></h1><p>Профиль, маршруты и DNS уже выставлены под твоё устройство. Приватный ключ создаётся в браузере.</p></div>
+<div class="scene" aria-hidden="true"></div>
 <aside class="panel"><div class="row"><strong>Состояние</strong><span id="apiBadge" hidden><span id="apiBadgeText"></span></span></div>
 <div class="row"><span>API генератора</span><span id="stApi">Проверяю…</span></div><div class="row"><span>Ключи в браузере</span><span id="stKey">Проверяю…</span></div><div class="row"><span>Вариантов в архиве</span><span>12</span></div>
 <p class="tip" id="stHint" hidden></p><div class="actions"><button class="btn" type="button" id="recheck">Проверить снова</button></div></aside></section>
+<div class="stockings" aria-hidden="true"></div>
 <main><section class="panel" id="gen"><div class="step"><b>1</b><div><h2>Выбери профиль</h2><p>Подсвечен подходящий твоему устройству.</p></div></div><div class="cards"><button type="button" data-proto="1.0"><strong>AWG 1.0</strong><span>Старые клиенты. Только мусорные пакеты.</span></button><button type="button" data-proto="1.5"><strong>AWG 1.5</strong><span>Добавляет маскировку под QUIC.</span></button><button type="button" data-proto="2.0"><strong>AWG 2.0</strong><span>Широкая совместимость.</span></button><button type="button" data-proto="3.0"><strong>AWG 3.0</strong><span>Случайные размеры пакетов и таймеры.</span></button><button type="button" data-proto="3.1"><strong>AWG 3.1</strong><span>Новейший. С WARP работает как 3.0.</span></button><button type="button" data-proto="wg"><strong>WireGuard</strong><span>Без маскировки.</span></button></div><select hidden id="proto"><option value="3.1">AWG 3.1 · новейшая</option><option value="3.0">AWG 3.0</option><option value="2.0">AWG 2.0</option><option value="1.5">AWG 1.5</option><option value="1.0">AWG 1.0</option><option value="wg">Обычный WireGuard</option></select><div class="step" id="settings"><b>2</b><div><h2>Настройки</h2><p>Уже выставлены, меняй при необходимости.</p></div></div><div class="grid"><div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div><div class="field"><label for="net">Сеть</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильный интернет</option></select></div><div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный WARP</option><option value="500">500</option><option value="4500">4500</option><option value="1701">1701</option><option value="854">854</option></select></div><div class="field"><label for="endpointHost">Адрес сервера</label><select id="endpointHost"><option value="162.159.195.1">162.159.195.1</option><option value="162.159.192.1">162.159.192.1</option><option value="162.159.193.1">162.159.193.1</option><option value="188.114.96.1">188.114.96.1</option><option value="188.114.97.1">188.114.97.1</option><option value="">Адрес от Cloudflare</option></select></div><div class="field"><label for="dnsPreset">DNS</label><select id="dnsPreset">
    <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option>
    <option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option>
@@ -80,8 +130,9 @@ details{border-bottom:1px solid var(--line);padding:11px 0}summary{cursor:pointe
 <div class="step"><b>3</b><div><h2>Создай конфиг</h2><p>Нужно приложение AmneziaWG: <a href="https://play.google.com/store/apps/details?id=org.amnezia.awg" target="_blank" rel="noopener">Android</a>, <a href="https://apps.apple.com/app/amneziawg/id6478942365" target="_blank" rel="noopener">iPhone</a>, <a href="https://github.com/amnezia-vpn/amneziawg-windows-client/releases/latest" target="_blank" rel="noopener">Windows</a>.</p></div></div>
 <label><input type="checkbox" id="terms"> Принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия Cloudflare</a></label>
 <button class="primary" type="button" id="generate"><span id="generateLabel">Создать конфиг</span></button><div class="msg" id="message" role="status" aria-live="polite"></div>
-<section class="result" id="result"><h3>Конфиг готов</h3><p class="tip" id="resultMeta"></p><p>Добавь nova-warp.zip в AmneziaWG и включай nova-1, nova-2… по одному.</p>
-<div class="actions"><button class="btn" type="button" id="zipBtn">Скачать архив</button><button class="btn" type="button" id="download">Один .conf</button><button class="btn" type="button" id="copy">Копировать</button><button class="btn" type="button" id="toggleKeyVisibility">Показать приватный ключ</button></div>
+<section class="result" id="result"><h3>Конфиг готов</h3><p class="tip" id="resultMeta"></p><p>Нажми «Скачать конфиг» и добавь файл в AmneziaWG. Не подключится — скачай запасные варианты.</p>
+<button class="primary" type="button" id="download">⬇ Скачать конфиг</button>
+<div class="actions"><button class="btn" type="button" id="zipBtn">12 запасных вариантов (.zip)</button><button class="btn" type="button" id="copy">Копировать</button><button class="btn" type="button" id="toggleKeyVisibility">Показать приватный ключ</button></div>
 <textarea class="output" id="configOutput" readonly spellcheck="false" aria-label="Конфиг"></textarea><p class="tip" id="keyPreviewNote">Приватный ключ скрыт. Не публикуй файл.</p>
 <div class="actions"><button class="btn" type="button" id="connectedYes">Работает</button><button class="btn" type="button" id="connectedNo">Не работает</button></div><div class="connect-feedback" id="connectFeedback" aria-live="polite"></div></section></section>
 <section class="panel" id="history"><h2>История</h2><div class="history-list" id="historyList"></div><div class="actions"><button class="btn" type="button" id="clearHistory">Очистить</button></div></section>
@@ -92,7 +143,12 @@ details{border-bottom:1px solid var(--line);padding:11px 0}summary{cursor:pointe
 <script>
 (function(){
 "use strict";
-const DEFAULT_API="https://nova-warp-generator-api.ivanbabov14.workers.dev";
+// Адреса API по порядку: если первый не отвечает, страница сама берёт следующий.
+// Второй адрес (свой домен или зеркало) добавь новой строкой в кавычках и с запятой.
+const API_LIST=[
+ "https://nova-warp-generator-api.ivanbabov14.workers.dev",
+];
+const DEFAULT_API=API_LIST[0];
 const EXPECTED_API_VERSION="1.3.0";
 const STORE="nova_warp_api_url_v2";
 const HISTORY_KEY="nova_warp_history_v2";
@@ -191,14 +247,48 @@ function normalizeApi(value){
  return u.origin;
 }
 function storedApi(){try{return localStorage.getItem(STORE)||"";}catch(_){return "";}}
-function getApi(){try{return normalizeApi(storedApi()||DEFAULT_API);}catch(_){return DEFAULT_API;}}
+function preferredApi(){try{return normalizeApi(storedApi()||DEFAULT_API);}catch(_){return DEFAULT_API;}}
+// Адрес, который ответил последним. Пуст, пока рабочий не найден.
+let activeApi="";
+function getApi(){return activeApi||preferredApi();}
+// "ok": работает. "refused": сервер отвечает, но страницу не пускает. "down": не отвечает совсем.
+async function probe(base){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+ const opts={cache:"no-store",credentials:"omit",signal:c.signal};
+ try{
+  const d=await (await fetch(base+"/health",opts)).json();
+  return d.ok===true?{state:"ok",version:d.version}:{state:"refused",error:d.error};
+ }catch(_){
+  // Запрос no-cors проходит, если сервер вообще отвечает: так отказ отличается от блокировки.
+  try{await fetch(base+"/health",{...opts,mode:"no-cors"});return {state:"refused"};}
+  catch(_){return {state:"down"};}
+ }finally{clearTimeout(t);}
+}
+// Перебирает адреса по очереди и запоминает первый рабочий.
+async function findApi(){
+ let failed=null;
+ for(const base of new Set([getApi(),preferredApi(),...API_LIST.map(u=>u.replace(/\/+$/,""))])){
+  const r={base,...await probe(base)};
+  if(r.state==="ok"){activeApi=base;return r;}
+  if(!failed||(failed.state==="down"&&r.state==="refused"))failed=r;
+ }
+ activeApi="";
+ return failed;
+}
+function apiProblem(r){
+ if(r.state==="refused"){
+  if(r.error&&r.error!=="Маршрут не найден.")return r.error;
+  return "Сервер отвечает, но не пускает эту страницу. Владельцу сайта: вставь актуальный worker/index.js в Cloudflare и нажми Deploy. Проверка: "+r.base+"/health";
+ }
+ return "Твоя сеть не достаёт до сервера генератора или он выключен. Попробуй другую сеть (мобильную или Wi-Fi). Проверка: "+r.base+"/health";
+}
 function setBadge(text,ready){
  $("apiBadgeText").textContent=text;
  $("apiBadge").classList.toggle("ready",!!ready);
 }
 function updateApiState(text,ready){
  $("apiState").querySelector("span").textContent=text;
- $("apiState").querySelector(".status-dot").style.background=ready?"var(--green)":"var(--amber)";
+ $("apiState").querySelector(".status-dot").style.background=ready?"var(--green)":"var(--orange)";
  setBadge(ready?"АДРЕС СОХРАНЁН":"ПРОВЕРЬ АДРЕС",ready);
 }
 function bytesToBase64(bytes){
@@ -230,20 +320,22 @@ async function createKeyPair(){
  return {publicKey:bytesToBase64(publicBytes),privateKey:bytesToBase64(privateBytes)};
 }
 async function registerDevice(publicKey,deviceType,endpointPort){
- const url=getApi()+"/api/register";
+ const api=await findApi();
+ if(api.state!=="ok")throw new Error(apiProblem(api));
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),28000);
  let response;
  try{
-  response=await fetch(url,{
+  response=await fetch(api.base+"/api/register",{
    method:"POST",mode:"cors",credentials:"omit",cache:"no-store",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:$("terms").checked,endpointPort:endpointPort}),
    signal:controller.signal
   });
  }catch(error){
+  activeApi="";
   if(error&&error.name==="AbortError")throw new Error("Worker не ответил за 28 секунд. Попробуй ещё раз.");
-  throw new Error(workerHelp());
+  throw new Error("Связь с сервером оборвалась во время регистрации. Попробуй ещё раз.");
  }finally{clearTimeout(timeout);}
  let data;
  try{data=await response.json();}catch(_){throw new Error("Worker вернул неправильный ответ. Проверь, что в Cloudflare опубликован код NOVA.");}
@@ -386,20 +478,14 @@ const PRESETS={
  macOS:{proto:"3.1",hint:"Поставь AmneziaWG 3.1 или новее из App Store."},
  Linux:{proto:"2.0",hint:"Нужны amneziawg-tools и resolvconf. Распакуй архив и запусти: sudo awg-quick up ./nova-1.conf"}
 };
-function workerHelp(){
- return "Worker не отвечает. Открой в браузере "+getApi()+"/health. Если не грузится, провайдер блокирует workers.dev: создай конфиг из другой сети или подключи к Worker свой домен и впиши его в «Адрес API».";
-}
 async function status(){
  const set=(id,ok,t)=>{$(id).textContent=t;$(id).className=ok?"ok":"bad";};
  try{await createKeyPair();set("stKey",true,"Работают");}catch(_){set("stKey",false,"Обнови браузер");}
- const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
- let why="";
- try{
-  const d=await (await fetch(getApi()+"/health",{cache:"no-store",signal:c.signal})).json();
-  if(!d.ok){why=d.error;throw 0;}
-  set("stApi",true,"Работает");$("stHint").hidden=true;
- }catch(_){set("stApi",false,"Не отвечает");$("stHint").textContent=why||workerHelp();$("stHint").hidden=false;}
- clearTimeout(t);
+ $("stApi").textContent="Проверяю…";$("stApi").className="";
+ const api=await findApi(),ok=api.state==="ok";
+ set("stApi",ok,ok?(api.base===preferredApi()?"Работает":"Работает · резервный"):(api.state==="down"?"Не отвечает":"Отклоняет запрос"));
+ $("stHint").textContent=ok?"":apiProblem(api);
+ $("stHint").hidden=ok;
 }
 function showPreset(){
  document.querySelectorAll("[data-proto]").forEach(x=>x.classList.toggle("on",x.dataset.proto===$("proto").value));
@@ -508,8 +594,7 @@ async function generate(){
   $("result").classList.add("show");
   setFlow(3);
   saveHistory();
-  downloadZip();
-  showMessage("Готово: архив nova-warp.zip скачан. Импортируй его в AmneziaWG и включай nova-1, nova-2… по одному.","ok");
+  showMessage("Конфиг готов. Нажми «Скачать конфиг», если хочешь сохранить файл.","ok");
   $("result").scrollIntoView({behavior:window.matchMedia("(max-width:760px) and (pointer:coarse)").matches?"auto":"smooth",block:"nearest"});
  }catch(error){
   setFlow(2);
@@ -524,6 +609,7 @@ function saveApi(){
  try{
   const value=normalizeApi($("apiUrl").value);
   localStorage.setItem(STORE,value);
+  activeApi="";
   $("apiUrl").value=value;
   updateApiState("Адрес сохранён в этом браузере: "+value,true);
   showMessage("Адрес Worker сохранён. Можно создавать конфигурацию.","ok");
@@ -534,35 +620,23 @@ async function checkApi(){
  button.disabled=true;
  const oldLabel=button.textContent;
  button.textContent="Проверяем…";
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),10000);
  try{
-  const response=await fetch(getApi()+"/health",{method:"GET",mode:"cors",credentials:"omit",cache:"no-store",headers:{"Accept":"application/json"},signal:controller.signal});
-  let data=null;
-  try{data=await response.json();}catch(_){}
-  if(response.status===404||(data&&data.error==="Маршрут не найден.")){
-   throw new Error("В Worker ещё старая версия. Открой Cloudflare → Worker → Edit code, вставь актуальный файл worker/index.js из GitHub и нажми Deploy.");
-  }
-  if(!response.ok||!data||data.ok!==true){
-   throw new Error(data&&data.error?data.error:"Worker вернул неожиданный ответ.");
-  }
-  if(data.version!==EXPECTED_API_VERSION){
-   throw new Error("Worker отвечает, но это версия "+(data.version||"?")+". Нужна "+EXPECTED_API_VERSION+": вставь актуальный worker/index.js в Cloudflare и нажми Deploy.");
-  }
-  updateApiState("Worker отвечает · версия "+data.version,true);
+  const api=await findApi();
+  if(api.state!=="ok")throw new Error(apiProblem(api));
+  if(api.version!==EXPECTED_API_VERSION)throw new Error("Worker отвечает, но это версия "+(api.version||"?")+". Нужна "+EXPECTED_API_VERSION+": вставь актуальный worker/index.js в Cloudflare и нажми Deploy.");
+  updateApiState("Worker отвечает · "+api.base+" · версия "+api.version,true);
   showMessage("Связь с NOVA API работает. Можно генерировать конфиг.","ok");
  }catch(error){
-  const message=error&&error.name==="AbortError"?"Worker не ответил за 10 секунд.":(error&&error.message?error.message:"Не удалось проверить API. Проверь Worker URL и CORS.");
   updateApiState("Проверка API не пройдена.",false);
-  showMessage(message,"error");
+  showMessage(error.message,"error");
  }finally{
-  clearTimeout(timeout);
   button.disabled=false;
   button.textContent=oldLabel;
  }
 }
 function resetApi(){
  try{localStorage.removeItem(STORE);}catch(_){}
+ activeApi="";
  $("apiUrl").value=DEFAULT_API;
  updateApiState("Используется твой основной NOVA Worker.",true);
  showMessage("Основной адрес NOVA Worker восстановлен.","info");
@@ -602,7 +676,7 @@ $("endpointPort").addEventListener("change",afterSettingsChanged);
 $("useRecommended").addEventListener("click",applyRecommended);
 $("toggleKeyVisibility").addEventListener("click",()=>{privateKeyVisible=!privateKeyVisible;renderConfigPreview();});
 $("connectedYes").addEventListener("click",()=>{$("connectFeedback").textContent="Отлично. Сохрани файл в надёжном месте и не передавай приватный ключ другим людям.";$("connectFeedback").classList.add("show");});
-$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Выключи туннель и включи следующий, до nova-12. Проверь и на Wi-Fi, и на мобильном. Проверь дату и время на телефоне. Если клиент пишет об ошибке импорта, пришли только текст ошибки, без конфига и ключа.";$("connectFeedback").classList.add("show");});
+$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Скачай запасные варианты и включай nova-1, nova-2… по одному. Проверь и на Wi-Fi, и на мобильном. Проверь дату и время на телефоне. Если клиент пишет об ошибке импорта, пришли только текст ошибки, без конфига и ключа.";$("connectFeedback").classList.add("show");});
 $("clearHistory").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(_){}renderHistory();showMessage("История очищена. Ключи и файлы история не хранит.","info");});
 $("saveApi").addEventListener("click",saveApi);
 $("resetApi").addEventListener("click",resetApi);
@@ -621,6 +695,36 @@ setFlow(1);
 document.querySelectorAll("[data-proto]").forEach(x=>x.addEventListener("click",()=>{$("proto").value=x.dataset.proto;afterSettingsChanged();}));
 ["recheck","saveApi","resetApi"].forEach(id=>$(id).addEventListener("click",status));
 status();
+})();
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),mobile=matchMedia("(max-width:760px)").matches,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,C=["#ff4d6d","#ffd36b","#2fd48a","#4f8cff","#c084fc"];
+for(let i=0,n=mobile?12:28;i<n;i++){const b=document.createElement("i");b.style.cssText=`--c:${C[i%5]};animation-delay:${-(i%7)*.3}s;margin-top:${Math.round(5+8*Math.abs(Math.sin(i*.8)))}px`;$(".garland").append(b);}
+const bauble=(c,d,i)=>`<svg viewBox="0 0 40 50" width="${d}"><defs><radialGradient id="bb${i}" cx="34%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="${c}"/><stop offset="1" stop-color="#1a0c26"/></radialGradient></defs><rect x="15" y="5" width="10" height="9" rx="2" fill="#e2b95b"/><circle cx="20" cy="30" r="18" fill="url(#bb${i})"/><path d="M4 27q16 9 32 0M5 35q15 8 30 0" stroke="#fff" stroke-opacity=".35" fill="none"/></svg>`;
+[[1,70,46],[5,150,30],[94,100,42],[97,40,28],[90,190,24]].slice(0,mobile?3:5).forEach(([x,len,d],i)=>{const h=document.createElement("div");h.className="hang";h.setAttribute("aria-hidden","true");h.style.cssText=`left:${x}%;--len:${len}px;animation-delay:${-i*.9}s`;h.innerHTML=bauble(C[i],d,i);document.body.append(h);});
+const sock=(a,b)=>`<svg viewBox="0 0 80 104" width="${mobile?52:70}"><path d="M22 20h28v38c0 8 5 10 13 15 14 9 6 28-10 27-6 0-10-3-21-9S22 82 22 70z" fill="${a}"/><path d="M63 73c8 6 9 15 4 20-9-3-12-12-4-20zM22 68c8 0 13 5 13 12-6 3-12 0-13-4z" fill="${b}"/><path d="M22 34h28M22 41h28" stroke="${b}" stroke-width="3.5"/><path d="M36 50v16M29 54l14 8M43 54l-14 8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><rect x="17" y="10" width="38" height="18" rx="9" fill="#f4f8ff"/><path d="M46 11c2-12 14-8 6 0" stroke="#e2b95b" fill="none" stroke-width="2"/></svg>`;
+[["#d62a47","#1f9d6a"],["#1f9d6a","#d62a47"],["#2f6fe0","#ffd36b"],["#d62a47","#ffd36b"],["#1f9d6a","#2f6fe0"]].slice(0,mobile?4:5).forEach(([a,b],i)=>{const d=document.createElement("div");d.style.animationDelay=-i*.7+"s";d.innerHTML=sock(a,b);$(".stockings").append(d);});
+const lights=[[92,72],[112,88],[80,108],[104,122],[128,134],[66,154],[94,166],[122,172],[148,184],[46,192],[76,196],[112,200]].map(([x,y],i)=>`<circle class="lt" cx="${x}" cy="${y}" r="${i%3?4:6}" fill="${C[i%5]}" style="animation-delay:${-(i%4)*.35}s"/>`).join("");
+const gift=(x,y,w,a,b)=>`<rect x="${x}" y="${y}" width="${w}" height="${240-y}" rx="3" fill="${a}"/><path d="M${x+w/2} ${y}V240M${x} ${y+8}h${w}" stroke="${b}" stroke-width="4"/><path d="M${x+w/2} ${y}c-14-12-10-16 0 0 10-16 14-12 0 0" fill="none" stroke="${b}" stroke-width="3"/>`;
+$(".scene").innerHTML=`<svg viewBox="0 0 200 244"><defs><linearGradient id="tr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3fd39a"/><stop offset="1" stop-color="#0b5c45"/></linearGradient></defs><rect x="89" y="208" width="22" height="28" rx="3" fill="#7a4a2a"/><path d="M100 30 142 92h-20l38 54h-22l42 66H20l42-66H40l38-54H58z" fill="url(#tr)" stroke="#9ff5cf" stroke-opacity=".5" stroke-linejoin="round"/><path d="M70 90q30 16 56-2M52 144q48 26 96 0M34 198q66 28 132-4" stroke="#ffd36b" stroke-width="2" fill="none"/>${lights}<path class="star" d="M100 6l6 17h18l-14 11 5 17-15-10-15 10 5-17-14-11h18z" fill="#ffd36b"/>${gift(30,214,32,"#d62a47","#ffd36b")}${gift(134,208,38,"#2f6fe0","#fff")}${gift(166,222,24,"#7c3aed","#2fd48a")}</svg>`;
+const cd=$("#countdown"),p2=v=>String(v).padStart(2,"0"),tick=()=>{const n=new Date(),y=n.getFullYear();if(!n.getMonth()&&n.getDate()<9){cd.textContent="🎉 С Новым "+y+" годом!";return;}let t=Math.floor((new Date(y+1,0,1)-n)/1000);const d=Math.floor(t/86400);t%=86400;cd.textContent=`🎄 До ${y+1} года: ${d} дн ${p2(t/3600|0)}:${p2(t%3600/60|0)}:${p2(t%60)}`;};tick();setInterval(tick,1000);
+if(matchMedia("(hover:hover) and (pointer:fine)").matches)addEventListener("pointermove",e=>{const el=e.target.closest&&e.target.closest(".panel");if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty("--mx",e.clientX-r.left+"px");el.style.setProperty("--my",e.clientY-r.top+"px");},{passive:true});
+if("IntersectionObserver" in window&&!calm){const io=new IntersectionObserver(list=>list.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}}),{threshold:.02});document.querySelectorAll("main .panel").forEach(el=>{el.classList.add("reveal");io.observe(el);});}
+const cv=$("#snow"),ctx=!calm&&cv.getContext&&cv.getContext("2d");
+if(!ctx)return;
+const flake=br=>{const c=document.createElement("canvas");c.width=c.height=48;const k=c.getContext("2d");k.translate(24,24);k.strokeStyle="#eaf5ff";k.lineWidth=2.4;k.lineCap="round";for(let i=0;i<6;i++){k.rotate(Math.PI/3);k.beginPath();k.moveTo(0,0);k.lineTo(0,-21);for(const [y,l] of br){k.moveTo(-l,-y-l);k.lineTo(0,-y);k.lineTo(l,-y-l);}k.stroke();}return c;};
+const S=[flake([[10,5],[16,3]]),flake([[12,7]]),flake([[7,4],[14,5]])],rnd=(a,b)=>a+Math.random()*(b-a);
+let W,H;const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};size();addEventListener("resize",size);
+const make=top=>({x:rnd(0,W),y:top?rnd(-H,H):-24,s:rnd(7,22),vy:rnd(18,55),ph:rnd(0,7),r:rnd(0,7),vr:rnd(-.8,.8),k:S[rnd(0,3)|0]});
+const P=Array.from({length:mobile?34:85},()=>make(true)),B=[];let last=performance.now();
+const draw=(f,a)=>{ctx.globalAlpha=a;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.r);ctx.drawImage(f.k,-f.s/2,-f.s/2,f.s,f.s);ctx.restore();};
+const frame=t=>{const d=Math.min(.05,(t-last)/1000);last=t;ctx.clearRect(0,0,W,H);
+ P.forEach((f,i)=>{f.y+=f.vy*d;f.ph+=d;f.x+=Math.sin(f.ph)*18*d;f.r+=f.vr*d;if(f.y>H+24)P[i]=make(false);draw(f,Math.min(.95,.3+f.s/32));});
+ for(let i=B.length-1;i>=0;i--){const f=B[i];f.life-=d;if(f.life<=0){B.splice(i,1);continue;}f.vy+=300*d;f.x+=f.vx*d;f.y+=f.vy*d;f.r+=4*d;draw(f,Math.min(1,f.life));}
+ requestAnimationFrame(frame);};
+requestAnimationFrame(frame);
+const res=$("#result");new MutationObserver(()=>{if(!res.classList.contains("show"))return;const r=$("#generate").getBoundingClientRect();for(let i=0;i<60;i++)B.push({x:r.left+r.width/2,y:r.top,vx:rnd(-300,300),vy:rnd(-460,-130),s:rnd(8,22),r:0,life:rnd(.8,1.8),k:S[i%3]});}).observe(res,{attributes:true,attributeFilter:["class"]});
 })();
 </script>
 </body>
