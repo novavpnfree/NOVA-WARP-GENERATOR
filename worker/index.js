@@ -24,8 +24,13 @@ function securityHeaders() {
     "Pragma": "no-cache",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
+    "X-Permitted-Cross-Domain-Policies": "none",
+    "Strict-Transport-Security": "max-age=31536000",
     "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-site",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
     "Vary": "Origin"
   };
 }
@@ -102,15 +107,28 @@ function parseEndpoint(value) {
 function isRateLimited(ip) {
   const now = Date.now();
   const key = ip || "unknown";
-  const old = rateBuckets.get(key);
-  if (!old || now - old.start >= RATE_WINDOW_MS) {
-    if (rateBuckets.size > 5000) rateBuckets.clear();
+  let entry = rateBuckets.get(key);
+
+  if (entry && now - entry.start >= RATE_WINDOW_MS) {
+    rateBuckets.delete(key);
+    entry = null;
+  }
+
+  if (!entry) {
+    // Keep the in-memory fallback bounded. When full, expire old windows
+    // instead of clearing active limits for every currently tracked client.
+    if (rateBuckets.size >= 5000) {
+      for (const [client, window] of rateBuckets) {
+        if (now - window.start >= RATE_WINDOW_MS) rateBuckets.delete(client);
+      }
+      if (rateBuckets.size >= 5000) return true;
+    }
     rateBuckets.set(key, { start: now, count: 1 });
     return false;
   }
-  old.count += 1;
-  if (old.count > RATE_LIMIT) return true;
-  return false;
+
+  entry.count += 1;
+  return entry.count > RATE_LIMIT;
 }
 
 export default {
