@@ -824,7 +824,30 @@ body:before{
 @media(prefers-reduced-motion:reduce){
  .quick-preset,.profile-card,.modal-close{transition:none!important}
 }
+
+/* Winter edition finish: keep ornaments static when motion is disabled. */
+body{background-image:radial-gradient(900px 480px at 12% -5%,#16345b77,transparent 68%),radial-gradient(720px 420px at 92% 8%,#44215a44,transparent 70%),radial-gradient(1px 1px at 18% 24%,#d8efff99 0 1px,transparent 1.8px),radial-gradient(1px 1px at 72% 14%,#fff8 0 1px,transparent 1.8px),radial-gradient(1px 1px at 88% 68%,#fff7 0 1px,transparent 1.8px),#050810}
+.winter-garland{filter:drop-shadow(0 5px 12px #50a8ff22)}
+.winter-bulb{width:11px;height:16px;border:1px solid #ffffff55;box-shadow:0 0 14px 3px var(--bulb),0 0 28px #77baff44}
+.winter-floating{filter:drop-shadow(0 8px 18px #0009)}
+.hero .eyebrow{border-color:#5277aa66;background:linear-gradient(120deg,#14253acc,#1a102bcc);box-shadow:inset 0 1px #ffffff1e,0 0 26px #5a9dff19}
+.hero .eyebrow:after{content:"❄";color:#9fcaff;margin-left:4px;text-shadow:0 0 12px #75bbff}
+.status-card,.generator-panel{box-shadow:inset 0 1px #ffffff1d,0 16px 45px #0008,0 0 35px #3c8fff0b}
+.generator-panel{border-color:#84baff2c}
+.primary{box-shadow:0 10px 34px #ff7a1a24,0 0 25px #ff9c3a22}
+#holidaySnow,.winter-garland,.winter-floating{pointer-events:none}
 :root[data-winter-mode="off"] #holidaySnow{display:none!important}
+:root[data-winter-mode="off"] .winter-bulb,:root[data-winter-mode="off"] .winter-bauble,:root[data-winter-mode="off"] .winter-sock,:root[data-winter-mode="off"] .winter-sparkle{animation:none!important}
+:root[data-winter-mode="off"] .winter-bulb{box-shadow:none!important;filter:none!important}
+:root[data-winter-mode="off"] .winter-bauble,:root[data-winter-mode="off"] .winter-sock{transform:none!important;filter:none!important}
+:root[data-winter-mode="off"] :is(.status-card,.generator-panel)::before{display:none}
+.nova-mobile-lite .winter-bulb,.nova-mobile-lite .status-check,.nova-mobile-lite .primary,.nova-mobile-lite .profile-card.on,.nova-mobile-lite .hero-copy>*,.nova-mobile-lite .hero-art,.nova-mobile-lite .status-card,.nova-mobile-lite .chip{animation:none!important}
+.nova-mobile-lite .profile-card.on{box-shadow:0 0 0 1px #70aaff,0 0 14px #4d8dff22}
+.nova-mobile-lite .primary{box-shadow:0 5px 18px #ff7a1a20}
+.nova-mobile-lite .hero-art svg animate,.nova-mobile-lite .hero-art svg animateMotion{display:none!important}
+@media(max-width:760px){.generator-panel{box-shadow:inset 0 1px #ffffff18,0 10px 28px #0008}.winter-bulb{box-shadow:0 0 8px 1px var(--bulb)}}
+@media(prefers-reduced-motion:reduce){.winter-bulb,.winter-bauble,.winter-sock{animation:none!important}#holidaySnow{display:none!important}}
+
 :root[data-winter-mode="off"] .winter-bulb,:root[data-winter-mode="off"] .winter-bauble,:root[data-winter-mode="off"] .winter-sock,:root[data-winter-mode="off"] .winter-sparkle{animation:none!important}
 :root[data-winter-mode="off"] .winter-bulb{filter:none;box-shadow:none}
 :root[data-winter-mode="off"] .winter-bauble,:root[data-winter-mode="off"] .winter-sock{transform:none!important}
@@ -1033,6 +1056,10 @@ const API_LIST=[
 ];
 const DEFAULT_API=API_LIST[0];
 const EXPECTED_API_VERSION="2.1.0";
+// Cloudflare may still be running the previous Worker deployment.
+// The registration code accepts both response shapes: 2.0.0 has endpoint.host/port,
+// while 2.1.0 also includes endpoint.ports.
+const SUPPORTED_API_VERSIONS=new Set(["2.0.0","2.1.0"]);
 const HISTORY_KEY="nova_warp_history_v2";
 const PORTS=[2408,500,1701,4500,854];
 const DEFAULT_PORT=2408;
@@ -1311,7 +1338,7 @@ async function checkApiLatency(){
   const response=await fetch(api.base+"/health",{cache:"no-store",credentials:"omit"});
   const elapsed=Math.round(performance.now()-started);
   const data=await response.json();
-  if(!response.ok||data.ok!==true||data.version!==EXPECTED_API_VERSION)throw new Error("Health check не пройден. Проверь опубликованную версию Worker.");
+  if(!response.ok||data.ok!==true||!SUPPORTED_API_VERSIONS.has(data.version))throw new Error("Health check не пройден. Проверь опубликованную версию Worker.");
   result.textContent="NOVA API доступен · отклик "+elapsed+" мс. Доступность UDP-порта этим тестом не проверяется.";
  }catch(error){result.textContent="Проверка API не пройдена: "+(error.message||"неизвестная ошибка");}
  finally{button.disabled=false;button.textContent="Проверить API и задержку";}
@@ -1364,7 +1391,7 @@ async function probe(base){
   const response=await fetch(base+"/health",opts);
   const d=await response.json();
   if(!response.ok||d.ok!==true)return {state:"refused",error:d&&d.error?d.error:"Worker health check failed."};
-  if(d.version!==EXPECTED_API_VERSION)return {state:"version",version:d.version,error:"Worker устарел: сайт ожидает API "+EXPECTED_API_VERSION+", а опубликован "+(d.version||"неизвестная версия")+". Обнови и разверни worker/index.js в Cloudflare."};
+  if(!SUPPORTED_API_VERSIONS.has(d.version))return {state:"version",version:d.version,error:"Версия Worker не поддерживается: "+(d.version||"неизвестная версия")+". Поддерживаются API "+Array.from(SUPPORTED_API_VERSIONS).join(" и ")+". Обнови worker/index.js в Cloudflare."};
   return {state:"ok",version:d.version};
  }catch(_){
   try{await fetch(base+"/health",{...opts,mode:"no-cors"});return {state:"refused"};}
@@ -1422,7 +1449,7 @@ async function createKeyPair(){
 }
 async function registerDevice(publicKey,deviceType,endpointPort){
  const api=await findApi();
- if(api.state!=="ok")throw new Error(apiProblem(api));
+ if(!api||api.state!=="ok")throw new Error(apiProblem(api||{state:"down"}));
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),28000);
  let response;
@@ -1455,6 +1482,9 @@ async function registerDevice(publicKey,deviceType,endpointPort){
   if(response.status>=500)throw new Error("Временная ошибка сервиса (HTTP "+response.status+"): "+detail+" Попробуй позже.");
   if(response.status===400||response.status===403)throw new Error("Сервис отклонил параметры (HTTP "+response.status+"): "+detail);
   throw new Error(detail+" (HTTP "+response.status+").");
+ }
+ if(!data.addresses||!data.peer||!data.endpoint){
+  throw new Error("Worker ответил успешно, но прислал неполный профиль (addresses / peer / endpoint). Проверь worker/index.js.");
  }
  return data;
 }
@@ -1877,6 +1907,7 @@ async function generate(){
  try{normalizeApi(getApi());normalizeDns($("dns").value);}catch(error){showMessage(error.message,"error");return;}
  busy=true;
  $("generate").disabled=true;
+ $("generate").setAttribute("aria-busy","true");
  $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ РЕГИСТРАЦИЮ…';
  $("result").classList.remove("show");
  showMessage("Создаём ключ на устройстве и регистрируем его в Cloudflare…","info");
@@ -1909,6 +1940,7 @@ async function generate(){
  }finally{
   busy=false;
   $("generate").disabled=false;
+  $("generate").removeAttribute("aria-busy");
   $("generateLabel").textContent="Создать конфиг";
  }
 }
@@ -2123,107 +2155,117 @@ status();
 <script src="./vendor/qrcode-generator.js"></script>
 <script>
 (()=>{
+ "use strict";
  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const mobile=window.matchMedia("(max-width:760px), (pointer:coarse)").matches;
+ const android=/Android/i.test(navigator.userAgent);
+ const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ const memory=Number(navigator.deviceMemory||0);
+ const cores=Number(navigator.hardwareConcurrency||0);
+ const lowPower=mobile&&(android||connection?.saveData||((memory>0&&memory<=4)||(cores>0&&cores<=4)));
+ if(lowPower)document.documentElement.classList.add("nova-mobile-lite");
+
  let winterMode="auto";
  try{winterMode=localStorage.getItem("nova_winter_mode")||document.documentElement.dataset.winterMode||"auto";}catch(_){}
  document.documentElement.dataset.winterMode=winterMode;
- const animationAllowed=()=>!reduced&&winterMode!=="off";
+ const animationAllowed=()=>!reduced&&winterMode!=="off"&&!document.hidden;
+
  const bulbColors=["#ff6484","#6fd4ff","#79e8bd","#c39aff","#ffd17a"];
  const bulbs=document.getElementById("winterBulbs");
- if(bulbs){
-  const count=mobile?11:23;
+ if(bulbs&&!bulbs.children.length){
+  const count=mobile?9:23;
   for(let i=0;i<count;i++){
    const bulb=document.createElement("i");
    bulb.className="winter-bulb";
-   bulb.style.setProperty("--left",(3+i*94/(count-1))+"%");
+   bulb.style.setProperty("--left",(3+i*94/Math.max(1,count-1))+"%");
    bulb.style.setProperty("--top",(18+Math.sin(i*.56)*24)+"px");
    bulb.style.setProperty("--bulb",bulbColors[i%bulbColors.length]);
-   bulb.style.setProperty("--duration",(1.25+(i%5)*.31)+"s");
+   bulb.style.setProperty("--duration",(1.7+(i%5)*.38)+"s");
    bulbs.appendChild(bulb);
   }
  }
  const canvas=document.getElementById("holidaySnow");
  if(!canvas||reduced){if(canvas)canvas.hidden=true;return;}
+ canvas.style.pointerEvents="none";
  const ctx=canvas.getContext("2d",{alpha:true});
  if(!ctx){canvas.hidden=true;return;}
- let width=0,height=0,dpr=1,last=0,frameId=0;
+
  const random=(min,max)=>min+Math.random()*(max-min);
  const colors=["#ffffff","#f8fbff","#edf7ff"];
+ const particleCount=lowPower?6:(mobile?10:42);
+ const fps=lowPower?10:(mobile?14:24);
+ const frameDelay=1000/fps;
+ let width=0,height=0,dpr=1,flakes=[],timerId=0,frameId=0,last=0;
+
+ function makeFlake(fromTop){
+  const x=random(8,Math.max(9,width-8));
+  return{x,y:fromTop?random(-height,height):random(-40,-12),
+   size:random(mobile?3.5:5,mobile?6:11),
+   speed:random(mobile?12:18,mobile?23:34),
+   sway:random(-3,3),phase:random(0,Math.PI*2),
+   alpha:random(.35,.82),color:colors[Math.floor(Math.random()*colors.length)]};
+ }
  function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,mobile?1:1.5);
+  dpr=Math.min(window.devicePixelRatio||1,lowPower?1:(mobile?1:1.25));
   width=window.innerWidth;height=window.innerHeight;
-  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  canvas.width=Math.max(1,Math.round(width*dpr));
+  canvas.height=Math.max(1,Math.round(height*dpr));
   canvas.style.position="fixed";canvas.style.left="0";canvas.style.top="0";
   canvas.style.width="100vw";canvas.style.height="100dvh";
   ctx.setTransform(dpr,0,0,dpr,0,0);
   flakes=Array.from({length:particleCount},()=>makeFlake(true));
  }
- function makeFlake(fromTop){
-  const baseX=random(8,Math.max(9,width-8));
-  return{baseX,x:baseX,y:fromTop?random(-height,height):random(-90,-18),
-   size:random(mobile?5:6,mobile?10:15),speed:random(mobile?17:23,mobile?32:48),
-   phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),
-   spin:random(-.18,.18),alpha:random(.38,.88),color:colors[Math.floor(Math.random()*colors.length)]};
- }
- const particleCount=mobile?22:76;
- let flakes=Array.from({length:particleCount},()=>makeFlake(true));
- function drawSparkle(f){
-  const r=f.size/2;
-  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);
-  ctx.globalAlpha=f.alpha;
-  ctx.fillStyle=f.color;
-  ctx.beginPath();
-  ctx.moveTo(0,-r);
-  ctx.bezierCurveTo(r*.11,-r*.34,r*.34,-r*.11,r,0);
-  ctx.bezierCurveTo(r*.34,r*.11,r*.11,r*.34,0,r);
-  ctx.bezierCurveTo(-r*.11,r*.34,-r*.34,r*.11,-r,0);
-  ctx.bezierCurveTo(-r*.34,-r*.11,-r*.11,-r*.34,0,-r);
-  ctx.closePath();ctx.fill();
-  ctx.globalAlpha=f.alpha*.5;ctx.fillStyle="#ffffff";
-  ctx.beginPath();ctx.ellipse(-r*.16,-r*.22,r*.12,r*.28,-.5,0,Math.PI*2);ctx.fill();
-  ctx.restore();
- }
- function animate(now){
-  if(!animationAllowed()){
-   ctx.clearRect(0,0,width,height);
-   frameId=0;
-   return;
-  }
-  if(document.hidden){last=now;frameId=requestAnimationFrame(animate);return;}
-  const interval=mobile?50:34;
-  if(now-last<interval){frameId=requestAnimationFrame(animate);return;}
-  const dt=Math.min(.05,(now-last||interval)/1000);last=now;
+ function draw(now){
+  frameId=0;
+  if(!animationAllowed()){stop();return;}
+  const dt=Math.min(.12,Math.max(.016,(now-last)/1000||frameDelay/1000));
+  last=now;
   ctx.clearRect(0,0,width,height);
   for(let i=0;i<flakes.length;i++){
-   const f=flakes[i];
-   f.y+=f.speed*dt;
-   f.phase+=dt*.72;
-   f.x=f.baseX;
-   f.angle+=f.spin*dt;
-   if(f.y>height+24)flakes[i]=makeFlake(false);
-   drawSparkle(f);
+   const flake=flakes[i];
+   flake.y+=flake.speed*dt;
+   flake.phase+=dt*.55;
+   flake.x+=Math.sin(flake.phase)*flake.sway*dt;
+   if(flake.y>height+18){flakes[i]=makeFlake(false);continue;}
+   ctx.globalAlpha=flake.alpha;
+   ctx.fillStyle=flake.color;
+   ctx.beginPath();
+   ctx.arc(flake.x,flake.y,flake.size*.5,0,Math.PI*2);
+   ctx.fill();
   }
-  frameId=requestAnimationFrame(animate);
+  ctx.globalAlpha=1;
+  schedule();
+ }
+ function schedule(){
+  if(timerId||frameId||!animationAllowed())return;
+  timerId=setTimeout(()=>{
+   timerId=0;
+   if(animationAllowed()){
+    frameId=requestAnimationFrame(draw);
+   }
+  },frameDelay);
+ }
+ function stop(){
+  if(timerId){clearTimeout(timerId);timerId=0;}
+  if(frameId){cancelAnimationFrame(frameId);frameId=0;}
+  if(ctx&&width&&height)ctx.clearRect(0,0,width,height);
+ }
+ function start(){
+  if(!animationAllowed())return;
+  last=performance.now();
+  schedule();
  }
  resize();
  window.addEventListener("resize",resize,{passive:true});
- document.addEventListener("visibilitychange",()=>{if(!document.hidden){last=performance.now();}});
- function startSnow(){
-  if(animationAllowed()&&!frameId){last=performance.now();frameId=requestAnimationFrame(animate);}
- }
- function stopSnow(){
-  if(frameId)cancelAnimationFrame(frameId);
-  frameId=0;
-  ctx.clearRect(0,0,width,height);
- }
- startSnow();
+ document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
  window.addEventListener("nova-winter-mode",event=>{
   winterMode=event.detail||"auto";
-  if(animationAllowed())startSnow();else stopSnow();
+  document.documentElement.dataset.winterMode=winterMode;
+  if(animationAllowed())start();else stop();
  });
- window.addEventListener("pagehide",()=>stopSnow(),{once:true});
+ if(animationAllowed())start();
+ window.addEventListener("pagehide",stop,{once:true});
 })();
-</script>
+</script>>
 </body>
 </html>
