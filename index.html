@@ -1539,7 +1539,7 @@ const API_LIST=[
  "https://nova-warp-generator-api.ivanbabov14.workers.dev",
 ];
 const DEFAULT_API=API_LIST[0];
-const EXPECTED_API_VERSION="2.1.0";
+const EXPECTED_API_VERSION="2.2.0";
 const HISTORY_KEY="nova_warp_history_v2";
 const PORTS=[2408,500,1701,4500,854];
 const DEFAULT_PORT=2408;
@@ -1893,9 +1893,16 @@ async function probe(base){
   if(!response.ok||d.ok!==true)return {state:"refused",error:d&&d.error?d.error:"Worker health check failed."};
   if(d.version!==EXPECTED_API_VERSION)return {state:"version",version:d.version,error:"Worker устарел: сайт ожидает API "+EXPECTED_API_VERSION+", а опубликован "+(d.version||"неизвестная версия")+". Обнови и разверни worker/index.js в Cloudflare."};
   return {state:"ok",version:d.version};
- }catch(_){
-  try{await fetch(base+"/health",{...opts,mode:"no-cors"});return {state:"refused"};}
-  catch(_){return {state:"down"};}
+ }catch(error){
+  // If CORS-readable health check fails, test basic reachability without reading the response.
+  const fallbackController=new AbortController();
+  const fallbackTimer=setTimeout(()=>fallbackController.abort(),4000);
+  try{
+   const fallback=await fetch(base+"/health",{cache:"no-store",credentials:"omit",mode:"no-cors",signal:fallbackController.signal});
+   if(fallback.type==="opaque")return {state:"cors",error:"Хост Worker доступен, но браузер не смог прочитать ответ /health."};
+  }catch(_){}
+  finally{clearTimeout(fallbackTimer);}
+  return {state:"down",error:error&&error.name==="AbortError"?"Проверка Worker превысила лимит времени.":"Не удалось установить соединение с Worker."};
  }finally{clearTimeout(t);}
 }
 
@@ -1913,11 +1920,12 @@ async function findApi(){
 function apiProblem(r){
  if(location.protocol==="file:")return "Страница открыта из файла, а сервер принимает запросы только с сайта. Залей index.html на GitHub и открой novavpnfree.github.io/NOVA-WARP-GENERATOR/.";
  if(r.state==="version")return r.error;
+ if(r.state==="cors")return "Адрес Worker доступен, но браузер не смог прочитать ответ /health. Проверь CORS в Cloudflare Worker и убедись, что опубликован worker/index.js.";
  if(r.state==="refused"){
   if(r.error&&r.error!=="Маршрут не найден.")return r.error;
-  return "Сервер отвечает, но не разрешает запрос с этой страницы. Проверь настройки Cloudflare Worker.";
+  return "Worker отвечает, но отклоняет страницу. Проверь разрешённый Origin: https://novavpnfree.github.io.";
  }
- return "Сервер генератора недоступен из этой сети. Проверь доступность Cloudflare Worker.";
+ return (r.error?r.error+" ":"")+"Не удалось подключиться к Worker. Возможны DNS/TLS-сбой, недоступность workers.dev или сетевое ограничение. Повторная регистрация это не исправит."
 }
 
 function bytesToBase64(bytes){
@@ -1958,7 +1966,7 @@ async function registerDevice(publicKey,deviceType,endpointPort){
   response=await fetch(api.base+"/api/register",{
    method:"POST",mode:"cors",credentials:"omit",cache:"no-store",
    // text/plain сохраняет JSON-тело, но делает POST CORS-simple request и убирает OPTIONS preflight.
-    // Worker читает тело через request.json(), поэтому формат payload не меняется.
+    // Worker 2.2.0 разбирает это тело как JSON через JSON.parse(request.text()).
     headers:{"Content-Type":"text/plain;charset=UTF-8"},
    body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:$("terms").checked,endpointPort:endpointPort}),
    signal:controller.signal
@@ -1969,7 +1977,15 @@ async function registerDevice(publicKey,deviceType,endpointPort){
   throw new Error("Связь с сервером оборвалась во время регистрации. Попробуй ещё раз.");
  }finally{clearTimeout(timeout);}
  let data;
- try{data=await response.json();}catch(_){throw new Error("Worker вернул неправильный ответ. Проверь, что в Cloudflare опубликован код NOVA.");}
+ try{
+  const raw=await response.text();
+  data=JSON.parse(raw);
+ }catch(_){
+  throw new Error("Worker ответил не в формате JSON (HTTP "+response.status+"). Проверь, что опубликован актуальный worker/index.js.");
+ }
+ if(response.status===415){
+  throw new Error("Worker вернул HTTP 415: на Cloudflare ещё не опубликована версия 2.2.0, которая принимает text/plain JSON. Разверни worker/index.js из GitHub и повтори проверку.");
+ }
  if(response.status===429){
   const retryHeader=response.headers.get("Retry-After");
   const retrySeconds=retryHeader&&/^\d+$/.test(retryHeader)?Number(retryHeader):60;
