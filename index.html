@@ -1145,20 +1145,32 @@ function saveHistory(force){
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+let qrRenderToken=0;
 function renderQrCode(){
  const box=$("configQr");
  if(!box||!configText)return;
- try{
-  if(typeof qrcode!=="function")throw new Error("Локальный QR-модуль не загрузился.");
-  const qr=qrcode(0,"M");
-  qr.addData(configText,"Byte");
-  qr.make();
-  box.innerHTML=qr.createSvgTag({cellSize:4,margin:3,scalable:true});
-  const svg=box.querySelector("svg");
-  if(svg){svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-код конфигурации NOVA");svg.setAttribute("focusable","false");}
- }catch(error){
-  box.textContent=error&&error.message?error.message:"Не удалось создать QR-код.";
- }
+ const token=++qrRenderToken;
+ const textToEncode=configText;
+ box.textContent="Подготавливаем QR-код…";
+ const render=()=>{
+  if(token!==qrRenderToken||!box.isConnected||configText!==textToEncode)return;
+  try{
+   if(typeof qrcode!=="function")throw new Error("Локальный QR-модуль не загрузился. Скачайте .conf — он уже готов.");
+   let qr=null;
+   for(const level of ["L","M"]){
+    try{const candidate=qrcode(0,level);candidate.addData(textToEncode,"Byte");candidate.make();qr=candidate;break;}
+    catch(_){}
+   }
+   if(!qr)throw new Error("Конфиг слишком большой для QR-кода. Используйте кнопку «Скачать .conf».");
+   box.innerHTML=qr.createSvgTag({cellSize:4,margin:3,scalable:true});
+   const svg=box.querySelector("svg");
+   if(svg){svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-код конфигурации NOVA");svg.setAttribute("focusable","false");}
+  }catch(error){
+   box.textContent=error&&error.message?error.message:"Не удалось создать QR-код. Файл .conf готов к скачиванию.";
+  }
+ };
+ // Let the result panel paint before the QR matrix is calculated.
+ setTimeout(()=>requestAnimationFrame(render),60);
 }
 function renderImportInstruction(tab){
  const instructions={
@@ -1637,7 +1649,11 @@ async function quicI1(sni){
  for(let i=0;i<4;i++)head[18+i]^=mask[1+i];
  return "<b 0x"+Array.from([...head,...body],b=>b.toString(16).padStart(2,"0")).join("")+">";
 }
-async function prepareQuic(){for(const host of ["www.google.com","ozon.ru","vk.com","yandex.ru"])quic[host]=await quicI1(host);}
+async function prepareQuic(){
+ // The generated profile only consumes this host. Avoid four unnecessary
+ // WebCrypto handshakes during page startup, especially on Android.
+ if(!quic["www.google.com"])quic["www.google.com"]=await quicI1("www.google.com");
+}
 function buildI1(kind,custom){
  if(custom){
   const compact=custom.replace(/\s+/g,"");
@@ -1661,9 +1677,11 @@ const PRESETS={
 
 async function status(){
  const set=(id,ok,t)=>{const node=$(id);if(!node)return;node.textContent=t;node.style.color=ok?"#53d6a4":"#ff91a9";};
- let keyOk=false,apiOk=false;
- try{await createKeyPair();keyOk=true;set("stKey",true,"Готово");}
- catch(_){set("stKey",false,"Недоступно");}
+ // Do not generate and throw away an extra private key just to paint the
+ // status card. The real X25519 test happens when the user presses Generate.
+ const keyOk=!!(window.isSecureContext&&window.crypto&&crypto.subtle&&typeof crypto.subtle.generateKey==="function");
+ set("stKey",keyOk,keyOk?"WebCrypto доступно":"Недоступно");
+ let apiOk=false;
  try{
   const api=await findApi();
   apiOk=!!(api&&api.state==="ok");
@@ -2143,7 +2161,7 @@ applyQuickPreset("balanced",true);
 applySharedSettingsFromUrl();
 wireNovaExtensions();
 renderImportInstruction("awg");
-prepareQuic().catch(()=>{});
+// I1 QUIC bytes are calculated lazily only if the selected profile needs them.
 renderHistory();
 setFlow(1);
 // Profile card click handlers are registered once in wireNovaExtensions().
