@@ -276,6 +276,119 @@ body:before{
  body:before,.hero-art,.winter-bauble,.winter-sock,.winter-bulb,.winter-sparkle,.primary,.primary:after,.profile-card.on:after{animation:none!important}
  #holidaySnow{display:none!important}
 }
+
+/* Winter 2027 visual polish — richer glass, deeper light and festive detail */
+:root{--glass-edge:rgba(195,225,255,.34);--glass-hot:rgba(255,255,255,.25)}
+body{
+ background:
+  radial-gradient(ellipse 900px 570px at 8% 2%,rgba(52,119,255,.26),transparent 68%),
+  radial-gradient(ellipse 720px 560px at 98% 8%,rgba(155,75,255,.22),transparent 68%),
+  radial-gradient(ellipse 820px 520px at 50% 96%,rgba(24,175,180,.13),transparent 72%),
+  linear-gradient(150deg,#080b18 0%,#0c1022 48%,#090e19 100%);
+}
+body:before{
+ background:
+  radial-gradient(ellipse at 18% 14%,rgba(74,133,255,.25),transparent 43%),
+  radial-gradient(ellipse at 83% 26%,rgba(156,93,255,.21),transparent 45%),
+  radial-gradient(ellipse at 49% 90%,rgba(37,196,195,.12),transparent 50%);
+ animation:winterAurora 15s ease-in-out infinite alternate;
+}
+.topbar{
+ background:linear-gradient(110deg,rgba(11,19,39,.82),rgba(19,17,48,.68) 48%,rgba(10,27,43,.78));
+ border-bottom-color:rgba(190,222,255,.30);
+ box-shadow:0 10px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12);
+ backdrop-filter:blur(30px) saturate(190%);
+ -webkit-backdrop-filter:blur(30px) saturate(190%);
+}
+.brandmark{box-shadow:0 0 30px rgba(93,151,255,.48),inset 0 1px 0 rgba(255,255,255,.7),0 0 0 1px rgba(255,255,255,.2)}
+.hero{padding-top:50px;padding-bottom:36px}
+.hero-copy{position:relative}
+.hero-copy:before{
+ content:"";position:absolute;left:-32px;top:-28px;width:260px;height:190px;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse,rgba(57,127,255,.18),transparent 70%);filter:blur(18px);
+}
+.hero-art{filter:drop-shadow(0 18px 40px rgba(43,122,255,.3)) drop-shadow(0 0 24px rgba(132,102,255,.18))}
+.status-card,.generator-panel,.profile-card,.settings-summary,.settings-details,.result{
+ border-color:var(--glass-edge);
+ background:
+  linear-gradient(142deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.065) 30%,rgba(133,164,255,.075) 60%,rgba(255,255,255,.035) 100%),
+  linear-gradient(145deg,rgba(19,34,67,.58),rgba(13,20,46,.68) 58%,rgba(18,30,53,.58));
+ backdrop-filter:blur(32px) saturate(205%);
+ -webkit-backdrop-filter:blur(32px) saturate(205%);
+ box-shadow:
+  inset 0 1.5px 0 rgba(255,255,255,.38),
+  inset 1px 0 0 rgba(255,255,255,.13),
+  inset 0 -1px 0 rgba(255,255,255,.09),
+  0 22px 65px rgba(0,0,0,.32),
+  0 0 42px rgba(72,128,255,.11);
+}
+.status-card{border-radius:22px}
+.generator-panel{border-radius:26px;padding:22px}
+.generator-panel:before,.status-card:before,.settings-details:before,.profile-card:before{
+ opacity:1;background:
+  linear-gradient(120deg,rgba(255,255,255,.22),transparent 28%,transparent 68%,rgba(161,185,255,.12)),
+  radial-gradient(400px circle at 8% 0%,rgba(157,204,255,.20),transparent 58%);
+}
+.generator-panel:after{
+ content:"";position:absolute;pointer-events:none;z-index:0;top:-65%;left:-50%;width:48%;height:230%;
+ transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);
+ animation:glassSweep 12s ease-in-out infinite;
+}
+@keyframes glassSweep{0%,65%{left:-50%;opacity:0}78%{opacity:1}100%{left:130%;opacity:0}}
+.profile-card{border-radius:18px;min-height:118px;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.045) 45%,rgba(98,140,255,.10))}
+.profile-card.on{background:linear-gradient(145deg,rgba(65,137,255,.33),rgba(137,97,255,.20) 56%,rgba(255,255,255,.08));border-color:rgba(143,194,255,.96);box-shadow:0 0 0 1px rgba(143,194,255,.35),0 0 34px rgba(67,134,255,.26),inset 0 1px 0 rgba(255,255,255,.42)}
+.settings-summary{border-radius:18px;background:linear-gradient(120deg,rgba(255,255,255,.15),rgba(255,255,255,.045) 55%,rgba(89,140,255,.13))}
+.settings-details{border-radius:16px}
+.settings-details>summary{padding:14px 16px}
+.field select,.field input,.output{
+ border-color:rgba(190,219,255,.31);
+ background:linear-gradient(145deg,rgba(6,13,29,.76),rgba(28,39,67,.51));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 6px 16px rgba(0,0,0,.22);
+}
+.field select:focus,.field input:focus{border-color:#a5d8ff;box-shadow:0 0 0 3px rgba(100,166,255,.22),0 0 24px rgba(73,143,255,.16)}
+.primary{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.68),inset 0 -2px 0 rgba(139,56,12,.28),0 12px 34px rgba(255,126,42,.30),0 0 44px rgba(255,151,75,.18)}
+.primary:hover{filter:brightness(1.11) saturate(1.13);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),0 16px 40px rgba(255,126,42,.36),0 0 54px rgba(255,151,75,.22)}
+.winter-garland{height:110px;filter:drop-shadow(0 4px 12px rgba(79,150,255,.25))}
+.winter-wire path{stroke:rgba(222,238,255,.64);stroke-width:1.8;stroke-dasharray:7 5}
+.winter-bulb{width:10px;height:15px;box-shadow:0 0 10px var(--bulb),0 0 25px color-mix(in srgb,var(--bulb),transparent 22%),0 0 42px color-mix(in srgb,var(--bulb),transparent 56%)}
+.winter-bulb:before{left:3px;width:4px;background:linear-gradient(90deg,#9a7b4b,#ffdfa0,#8d6837)}
+.winter-bauble{width:38px;height:46px;box-shadow:inset -6px -8px 14px rgba(0,0,0,.30),inset 3px 3px 9px rgba(255,255,255,.34),0 10px 24px rgba(0,0,0,.34),0 0 28px color-mix(in srgb,var(--orb),transparent 42%)}
+.winter-sock{width:52px;height:73px}
+.winter-sparkle{filter:drop-shadow(0 0 8px rgba(145,205,255,1)) drop-shadow(0 0 18px rgba(155,125,255,.65))}
+#holidaySnow{position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;z-index:4;pointer-events:none}
+.winter-floating{z-index:7}
+.winter-garland{z-index:7}
+.wrap{position:relative;z-index:5}
+.topbar{z-index:25}
+@media(max-width:760px){
+ .hero{padding-top:37px}
+ .generator-panel{padding:16px}
+ .status-card,.generator-panel,.profile-card,.settings-summary,.settings-details,.result{
+  backdrop-filter:blur(15px) saturate(160%);
+  -webkit-backdrop-filter:blur(15px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px rgba(0,0,0,.26);
+ }
+ .generator-panel:after{animation:none}
+ .winter-garland{height:80px}
+ .winter-bauble{width:26px;height:32px}
+ .winter-sock{width:36px;height:50px}
+ .winter-bulb{width:7px;height:10px}
+}
+@media(max-width:480px){
+ .hero{padding-top:34px}
+ .winter-bauble{width:20px;height:25px}
+ .winter-sock{width:29px;height:41px}
+ .winter-bulb{width:6px;height:8px}
+}
+@media(pointer:coarse){
+ .hero-art{animation:none}
+ .winter-bauble,.winter-sock{animation-duration:8s}
+ .primary{animation:none}
+ .primary:after{animation:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .generator-panel:after{animation:none}
+}
 </style>
 </head>
 <body>
@@ -311,6 +424,10 @@ body:before{
  </div>
  <i class="winter-sparkle" style="--left:29%;--top:144px;--size:15px;--duration:3.6s"></i>
  <i class="winter-sparkle" style="--left:72%;--top:176px;--size:11px;--duration:4.2s"></i>
+ <div class="winter-bauble" style="--left:3%;--top:265px;width:27px;height:34px;--orb:#f6c66d;--orb2:#ad6525;--shine:#fff1c2;--swing:6.9s"></div>
+ <div class="winter-bauble" style="--left:94%;--top:280px;width:28px;height:35px;--orb:#ff759b;--orb2:#b62e62;--shine:#ffe0eb;--swing:5.9s"></div>
+ <i class="winter-sparkle" style="--left:47%;--top:80px;--size:18px;--duration:3.1s"></i>
+ <i class="winter-sparkle" style="--left:61%;--top:278px;--size:13px;--duration:4.7s"></i>
 </div>
 <div class="wrap">
  <section class="hero">
@@ -358,7 +475,7 @@ body:before{
     <button class="profile-card" type="button" data-proto="wg"><i class="radio"></i><span class="profile-name"><i class="profile-icon">◇</i>WireGuard</span><span class="profile-desc">Стандартный профиль без AWG-полей.</span></button>
    </div>
    <select hidden id="proto"><option value="3.1">AWG 3.1</option><option value="3.0">AWG 3.0</option><option value="2.0">AWG 2.0</option><option value="1.5">AWG 1.5</option><option value="1.0">AWG 1.0</option><option value="wg">Обычный WireGuard</option></select>
-   <p class="profile-note">Cloudflare WARP предоставляет сервер WireGuard. Дополнительные параметры AWG не гарантируют совместимость с сервером.</p>
+   <p class="profile-note">Cloudflare WARP предоставляет сервер WireGuard. Параметры Jc/Jmin/Jmax относятся к дополнительной обработке пакетов AWG и не гарантируют совместимость с Cloudflare.</p>
    <div class="section-head" id="settings" style="margin-top:22px"><div class="step-title"><span class="step-number">2</span><div><h2>Параметры подключения</h2><p>Сводка текущих параметров и настройки при необходимости.</p></div></div></div>
    <div class="settings-summary" id="settingsSummary">
     <div class="summary-item"><span class="summary-top">⇄ Маршруты</span><b class="summary-value" id="summaryRoutes">Полный туннель</b></div>
@@ -386,7 +503,7 @@ body:before{
      <div class="field"><label for="routes">Маршруты</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Полный туннель · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select></div>
      <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильная сеть</option><option value="1412">1412 · PPPoE</option><option value="1420">1420 · Ethernet / Wi-Fi</option><option value="1320">1320 · запасной</option></select></div>
      <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
-     <div class="field"><label for="junk">Дополнительные параметры</label><select id="junk"><option value="4,40,70">4 · 40–70</option><option value="3,40,70">3 · 40–70</option><option value="10,40,70">10 · 40–70</option><option value="120,23,911">120 · 23–911</option></select></div>
+     <div class="field"><label for="junk">Количество мусорных пакетов · Jc / Jmin / Jmax</label><select id="junk"><option value="4,40,70">4 · 40–70</option><option value="3,40,70">3 · 40–70</option><option value="10,40,70">10 · 40–70</option><option value="120,23,911">120 · 23–911</option></select></div>
      <div class="field"><label for="i1Type">Тип I1</label><select id="i1Type"><option value="quic">QUIC</option><option value="dns">DNS</option><option value="">Без I1</option></select></div>
      <div class="field"><label for="i1Custom">Свой I1</label><input id="i1Custom" type="text" spellcheck="false" autocomplete="off" placeholder="&lt;b 0x...&gt;"></div>
     </div>
@@ -1057,16 +1174,19 @@ status();
   dpr=Math.min(window.devicePixelRatio||1,mobile?1:1.5);
   width=window.innerWidth;height=window.innerHeight;
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-  canvas.style.width=width+"px";canvas.style.height=height+"px";
+  canvas.style.position="fixed";canvas.style.left="0";canvas.style.top="0";
+  canvas.style.width="100vw";canvas.style.height="100dvh";
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  flakes=Array.from({length:particleCount},()=>makeFlake(true));
  }
  function makeFlake(fromTop){
-  return{x:random(0,width),y:fromTop?random(-height,height):random(-50,-10),
-   size:random(mobile?5:6,mobile?10:15),speed:random(mobile?13:18,mobile?28:42),
-   drift:random(.25,1.2),phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),
-   spin:random(-.18,.18),alpha:random(.35,.82),color:colors[Math.floor(Math.random()*colors.length)]};
+  const baseX=random(8,Math.max(9,width-8));
+  return{baseX,x:baseX,y:fromTop?random(-height,height):random(-90,-18),
+   size:random(mobile?5:6,mobile?10:15),speed:random(mobile?17:23,mobile?32:48),
+   sway:random(2,8),phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),
+   spin:random(-.18,.18),alpha:random(.38,.88),color:colors[Math.floor(Math.random()*colors.length)]};
  }
- const particleCount=mobile?16:66;
+ const particleCount=mobile?22:88;
  let flakes=Array.from({length:particleCount},()=>makeFlake(true));
  function drawSparkle(f){
   const r=f.size/2;
@@ -1091,8 +1211,12 @@ status();
   const dt=Math.min(.05,(now-last||interval)/1000);last=now;
   ctx.clearRect(0,0,width,height);
   for(let i=0;i<flakes.length;i++){
-   const f=flakes[i];f.y+=f.speed*dt;f.phase+=dt*f.drift;f.x+=Math.sin(f.phase)*f.drift*9*dt;f.angle+=f.spin*dt;
-   if(f.y>height+20)flakes[i]=makeFlake(false);
+   const f=flakes[i];
+   f.y+=f.speed*dt;
+   f.phase+=dt*.72;
+   f.x=f.baseX+Math.sin(f.phase)*f.sway;
+   f.angle+=f.spin*dt;
+   if(f.y>height+24)flakes[i]=makeFlake(false);
    drawSparkle(f);
   }
   frameId=requestAnimationFrame(animate);
