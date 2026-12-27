@@ -104,6 +104,7 @@ function isRateLimited(ip) {
   const key = ip || "unknown";
   const old = rateBuckets.get(key);
   if (!old || now - old.start >= RATE_WINDOW_MS) {
+    if (rateBuckets.size > 5000) rateBuckets.clear();
     rateBuckets.set(key, { start: now, count: 1 });
     return false;
   }
@@ -206,8 +207,8 @@ async function handle(request, origin) {
     fcm_token: "",
     warp_enabled: true,
     tos: new Date().toISOString(),
-    type: deviceType,
-    model: "NOVA WARP Generator",
+    type: (deviceType === "Android" || deviceType === "iOS") ? deviceType : "PC",
+    model: deviceType,
     locale: "ru_RU"
   };
 
