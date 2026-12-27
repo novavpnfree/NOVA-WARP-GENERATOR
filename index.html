@@ -1968,9 +1968,15 @@ function applyExcludedApps(){
  try{
   const apps=getExcludedApplications();
   if(!apps.length)throw new Error("Сначала выбери установленные приложения или введи их package name.");
-  afterSettingsChanged();
-  updateExcludedAppsStatus(false);
-  showMessage("Исключения добавлены в конфигурацию: "+apps.length+". Скачай обновлённый .conf.","ok");
+  if(lastKey&&lastRegistration){
+   if(!rebuildFromLast())return;
+   setFlow(3);
+   updateExcludedAppsStatus(false);
+   showMessage("Исключения добавлены в текущую конфигурацию: "+apps.length+". Скачай обновлённый .conf.","ok");
+  }else{
+   updateExcludedAppsStatus(true);
+   showMessage("Выбор сохранён. Он будет добавлен в конфигурацию при следующем создании .conf.","ok");
+  }
  }catch(error){showMessage(error.message||"Не удалось применить исключения.","error");}
 }
 function clearExcludedApps(){
