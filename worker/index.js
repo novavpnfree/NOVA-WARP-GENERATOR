@@ -1,5 +1,7 @@
 const ALLOWED_ORIGINS = new Set([
-  "https://novavpnfree.github.io"
+  "https://novavpnfree.github.io",
+  // Файл, открытый с диска. Удали эту строку, если генератор открывают только с сайта.
+  "null"
   // Для локальной разработки временно добавь:
   // "http://localhost:8787",
   // "http://127.0.0.1:8787"
@@ -90,10 +92,27 @@ function validHost(host) {
 export default {
   async fetch(request) {
     const origin = request.headers.get("Origin") || "";
+    try {
+      return await handle(request, origin);
+    } catch (_) {
+      return json({ ok: false, error: "Внутренняя ошибка Worker." }, 500, origin);
+    }
+  }
+};
+
+async function handle(request, origin) {
     const url = new URL(request.url);
 
+    // /health открывается и прямо в браузере: так видно, достаёт ли сеть до Worker.
+    if (url.pathname === "/health" && request.method === "GET" && (!origin || ALLOWED_ORIGINS.has(origin))) {
+      return json({ ok: true, service: "NOVA WARP GENERATOR API", version: API_VERSION, ports: Array.from(ALLOWED_PORTS) }, 200, origin);
+    }
+
     if (!ALLOWED_ORIGINS.has(origin)) {
-      return json({ ok: false, error: "Этот источник не разрешён для NOVA API." }, 403, "");
+      // CORS отдаём и при отказе, чтобы страница показала причину, а не «не удалось связаться».
+      const headers = { ...securityHeaders(), "Access-Control-Allow-Origin": origin || "*", "Access-Control-Allow-Headers": "Content-Type" };
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+      return new Response(JSON.stringify({ ok: false, error: "Worker не разрешает этот адрес сайта: " + origin }), { status: 403, headers });
     }
 
     if (request.method === "OPTIONS") {
@@ -221,14 +240,17 @@ export default {
       }, upstream.status === 429 ? 429 : 502, origin);
     }
 
+    // Cloudflare может вернуть данные как есть или внутри "result".
+    const reg = data.result || data;
+
     // Включаем WARP на новом устройстве: иначе туннель может подключаться, но не пропускать трафик.
-    if (data.id && data.token) {
+    if (reg.id && reg.token) {
       try {
-        await fetch(WARP_REGISTER_URL + "/" + encodeURIComponent(data.id), {
+        await fetch(WARP_REGISTER_URL + "/" + encodeURIComponent(reg.id), {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json; charset=UTF-8",
-            "Authorization": "Bearer " + data.token,
+            "Authorization": "Bearer " + reg.token,
             "User-Agent": WARP_USER_AGENT,
             "CF-Client-Version": WARP_CLIENT_VERSION
           },
@@ -238,7 +260,7 @@ export default {
       } catch (_) {}
     }
 
-    const config = data.config || {};
+    const config = reg.config || {};
     const iface = config.interface || {};
     const peer = (config.peers || [])[0] || {};
     const addresses = iface.addresses || {};
@@ -268,5 +290,4 @@ export default {
         port: port
       }
     }, 200, origin);
-  }
-};
+}
