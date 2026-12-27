@@ -529,7 +529,7 @@ function afterSettingsChanged(){
 function applyRecommended(){
  const device=$("deviceType").value;
  Object.entries(RECOMMENDED).forEach(([id,v])=>{$(id).value=v;});
- $("deviceType").value=device;$("proto").value=PRESETS[device].proto;showPreset();
+ $("deviceType").value=device;$("proto").value="wg";if(lastRegistration)applyEndpointPorts(lastRegistration);showPreset();
  if(lastKey&&lastRegistration){
   if(rebuildFromLast()){
    setFlow(3);
@@ -600,7 +600,7 @@ function downloadConfig(){
 }
 $("generate").addEventListener("click",generate);
 $("zipBtn").addEventListener("click",downloadZip);
-$("net").addEventListener("change",()=>{const mobile=$("net").value==="mobile",wanted=mobile?4500:2408,option=Array.from($("endpointPort").options).find(item=>Number(item.value)===wanted&&!item.disabled);if(option)$("endpointPort").value=String(wanted);else if(!$("endpointPort").selectedOptions[0]||$("endpointPort").selectedOptions[0].disabled)$("endpointPort").value="2408";$("keepalive").value="25";afterSettingsChanged();});
+$("net").addEventListener("change",()=>{const mobile=$("net").value==="mobile",wanted=mobile?4500:2408,options=Array.from($("endpointPort").options),preferred=options.find(item=>Number(item.value)===wanted&&!item.disabled),first=options.find(item=>!item.disabled);if(preferred)$("endpointPort").value=preferred.value;else if(first)$("endpointPort").value=first.value;$("keepalive").value="25";afterSettingsChanged();});
 ["proto","endpointHost"].forEach(id=>$(id).addEventListener("change",afterSettingsChanged));
 $("deviceType").addEventListener("change",applyPreset);
 
