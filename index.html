@@ -66,6 +66,215 @@ details.faq-item{border-bottom:1px solid #243442;padding:10px 0}details.faq-item
 @media(max-width:480px){.topbar-inner{gap:8px}.brandmark{width:32px;height:32px}.brand-copy strong{font-size:11px}.brand-copy small{font-size:8px}.nav{gap:9px}.nav a{font-size:9px}.nav a:nth-child(3){display:none}.github-link{width:29px;height:29px}.hero{grid-template-columns:minmax(0,1fr) 100px;padding:19px 0 14px}h1{font-size:26px;margin:11px 0 8px}.hero-copy>p{font-size:10px;line-height:1.55}.hero-point{font-size:9px;padding:6px 7px}.hero-art{max-width:100px}.status-card{padding:12px;grid-template-columns:1fr}.status-head,.status-bottom{grid-column:auto}.status-row{font-size:10px}.section-head{align-items:flex-start}.step-number{width:27px;height:27px}.step-title h2{font-size:12px}.step-title p{font-size:10px}.help-link{max-width:112px;white-space:normal;text-align:center}.profile-grid{gap:7px}.profile-card{min-height:96px;padding:10px}.profile-name{font-size:11px}.profile-desc{font-size:9px}.profile-icon{width:20px;height:20px}.settings-summary{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 3px;row-gap:10px}.summary-item{padding:2px 7px}.summary-item:nth-child(3){border-right:1px solid #23313f}.summary-item:nth-child(2n){border-right:0}.summary-value{font-size:10px}.settings-inner{padding:9px}.grid{grid-template-columns:1fr;gap:10px}.field select,.field input{font-size:14px;min-height:43px}.primary{min-height:46px;font-size:13px}}
 @media(pointer:coarse){.status-card,.generator-panel{box-shadow:none}.profile-card,.btn,.primary{transition:none}.profile-card:hover,.primary:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* NOVA Winter glass edition — layered liquid glass, ornament lights and star-snow */
+:root{
+ --winter-ice:#b9e9ff;--winter-blue:#72b6ff;--winter-violet:#9e8cff;
+ --winter-mint:#9df5db;--winter-red:#ff6685;--winter-gold:#ffd58a;
+}
+body{
+ background:
+  radial-gradient(900px 460px at 12% -5%,rgba(52,117,255,.22),transparent 68%),
+  radial-gradient(760px 430px at 92% 18%,rgba(140,74,255,.17),transparent 70%),
+  radial-gradient(720px 500px at 52% 100%,rgba(32,180,191,.09),transparent 70%),
+  #070912;
+}
+body:before{
+ background:
+  radial-gradient(ellipse at 15% 10%,rgba(54,111,255,.20),transparent 42%),
+  radial-gradient(ellipse at 88% 22%,rgba(121,73,255,.16),transparent 44%),
+  radial-gradient(ellipse at 50% 90%,rgba(36,185,202,.08),transparent 48%);
+ animation:winterAurora 18s ease-in-out infinite alternate;
+}
+@keyframes winterAurora{0%{transform:translate3d(-1%,0,0) scale(1)}100%{transform:translate3d(1.5%,-1.3%,0) scale(1.04)}}
+.topbar{
+ background:linear-gradient(180deg,rgba(8,12,25,.84),rgba(8,12,25,.66));
+ border-bottom:1px solid rgba(183,219,255,.20);
+ backdrop-filter:blur(24px) saturate(180%);
+ -webkit-backdrop-filter:blur(24px) saturate(180%);
+ box-shadow:0 8px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.topbar-inner{height:66px}
+.brandmark{
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,#63baff,#5369e9 50%,#9c6cff);
+ box-shadow:0 0 24px rgba(91,143,255,.35),inset 0 1px 0 rgba(255,255,255,.68);
+}
+.brandmark:after{content:"";position:absolute;inset:-45% auto -45% -35%;width:35%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:brandGlint 6s ease-in-out infinite}
+@keyframes brandGlint{0%,55%{left:-40%}90%,100%{left:140%}}
+.eyebrow{
+ border-color:rgba(149,205,255,.28);
+ background:linear-gradient(120deg,rgba(88,151,255,.16),rgba(143,100,255,.13),rgba(67,202,216,.10));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 24px rgba(66,120,255,.10);
+}
+.eyebrow-dot{background:#83f3cd;box-shadow:0 0 12px #52ecc0,0 0 22px rgba(82,236,192,.4)}
+.hero{position:relative}
+.hero:after{
+ content:"";position:absolute;left:3%;right:3%;bottom:12px;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(105,183,255,.0),rgba(107,187,255,.58),rgba(185,131,255,.5),transparent);
+ filter:drop-shadow(0 0 7px rgba(99,164,255,.65));
+}
+.hero-copy h1 .accent{background:linear-gradient(100deg,#ffd09a,#ff9347 45%,#ffe0b4);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-copy h1 .blue{background:linear-gradient(100deg,#8fdcff,#75a7ff 50%,#c1a4ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-art{
+ filter:drop-shadow(0 18px 32px rgba(30,113,255,.22));
+ animation:heroFloat 7s ease-in-out infinite;
+}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.status-card,.generator-panel,.profile-card,.settings-summary,.settings-details,.result{
+ position:relative;isolation:isolate;
+ border:1px solid rgba(190,220,255,.22);
+ background:
+  linear-gradient(140deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 42%,rgba(130,162,255,.055)),
+  linear-gradient(145deg,rgba(23,35,61,.66),rgba(10,17,34,.72));
+ backdrop-filter:blur(24px) saturate(175%);
+ -webkit-backdrop-filter:blur(24px) saturate(175%);
+ box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.30),
+  inset 0 -1px 0 rgba(255,255,255,.055),
+  inset 1px 0 0 rgba(255,255,255,.08),
+  0 18px 48px rgba(0,0,0,.30),
+  0 0 35px rgba(67,123,255,.07);
+}
+.status-card:before,.generator-panel:before,.profile-card:before,.settings-summary:before,.settings-details:before,.result:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;inset:0;border-radius:inherit;
+ background:
+  linear-gradient(118deg,rgba(255,255,255,.17),transparent 23%,transparent 68%,rgba(160,192,255,.055)),
+  radial-gradient(450px circle at 10% 0%,rgba(130,190,255,.12),transparent 55%);
+ opacity:.82;
+}
+.status-card{border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 22px 55px rgba(0,0,0,.34),0 0 45px rgba(74,137,255,.12)}
+.generator-panel{border-radius:23px;padding:21px;overflow:hidden}
+.generator-panel:after{
+ content:"";position:absolute;pointer-events:none;z-index:-1;top:-70%;left:-30%;width:70%;height:150%;
+ transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);
+}
+.profile-card{
+ overflow:hidden;border-radius:16px;min-height:112px;
+ background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 48%,rgba(100,139,255,.07));
+}
+.profile-card:before{opacity:.55}
+.profile-card.on{
+ border-color:rgba(120,177,255,.86);
+ background:linear-gradient(145deg,rgba(63,130,255,.28),rgba(110,84,220,.15) 55%,rgba(255,255,255,.055));
+ box-shadow:0 0 0 1px rgba(124,183,255,.26),0 0 28px rgba(64,132,255,.20),inset 0 1px 0 rgba(255,255,255,.32);
+}
+.profile-card.on:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(112deg,transparent 20%,rgba(255,255,255,.13) 48%,transparent 72%);
+ transform:translateX(-130%);animation:cardShine 5s ease-in-out infinite;
+}
+@keyframes cardShine{0%,58%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+.step-number{box-shadow:0 0 0 4px rgba(89,151,255,.15),0 5px 19px rgba(57,124,255,.34),inset 0 1px 0 rgba(255,255,255,.36)}
+.settings-summary{border-radius:15px;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 45%,rgba(79,144,255,.09));padding:13px 8px}
+.settings-details{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.02));}
+.settings-details>summary{color:#a9ccff;padding:13px 15px}
+.settings-inner{background:rgba(6,12,25,.18)}
+.field select,.field input,.output{
+ border-color:rgba(182,211,255,.23);
+ background:linear-gradient(145deg,rgba(7,14,29,.73),rgba(13,21,39,.62));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 4px 12px rgba(0,0,0,.20);
+}
+.field select:focus,.field input:focus{border-color:#82b8ff;box-shadow:0 0 0 3px rgba(90,155,255,.18),0 0 18px rgba(69,137,255,.12)}
+.btn{
+ border-color:rgba(183,213,255,.24);
+ background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.035));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 6px 15px rgba(0,0,0,.14);
+}
+.primary{
+ position:relative;overflow:hidden;
+ background:linear-gradient(105deg,#ffb34f 0%,#ff8429 42%,#ff6b4d 74%,#f8b65e 100%);
+ background-size:220% 100%;animation:buttonGlow 7s ease-in-out infinite;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(136,52,10,.28),0 9px 27px rgba(255,119,40,.22),0 0 32px rgba(255,146,69,.11);
+}
+.primary:after{
+ content:"";position:absolute;top:-70%;left:-45%;width:24%;height:240%;transform:rotate(22deg);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.78),transparent);
+ animation:buttonShine 4.8s ease-in-out infinite;
+}
+@keyframes buttonGlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes buttonShine{0%,60%{left:-45%}90%,100%{left:140%}}
+.msg,.result{backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px)}
+.winter-garland{
+ position:fixed;left:0;right:0;top:61px;height:94px;z-index:8;pointer-events:none;
+}
+.winter-wire{position:absolute;left:-2%;top:0;width:104%;height:65px;overflow:visible}
+.winter-wire path{fill:none;stroke:rgba(204,226,255,.42);stroke-width:1.3;filter:drop-shadow(0 2px 4px rgba(93,151,255,.34))}
+.winter-bulb{
+ position:absolute;top:var(--top);left:var(--left);width:8px;height:12px;border-radius:55% 55% 48% 48%;
+ background:radial-gradient(circle at 35% 25%,#fff 0 12%,var(--bulb) 35%,color-mix(in srgb,var(--bulb),#081124 35%) 100%);
+ box-shadow:0 0 7px var(--bulb),0 0 17px color-mix(in srgb,var(--bulb),transparent 35%);
+ transform-origin:50% -7px;animation:bulbPulse var(--duration) ease-in-out infinite alternate;
+}
+.winter-bulb:before{content:"";position:absolute;top:-4px;left:2px;width:4px;height:4px;border-radius:2px 2px 0 0;background:#b7c7dc}
+@keyframes bulbPulse{from{opacity:.58;filter:brightness(.85)}to{opacity:1;filter:brightness(1.35)}}
+.winter-bauble{
+ position:absolute;top:var(--top);left:var(--left);width:31px;height:38px;
+ border-radius:48% 48% 51% 51%;
+ background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.98) 0 3%,rgba(255,255,255,.55) 5%,transparent 16%),radial-gradient(ellipse at 34% 24%,var(--shine),transparent 46%),linear-gradient(115deg,var(--orb),var(--orb2) 60%,#101b36);
+ box-shadow:inset -5px -7px 12px rgba(0,0,0,.28),inset 2px 2px 6px rgba(255,255,255,.24),0 8px 17px rgba(0,0,0,.23),0 0 17px color-mix(in srgb,var(--orb),transparent 55%);
+ transform-origin:50% -18px;animation:baubleSwing var(--swing) ease-in-out infinite alternate;
+}
+.winter-bauble:before{content:"";position:absolute;left:11px;top:-6px;width:9px;height:7px;border:1px solid rgba(255,229,164,.75);border-bottom:0;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#8b6b38,#f7d88b,#8b6b38)}
+.winter-bauble:after{content:"";position:absolute;left:7px;top:8px;width:7px;height:16px;border-radius:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transform:rotate(23deg)}
+@keyframes baubleSwing{0%{transform:rotate(-8deg)}100%{transform:rotate(8deg)}}
+.winter-sock{
+ position:absolute;top:var(--top);left:var(--left);width:43px;height:61px;
+ transform-origin:50% -17px;animation:sockSwing var(--swing) ease-in-out infinite alternate;
+ filter:drop-shadow(0 9px 12px rgba(0,0,0,.35));
+}
+@keyframes sockSwing{0%{transform:rotate(-7deg)}100%{transform:rotate(7deg)}}
+.winter-sock svg{display:block;width:100%;height:100%;overflow:visible}
+.winter-sparkle{
+ position:absolute;left:var(--left);top:var(--top);width:var(--size);height:var(--size);
+ background:linear-gradient(135deg,#fff,#9edfff 42%,#a48dff);
+ clip-path:path("M 50 0 C 55 28 72 45 100 50 C 72 55 55 72 50 100 C 45 72 28 55 0 50 C 28 45 45 28 50 0 Z");
+ filter:drop-shadow(0 0 6px rgba(145,205,255,.9));
+ opacity:.75;animation:sparkleBreath var(--duration) ease-in-out infinite alternate;
+}
+@keyframes sparkleBreath{from{opacity:.25;transform:scale(.7) rotate(-12deg)}to{opacity:.95;transform:scale(1.1) rotate(12deg)}}
+#holidaySnow{position:fixed;inset:0;width:100%;height:100%;z-index:14;pointer-events:none}
+.winter-floating{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.winter-bauble.left{margin-left:0}
+.settings-summary{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:980px){.settings-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.settings-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ body:before{animation:none}
+ .topbar{backdrop-filter:blur(12px) saturate(145%);-webkit-backdrop-filter:blur(12px) saturate(145%)}
+ .status-card,.generator-panel,.profile-card,.settings-summary,.settings-details,.result{
+  backdrop-filter:blur(11px) saturate(140%);-webkit-backdrop-filter:blur(11px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.24);
+ }
+ .hero-art{animation:none}
+ .profile-card.on:after{animation:none}
+ .winter-garland{top:57px;height:64px;opacity:.72}
+ .winter-bulb{width:6px;height:9px}
+ .winter-bauble{width:19px;height:24px}
+ .winter-sock{width:27px;height:38px}
+ .winter-sparkle{opacity:.55}
+ .primary{animation:none}
+ .primary:after{animation:none;opacity:.25}
+ .generator-panel{padding:15px}
+}
+@media(max-width:480px){
+ .winter-garland{top:57px}
+ .winter-sock{display:none}
+ .winter-bauble{width:15px;height:19px}
+ .winter-bulb{width:5px;height:7px}
+ .settings-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{padding-top:28px}
+}
+@media(pointer:coarse){
+ .winter-garland{opacity:.78}
+ .winter-bauble,.winter-sock{animation-duration:9s}
+ .winter-bulb{animation-duration:3.5s}
+ .generator-panel,.status-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.22)}
+}
+@media(prefers-reduced-motion:reduce){
+ body:before,.hero-art,.winter-bauble,.winter-sock,.winter-bulb,.winter-sparkle,.primary,.primary:after,.profile-card.on:after{animation:none!important}
+ #holidaySnow{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -83,10 +292,29 @@ details.faq-item{border-bottom:1px solid #243442;padding:10px 0}details.faq-item
   </div>
  </div>
 </header>
+<canvas id="holidaySnow" aria-hidden="true"></canvas>
+<div class="winter-garland" aria-hidden="true">
+ <svg class="winter-wire" viewBox="0 0 1600 75" preserveAspectRatio="none"><path d="M-20 7 C 210 92 350 4 560 34 S 900 78 1100 31 S 1400 3 1620 48"/></svg>
+ <div class="winter-bulbs" id="winterBulbs"></div>
+</div>
+<div class="winter-floating" aria-hidden="true">
+ <div class="winter-bauble" style="--left:8%;--top:113px;--orb:#ff657f;--orb2:#a51f50;--shine:#ffc3d3;--swing:5.7s"></div>
+ <div class="winter-bauble" style="--left:91%;--top:122px;--orb:#57c5ff;--orb2:#2452b6;--shine:#d4f4ff;--swing:6.4s"></div>
+ <div class="winter-bauble" style="--left:18%;--top:188px;width:23px;height:29px;--orb:#5bd6ae;--orb2:#147d68;--shine:#d0fff0;--swing:7.1s"></div>
+ <div class="winter-bauble" style="--left:83%;--top:205px;width:24px;height:30px;--orb:#bb93ff;--orb2:#603cb8;--shine:#f0ddff;--swing:6.8s"></div>
+ <div class="winter-sock" style="--left:13%;--top:67px;--swing:5.2s">
+  <svg viewBox="0 0 64 86"><defs><linearGradient id="sockRed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9a9f"/><stop offset=".48" stop-color="#e83e64"/><stop offset="1" stop-color="#8f183e"/></linearGradient></defs><path d="M17 15h30v36c0 8 4 12 11 17 8 8 3 18-8 18-8 0-14-7-21-10-8-4-12-8-12-17V15Z" fill="url(#sockRed)" stroke="#ffc6d0" stroke-opacity=".6"/><path d="M14 9h36v17H14z" rx="5" fill="#f7f4ea"/><path d="M14 20h36" stroke="#d7e7ff" stroke-width="3"/><path d="M32 34c2 7 5 10 12 12-7 2-10 5-12 12-2-7-5-10-12-12 7-2 10-5 12-12Z" fill="#fff1c7"/><path d="M22 65q12 8 25 0" stroke="#ffd0d9" stroke-width="2" fill="none" opacity=".65"/></svg>
+ </div>
+ <div class="winter-sock" style="--left:86%;--top:79px;--swing:6.1s">
+  <svg viewBox="0 0 64 86"><defs><linearGradient id="sockGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#74f1cc"/><stop offset=".48" stop-color="#159c83"/><stop offset="1" stop-color="#075b62"/></linearGradient></defs><path d="M17 15h30v36c0 8 4 12 11 17 8 8 3 18-8 18-8 0-14-7-21-10-8-4-12-8-12-17V15Z" fill="url(#sockGreen)" stroke="#b4ffe7" stroke-opacity=".6"/><path d="M14 9h36v17H14z" fill="#f4f5f4"/><path d="M14 20h36" stroke="#d7e7ff" stroke-width="3"/><path d="M32 34c2 7 5 10 12 12-7 2-10 5-12 12-2-7-5-10-12-12 7-2 10-5 12-12Z" fill="#fff1c7"/><path d="M22 65q12 8 25 0" stroke="#b6ffe8" stroke-width="2" fill="none" opacity=".65"/></svg>
+ </div>
+ <i class="winter-sparkle" style="--left:29%;--top:144px;--size:15px;--duration:3.6s"></i>
+ <i class="winter-sparkle" style="--left:72%;--top:176px;--size:11px;--duration:4.2s"></i>
+</div>
 <div class="wrap">
  <section class="hero">
   <div class="hero-copy">
-   <span class="eyebrow"><i class="eyebrow-dot"></i><span id="countdown">FREE CONFIG GENERATOR</span></span>
+   <span class="eyebrow"><i class="eyebrow-dot"></i><span id="countdown">WINTER EDITION · 2027</span></span>
    <h1><span class="accent">NOVA WARP</span><br>config generator<br>for <span class="blue">Cloudflare WARP</span></h1>
    <p>Готовые конфигурации для твоего устройства. Настрой DNS и маршруты, создай .conf и импортируй его в совместимый клиент.</p>
    <div class="hero-points">
@@ -138,8 +366,13 @@ details.faq-item{border-bottom:1px solid #243442;padding:10px 0}details.faq-item
     <div class="summary-item"><span class="summary-top">↔ WARP порт</span><b class="summary-value" id="summaryPort">2408</b></div>
     <div class="summary-item"><span class="summary-top">◇ IPv6</span><b class="summary-value" id="summaryIpv6">Включён</b></div>
     <div class="summary-item"><span class="summary-top">▣ Устройство</span><b class="summary-value" id="summaryDevice">Android</b></div>
+    <div class="summary-item"><span class="summary-top">✧ Профиль</span><b class="summary-value" id="summaryProfile">AWG 3.1</b></div>
+    <div class="summary-item"><span class="summary-top">↕ MTU</span><b class="summary-value" id="summaryMtu">1280</b></div>
+    <div class="summary-item"><span class="summary-top">◷ Keepalive</span><b class="summary-value" id="summaryKeepalive">25 сек</b></div>
+    <div class="summary-item"><span class="summary-top">❄ Пакеты</span><b class="summary-value" id="summaryJunk">4 · 40–70</b></div>
+    <div class="summary-item"><span class="summary-top">✦ I1</span><b class="summary-value" id="summaryI1">QUIC</b></div>
    </div>
-   <details class="settings-details" id="settingsDetails">
+   <details class="settings-details" id="settingsDetails" open>
     <summary>Изменить параметры</summary><div class="settings-inner"><div class="grid">
      <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
      <div class="field"><label for="net">Тип сети</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильная сеть</option></select></div>
@@ -584,12 +817,22 @@ function updateSettingsSummary(){
  const selectedDns=Array.from(dnsPreset.options).find(option=>option.value===dns.value.trim());
  const selectedDevice=device.options[device.selectedIndex];
  const routes=route.value;
+ const packetParts=$("junk").value.split(",");
+ const packetCount=packetParts[0]||"—";
+ const packetMin=packetParts[1]||"—";
+ const packetMax=packetParts[2]||"—";
+ const i1Labels={quic:"QUIC",dns:"DNS","":"Нет"};
  $("summaryRoutes").textContent=route.options[route.selectedIndex]?.textContent.split("·")[0].trim()||"Маршруты";
  $("summaryDns").textContent=selectedDns?selectedDns.textContent.split("·")[0].trim():"Пользовательский";
  $("summaryEndpoint").textContent=$("endpointHost").value||"Авто Cloudflare";
  $("summaryPort").textContent=$("endpointPort").value;
  $("summaryIpv6").textContent=routes.includes("::/0")?"Включён":"Выключен";
  $("summaryDevice").textContent=selectedDevice?selectedDevice.textContent.trim():"Устройство";
+ $("summaryProfile").textContent=$("proto").value==="wg"?"WireGuard":"AWG "+$("proto").value;
+ $("summaryMtu").textContent=$("mtu").value;
+ $("summaryKeepalive").textContent=$("keepalive").value==="0"?"Выкл":$("keepalive").value+" сек";
+ $("summaryJunk").textContent=packetCount+" · "+packetMin+"–"+packetMax;
+ $("summaryI1").textContent=i1Labels[$("i1Type").value]||"Свой";
 }
 function showPreset(){
  document.querySelectorAll("[data-proto]").forEach(x=>x.classList.toggle("on",x.dataset.proto===$("proto").value));
@@ -784,5 +1027,81 @@ status();
 })();
 </script>
 
+<script>
+(()=>{
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const mobile=window.matchMedia("(max-width:760px), (pointer:coarse)").matches;
+ const bulbColors=["#ff6484","#6fd4ff","#79e8bd","#c39aff","#ffd17a"];
+ const bulbs=document.getElementById("winterBulbs");
+ if(bulbs){
+  const count=mobile?11:23;
+  for(let i=0;i<count;i++){
+   const bulb=document.createElement("i");
+   bulb.className="winter-bulb";
+   bulb.style.setProperty("--left",(3+i*94/(count-1))+"%");
+   bulb.style.setProperty("--top",(18+Math.sin(i*.56)*24)+"px");
+   bulb.style.setProperty("--bulb",bulbColors[i%bulbColors.length]);
+   bulb.style.setProperty("--duration",(1.25+(i%5)*.31)+"s");
+   bulbs.appendChild(bulb);
+  }
+ }
+ const canvas=document.getElementById("holidaySnow");
+ if(!canvas||reduced){if(canvas)canvas.hidden=true;return;}
+ const ctx=canvas.getContext("2d",{alpha:true});
+ if(!ctx){canvas.hidden=true;return;}
+ let width=0,height=0,dpr=1,last=0,frameId=0;
+ const random=(min,max)=>min+Math.random()*(max-min);
+ const colors=["#effaff","#c3e7ff","#a9c9ff","#d7c4ff","#a6f5e2"];
+ function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,mobile?1:1.5);
+  width=window.innerWidth;height=window.innerHeight;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  canvas.style.width=width+"px";canvas.style.height=height+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ }
+ function makeFlake(fromTop){
+  return{x:random(0,width),y:fromTop?random(-height,height):random(-50,-10),
+   size:random(mobile?5:6,mobile?10:15),speed:random(mobile?13:18,mobile?28:42),
+   drift:random(.25,1.2),phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),
+   spin:random(-.18,.18),alpha:random(.35,.82),color:colors[Math.floor(Math.random()*colors.length)]};
+ }
+ const particleCount=mobile?16:66;
+ let flakes=Array.from({length:particleCount},()=>makeFlake(true));
+ function drawSparkle(f){
+  const r=f.size/2;
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);
+  ctx.globalAlpha=f.alpha;
+  ctx.fillStyle=f.color;
+  ctx.beginPath();
+  ctx.moveTo(0,-r);
+  ctx.bezierCurveTo(r*.11,-r*.34,r*.34,-r*.11,r,0);
+  ctx.bezierCurveTo(r*.34,r*.11,r*.11,r*.34,0,r);
+  ctx.bezierCurveTo(-r*.11,r*.34,-r*.34,r*.11,-r,0);
+  ctx.bezierCurveTo(-r*.34,-r*.11,-r*.11,-r*.34,0,-r);
+  ctx.closePath();ctx.fill();
+  ctx.globalAlpha=f.alpha*.5;ctx.fillStyle="#ffffff";
+  ctx.beginPath();ctx.ellipse(-r*.16,-r*.22,r*.12,r*.28,-.5,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }
+ function animate(now){
+  if(document.hidden){last=now;frameId=requestAnimationFrame(animate);return;}
+  const interval=mobile?50:34;
+  if(now-last<interval){frameId=requestAnimationFrame(animate);return;}
+  const dt=Math.min(.05,(now-last||interval)/1000);last=now;
+  ctx.clearRect(0,0,width,height);
+  for(let i=0;i<flakes.length;i++){
+   const f=flakes[i];f.y+=f.speed*dt;f.phase+=dt*f.drift;f.x+=Math.sin(f.phase)*f.drift*9*dt;f.angle+=f.spin*dt;
+   if(f.y>height+20)flakes[i]=makeFlake(false);
+   drawSparkle(f);
+  }
+  frameId=requestAnimationFrame(animate);
+ }
+ resize();
+ window.addEventListener("resize",resize,{passive:true});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){last=performance.now();}});
+ if(!mobile){frameId=requestAnimationFrame(animate);}else{frameId=requestAnimationFrame(animate);}
+ window.addEventListener("pagehide",()=>cancelAnimationFrame(frameId),{once:true});
+})();
+</script>
 </body>
 </html>
