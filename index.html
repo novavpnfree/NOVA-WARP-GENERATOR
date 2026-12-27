@@ -616,9 +616,6 @@ $("toggleKeyVisibility").addEventListener("click",()=>{privateKeyVisible=!privat
 $("connectedYes").addEventListener("click",()=>{$("connectFeedback").textContent="Отлично. Сохрани файл в надёжном месте и не передавай приватный ключ другим людям.";$("connectFeedback").classList.add("show");});
 $("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Скачай запасные варианты и включай nova-1, nova-2… по одному. Проверь и на Wi-Fi, и на мобильном. Проверь дату и время на телефоне. Если клиент пишет об ошибке импорта, пришли только текст ошибки, без конфига и ключа.";$("connectFeedback").classList.add("show");});
 $("clearHistory").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(_){}renderHistory();showMessage("История очищена. Ключи и файлы история не хранит.","info");});
-$("saveApi").addEventListener("click",saveApi);
-$("resetApi").addEventListener("click",resetApi);
-$("checkApi").addEventListener("click",checkApi);
 $("copy").addEventListener("click",copyConfig);
 $("download").addEventListener("click",downloadConfig);
 
