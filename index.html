@@ -2246,10 +2246,10 @@ status();
    const f=flakes[i];
    f.y+=f.speed*dt;
    f.phase+=dt*.72;
-   f.x=f.baseX+Math.sin(f.phase)*8;
+   f.x=f.baseX;
    f.angle+=f.spin*dt;
    if(f.y>height+24)flakes[i]=makeFlake(false);
-   drawSparkle(flakes[i]);
+   drawSparkle(f);
   }
   frameId=requestAnimationFrame(animate);
  }
