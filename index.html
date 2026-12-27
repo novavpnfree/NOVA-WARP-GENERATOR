@@ -151,7 +151,6 @@ footer{padding:18px 0 44px;text-align:center;color:#7f8ba8;font-size:12px}
 "use strict";
 const WORKER_BASE="https://nova-warp-generator-api.ivanbabov14.workers.dev";
 const API_VERSION="2.0.0";
-const HISTORY_KEY="nova_warp_history_v3";
 const PORTS=[2408,500,1701,4500,854];
 const DNS={
  cloudflare:"1.1.1.1, 1.0.0.1",
@@ -336,25 +335,6 @@ function previewConfig(){
  $("configOutput").value=privateKeyVisible?configText:hidden;
  $("hideKey").textContent=privateKeyVisible?"Скрыть приватный ключ":"Показать приватный ключ";
 }
-function saveHistory(){
- const history=readHistory();
- const entry={
-  created:new Date().toISOString(),
-  device:$("deviceType").value,
-  dns:$("dns").value,
-  mtu:$("mtu").value,
-  port:$("endpointPort").value,
-  keepalive:$("keepalive").value,
-  routes:$("routes").value
- };
- try{localStorage.setItem(HISTORY_KEY,JSON.stringify([entry].concat(history).slice(0,10)));}catch(_){}
-}
-function readHistory(){
- try{
-  const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");
-  return Array.isArray(data)?data.slice(0,10):[];
- }catch(_){return [];}
-}
 function saveConfig(){
  const blob=new Blob([configText],{type:"text/plain;charset=utf-8"});
  const url=URL.createObjectURL(blob);
@@ -395,7 +375,6 @@ async function generate(){
   $("resultMeta").textContent=$("deviceType").value+" · MTU "+$("mtu").value+" · DNS "+$("dns").value+" · порт "+port;
   previewConfig();
   $("result").classList.add("show");
-  saveHistory();
   showMessage("Профиль создан. Импортируй .conf в WireGuard.","ok");
   $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
  }catch(error){
