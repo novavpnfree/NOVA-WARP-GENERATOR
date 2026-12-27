@@ -899,47 +899,47 @@ body:before{
   <aside class="status-card" aria-label="Состояние системы">
    <div class="status-head"><strong>Состояние системы</strong><span class="status-all" id="systemOverall">Проверка</span></div>
    <div class="status-row" title="Генерация ключей происходит в браузере через WebCrypto. Приватный ключ не отправляется на сервер."><span class="status-label"><i class="status-check">✓</i>Генерация ключей</span><span class="status-value" id="stKey">Проверяю…</span></div>
-   <div class="status-row"><span class="status-label"><i class="status-check">✓</i>Сервис генератора</span><span class="status-value" id="stApi">Проверяю…</span></div>
-   <div class="status-row" title="Worker получает только публичный ключ, тип устройства и порт."><span class="status-label"><i class="status-check">✓</i>Регистрация WARP</span><span class="status-value">При создании</span></div>
+   <div class="status-row" title="Проверяется HTTPS health endpoint NOVA Worker и соответствие версии API. Проверка не сканирует UDP-порты."><span class="status-label"><i class="status-check">✓</i>Сервис генератора</span><span class="status-value" id="stApi">Проверяю…</span></div>
+   <div class="status-row" title="Worker получает публичный ключ, тип устройства, выбранный порт и флаг принятия условий. Приватный ключ остаётся в браузере."><span class="status-label"><i class="status-check">✓</i>Регистрация WARP</span><span class="status-value">При создании</span></div>
    <div class="status-row" title="Архив параметров хранится локально в localStorage этого браузера. Приватные ключи не сохраняются."><span class="status-label"><i class="status-check">✓</i>Архив профилей</span><span class="status-value">12 вариантов</span></div>
-   <div class="status-bottom"><span id="statusChecked">Проверка при открытии</span><button type="button" id="refreshStatus">Обновить ↻</button></div><div class="privacy-zero">ZERO-LOG FLOW · ПРИВАТНЫЙ КЛЮЧ НЕ ПОКИДАЕТ УСТРОЙСТВО</div>
+   <div class="status-bottom"><span id="statusChecked">Проверка при открытии</span><button type="button" id="refreshStatus">Обновить ↻</button></div><div class="privacy-zero">LOCAL-KEY FLOW · ПРИВАТНЫЙ КЛЮЧ НЕ ПОКИДАЕТ УСТРОЙСТВО</div>
   </aside><div class="how-it-works"><div class="how-step"><i>01</i><b>Ключи создаются локально</b><small>WebCrypto в браузере</small></div><span class="how-arrow">→</span><div class="how-step"><i>02</i><b>Регистрируется публичный ключ</b><small>Через NOVA Worker</small></div><span class="how-arrow">→</span><div class="how-step"><i>03</i><b>Файл собирается у вас</b><small>Приватный ключ остаётся локально</small></div></div>
  </section>
  <main>
   <section class="generator-panel" id="gen">
    <div class="section-head"><div class="step-title"><span class="step-number">1</span><div><h2>Выбери профиль</h2><p>Выбери формат, который поддерживает твой клиент.</p></div></div><div class="head-actions"><a class="help-link" href="#faq">ⓘ Как выбрать?</a><button class="help-link" type="button" id="compareProfiles">Сравнить профили</button></div></div>
    <div class="profile-grid nova-profile-grid">
-    <button class="profile-card" type="button" data-proto="1.0">
+    <button class="profile-card" type="button" data-proto="1.0" title="AWG 1.0: базовый legacy-профиль. Используйте только с клиентом, который явно поддерживает этот формат.">
      <i class="radio"></i>
      <span class="profile-name"><i class="profile-icon nova-symbol nova-orbit"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="12" stroke="currentColor" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="20" ry="8.5" stroke="currentColor" stroke-width="1.8" transform="rotate(-32 24 24)"/><circle cx="38.5" cy="13" r="3.4" fill="currentColor"/><circle cx="16" cy="28" r="2.2" fill="currentColor"/></svg></i><span class="profile-title">AWG 1.0</span><span class="profile-tag tag-legacy">CLASSIC</span></span>
      <span class="profile-desc">Исходная линия NOVA. Для клиентов старого поколения.</span>
      <span class="profile-index">01 <i></i> ORBIT</span>
     </button>
-    <button class="profile-card" type="button" data-proto="1.5">
+    <button class="profile-card" type="button" data-proto="1.5" title="Legacy 1.5: переходный формат. Поддержка зависит от конкретной версии клиента AmneziaWG.">
      <i class="radio"></i>
      <span class="profile-name"><i class="profile-icon nova-symbol nova-signal"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 29c4.5-11 11-16.5 17-16.5S36.5 18 41 29" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M13 32c3.2-7.1 7-10.5 11-10.5S31.8 24.9 35 32" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M20 35.5c1.2-2.3 2.5-3.5 4-3.5s2.8 1.2 4 3.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="24" cy="39" r="2.5" fill="currentColor"/></svg></i><span class="profile-title">Legacy 1.5</span><span class="profile-tag tag-legacy">CLASSIC+</span></span>
      <span class="profile-desc">Переходный формат для совместимых ранних клиентов.</span>
      <span class="profile-index">02 <i></i> SIGNAL</span>
     </button>
-    <button class="profile-card" type="button" data-proto="2.0">
+    <button class="profile-card" type="button" data-proto="2.0" title="AWG 2.0: выбирайте только при подтверждённой поддержке версии 2.0 вашим клиентом.">
      <i class="radio"></i>
      <span class="profile-name"><i class="profile-icon nova-symbol nova-wave"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 17c6-8 12-8 19 0s13 8 19 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 27c6-8 12-8 19 0s13 8 19 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".8"/><path d="M5 37c6-8 12-8 19 0s13 8 19 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg></i><span class="profile-title">AWG 2.0</span><span class="profile-tag tag-recommended">CORE</span></span>
      <span class="profile-desc">Сбалансированный профиль для актуальных клиентов.</span>
      <span class="profile-index">03 <i></i> FLUX</span>
     </button>
-    <button class="profile-card" type="button" data-proto="3.0">
+    <button class="profile-card" type="button" data-proto="3.0" title="AWG 3.0: выбирайте только при подтверждённой поддержке версии 3.0 вашим клиентом.">
      <i class="radio"></i>
      <span class="profile-name"><i class="profile-icon nova-symbol nova-prism"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m24 5 17 10v18L24 43 7 33V15L24 5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m24 5 0 38M7 15l17 10 17-10M7 33l17-8 17 8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="25" r="3" fill="currentColor"/></svg></i><span class="profile-title">AWG 3.0</span><span class="profile-tag tag-generation">VECTOR</span></span>
      <span class="profile-desc">Многослойная структура для нового поколения клиентов.</span>
      <span class="profile-index">04 <i></i> PRISM</span>
     </button>
-    <button class="profile-card" type="button" data-proto="3.1">
+    <button class="profile-card" type="button" data-proto="3.1" title="AWG 3.1: нужен клиент с поддержкой AWG 3.1. Не является стандартным профилем Cloudflare WARP.">
      <i class="radio"></i>
      <span class="profile-name"><i class="profile-icon nova-symbol nova-star"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4.5 28.4 17l13.1-5.4-5.4 13.1 12.5 4.3-12.5 4.4 5.4 13.1-13.1-5.4L24 53.5l-4.4-12.4-13.1 5.4 5.4-13.1L-.5 29.1 12 24.7 6.5 11.6 19.6 17 24 4.5Z" transform="translate(0 -5)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="currentColor"/></svg></i><span class="profile-title">AWG 3.1</span><span class="profile-tag tag-newest">NOVA X</span></span>
      <span class="profile-desc">Самый новый вариант в линейке. Нужен совместимый клиент AWG 3.1.</span>
      <span class="profile-index">05 <i></i> SUPERNOVA</span>
     </button>
-    <button class="profile-card" type="button" data-proto="wg">
+    <button class="profile-card" type="button" data-proto="wg" title="WireGuard: стандартный профиль для официального клиента WireGuard и совместимых роутеров.">
      <i class="radio"></i>
      <span class="profile-name"><i class="profile-icon nova-symbol nova-node"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 7v10m0 14v10M7 24h10m14 0h10M12 12l7 7m10 10 7 7m0-24-7 7m-10 10-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="24" r="8" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="3" fill="currentColor"/><circle cx="24" cy="7" r="2.4" fill="currentColor"/><circle cx="41" cy="24" r="2.4" fill="currentColor"/><circle cx="24" cy="41" r="2.4" fill="currentColor"/><circle cx="7" cy="24" r="2.4" fill="currentColor"/></svg></i><span class="profile-title">WireGuard</span><span class="profile-tag tag-standard">NATIVE</span></span>
      <span class="profile-desc">Базовый стандартный профиль без дополнительных AWG-полей.</span>
@@ -947,6 +947,7 @@ body:before{
     </button>
    </div>
    <select hidden id="proto"><option value="3.1">AWG 3.1</option><option value="3.0">AWG 3.0</option><option value="2.0">AWG 2.0</option><option value="1.5">AWG 1.5</option><option value="1.0">AWG 1.0</option><option value="wg">Обычный WireGuard</option></select>
+   <div class="profile-dynamic-badge" id="profileDynamicBadge" aria-live="polite">Рекомендуемый формат для выбранного устройства</div>
    <p class="profile-note">Cloudflare WARP предоставляет сервер WireGuard. Параметры Jc/Jmin/Jmax относятся к дополнительной обработке пакетов AWG и не гарантируют совместимость с Cloudflare.</p><p class="profile-recommendation" id="profileRecommendation">Не уверены в выборе? Для актуальных клиентов выбирайте профиль, который поддерживает установленная версия; для стандартного клиента — WireGuard.</p>
    <div class="section-head" id="settings" style="margin-top:22px"><div class="step-title"><span class="step-number">2</span><div><h2>Параметры подключения</h2><p>Сводка текущих параметров и настройки при необходимости.</p></div></div></div>
    <div class="settings-summary" id="settingsSummary">
@@ -969,7 +970,7 @@ body:before{
      <button class="quick-preset" type="button" data-quick-preset="gaming"><strong>Игры / Низкий пинг</strong><small>Keepalive 15 · MTU 1380</small></button>
      <button class="quick-preset" type="button" data-quick-preset="mobile"><strong>Мобильный / Экономия батареи</strong><small>Keepalive 40 · MTU 1280</small></button>
      <button class="quick-preset" type="button" data-quick-preset="home"><strong>Домашняя сеть / Весь трафик</strong><small>LAN bypass · приватные подсети</small></button>
-     <button class="quick-preset experimental" type="button" data-quick-preset="awg"><strong>AWG / Дополнительно</strong><small>Клиентская совместимость не гарантируется</small></button>
+     <button class="quick-preset experimental" type="button" data-quick-preset="awg"><strong>AWG / Совместимость</strong><small>Клиент должен поддерживать AWG 3.1</small></button>
     </div>
     <div class="preset-actions"><span class="preset-toast" id="presetToast" aria-live="polite">Баланс выбран по умолчанию.</span><button class="btn" type="button" id="resetQuickPreset" hidden>Сбросить к пресету</button></div>
    </section>
@@ -1144,15 +1145,16 @@ function safeArchiveEntry(raw){
  const mtu=[1280,1320,1380,1400,1412,1420].includes(Number(raw.mtu))?Number(raw.mtu):1280;
  const port=PORTS.includes(Number(raw.port))?Number(raw.port):DEFAULT_PORT;
  const routes=typeof raw.routes==="string"&&raw.routes.length<1800?raw.routes:"0.0.0.0/0";
+ const routesCustom=typeof raw.routesCustom==="string"?raw.routesCustom.slice(0,1500):"";
  const dns=typeof raw.dns==="string"&&raw.dns.length<250?raw.dns:"1.1.1.1, 1.0.0.1";
- try{normalizeDns(dns);}catch(_){return null;}
+ try{normalizeDns(dns);if(routesCustom)normalizeAllowedIPs(routesCustom);if(routes!=="lan-bypass")normalizeAllowedIPs(routes);}catch(_){return null;}
  const junk=["10,40,70","120,23,911"].includes(String(raw.junk))?String(raw.junk):"10,40,70";
  return {
   created:typeof raw.created==="string"?raw.created:new Date().toISOString(),
   device,proto,mtu,port,routes,dns,
   dnsName:typeof raw.dnsName==="string"?raw.dnsName:"DNS",
   keepalive:[15,25,30,40,45,0].includes(Number(raw.keepalive))?Number(raw.keepalive):25,
-  routesCustom:typeof raw.routesCustom==="string"?raw.routesCustom.slice(0,1500):"",
+  routesCustom,
   lanBypass:raw.lanBypass===true,
   quickPreset:QUICK_PRESETS[raw.quickPreset]?raw.quickPreset:"balanced",
   net:raw.net==="mobile"?"mobile":"wifi",
@@ -1217,13 +1219,18 @@ function renderArchiveModal(){
   const actions=document.createElement("div");actions.className="archive-entry-actions";
   const restore=document.createElement("button");restore.type="button";restore.className="btn";restore.textContent="Восстановить";
   restore.addEventListener("click",()=>restoreHistoryEntry(entry));
+  const redownload=document.createElement("button");redownload.type="button";redownload.className="btn";redownload.textContent="Скачать снова";
+  const canDownload=!!(configText&&lastCreatedIso&&entry.created===lastCreatedIso);
+  redownload.disabled=!canDownload;
+  redownload.title=canDownload?"Скачать конфигурацию, которая ещё находится в памяти этой вкладки.":"Секретный ключ не сохраняется в архиве. Для новой копии создай новую регистрацию.";
+  if(canDownload)redownload.addEventListener("click",downloadConfig);
   const remove=document.createElement("button");remove.type="button";remove.className="btn";remove.textContent="Удалить";
   remove.addEventListener("click",()=>{
    const remaining=readHistory().filter(item=>item.created!==entry.created);
    try{localStorage.setItem(HISTORY_KEY,JSON.stringify(remaining.slice(0,10)));}catch(_){}
    renderHistory();renderArchiveModal();
   });
-  actions.append(restore,remove);row.append(detail,actions);list.appendChild(row);
+  actions.append(restore,redownload,remove);row.append(detail,actions);list.appendChild(row);
  });
  $("archiveLimitNote").textContent=entries.length>=10
   ?"Лимит архива достигнут (10/10). Удалите старую запись, чтобы сохранить новую. Архив хранит только параметры, не конфиги и не приватные ключи."
@@ -1257,19 +1264,21 @@ async function importArchiveJson(file){
  }catch(error){showMessage(error.message||"Не удалось импортировать JSON.","error");}
 }
 function shareSettingsWithoutKey(){
- const url=new URL(location.href);
- url.search="";
- url.searchParams.set("profile",$("proto").value);
- url.searchParams.set("device",$("deviceType").value);
- url.searchParams.set("port",$("endpointPort").value);
- url.searchParams.set("mtu",$("mtu").value);
- url.searchParams.set("routes",getAllowedIPs());
- url.searchParams.set("keepalive",$("keepalive").value);
- url.searchParams.set("dns",$("dns").value);
- const textValue=url.toString();
- if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(textValue).then(()=>showMessage("Ссылка на настройки скопирована. Приватного ключа в ней нет.","ok")).catch(()=>showMessage("Не удалось скопировать ссылку: "+textValue,"info"));
- }else showMessage("Ссылка на настройки: "+textValue,"info");
+ try{
+  const url=new URL(location.href);
+  url.search="";
+  url.searchParams.set("profile",$("proto").value);
+  url.searchParams.set("device",$("deviceType").value);
+  url.searchParams.set("port",$("endpointPort").value);
+  url.searchParams.set("mtu",$("mtu").value);
+  url.searchParams.set("routes",getAllowedIPs());
+  url.searchParams.set("keepalive",$("keepalive").value);
+  url.searchParams.set("dns",normalizeDns($("dns").value));
+  const textValue=url.toString();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(textValue).then(()=>showMessage("Ссылка на настройки скопирована. Приватного ключа в ней нет.","ok")).catch(()=>showMessage("Не удалось скопировать ссылку. "+textValue,"info"));
+  }else showMessage("Ссылка на настройки: "+textValue,"info");
+ }catch(error){showMessage(error.message||"Не удалось создать ссылку без ключа.","error");}
 }
 function applySharedSettingsFromUrl(){
  const params=new URLSearchParams(location.search);
@@ -1635,7 +1644,7 @@ function updateSettingsSummary(){
  const packetParts=$("junk").value.split(",");
  const packetCount=packetParts[0]||"—",packetMin=packetParts[1]||"—",packetMax=packetParts[2]||"—";
  const i1Labels={quic:"QUIC",dns:"DNS","":"Нет"};
- $("summaryRoutes").textContent=route.options[route.selectedIndex]?.textContent.split("·")[0].trim()||"Маршруты";
+ $("summaryRoutes").textContent=$("routesCustom").value.trim()?"Свои AllowedIPs":$("lanBypass").checked||routes==="lan-bypass"?"Весь трафик без LAN":route.options[route.selectedIndex]?.textContent.split("·")[0].trim()||"Маршруты";
  $("summaryDns").textContent=selectedDns?selectedDns.textContent.split("·")[0].trim():"Пользовательский";
  $("summaryEndpoint").textContent=$("endpointHost").value||"Авто Cloudflare";
  $("summaryPort").textContent=$("endpointPort").value;
@@ -1686,6 +1695,12 @@ function markPresetManual(){
 function updateProfileRecommendation(){
  const node=$("profileRecommendation");if(!node)return;
  const device=$("deviceType").value,profile=$("proto").value;
+ const badge=$("profileDynamicBadge");
+ if(badge){
+  badge.textContent=profile==="wg"?"WireGuard Native · стандартная совместимость":
+   (device==="Windows"||device==="macOS"||device==="Linux")?"Рекомендуем для "+device+" · проверяйте поддержку выбранной версии AWG":
+   (profile==="1.0"||profile==="1.5")?"Для старых клиентов и роутеров при наличии поддержки":"Рекомендуем для актуального совместимого клиента";
+ }
  if(profile==="wg")node.textContent="WireGuard NATIVE — стандартный профиль для официального WireGuard и совместимых роутеров.";
  else if(device==="Windows"||device==="macOS"||device==="Linux")node.textContent="Для "+device+" проверьте поддержку AWG "+profile+" в установленной версии клиента. Для стандартных роутеров используйте WireGuard.";
  else if(profile==="1.0"||profile==="1.5")node.textContent="Legacy-профиль: выбирайте его для старых приложений, которые не поддерживают новые форматы.";
@@ -1698,6 +1713,7 @@ function showPreset(){
  document.querySelectorAll("[data-proto]").forEach(x=>x.classList.toggle("on",x.dataset.proto===$("proto").value));
  $("presetInfo").textContent=modeName()+" · MTU "+$("mtu").value+" · Keepalive "+$("keepalive").value+". "+(PRESETS[$("deviceType").value]||PRESETS.Android).hint;
  updateSettingsSummary();
+ updateProfileRecommendation();
 }
 function recommendedJunk(){
  const preset=PRESETS[$("deviceType").value]||PRESETS.Android;
@@ -2056,7 +2072,7 @@ renderImportInstruction("awg");
 prepareQuic().catch(()=>{});
 renderHistory();
 setFlow(1);
-document.querySelectorAll("[data-proto]").forEach(x=>x.addEventListener("click",()=>{$("proto").value=x.dataset.proto;afterSettingsChanged();}));
+// Profile card click handlers are registered once in wireNovaExtensions().
 
 status();
 })();
