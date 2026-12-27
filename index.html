@@ -503,7 +503,7 @@ body:before{
      <div class="field"><label for="routes">Маршруты</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Полный туннель · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select></div>
      <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильная сеть</option><option value="1412">1412 · PPPoE</option><option value="1420">1420 · Ethernet / Wi-Fi</option><option value="1320">1320 · запасной</option></select></div>
      <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
-     <div class="field"><label for="junk">Количество мусорных пакетов · Jc / Jmin / Jmax</label><select id="junk"><option value="4,40,70">4 · 40–70</option><option value="3,40,70">3 · 40–70</option><option value="10,40,70">10 · 40–70</option><option value="120,23,911">120 · 23–911</option></select></div>
+     <div class="field"><label for="junk">Мусорные пакеты · Jc / Jmin / Jmax</label><select id="junk"><option value="10,40,70">10 пакетов · 40–70 байт</option><option value="120,23,911">120 пакетов · 23–911 байт</option></select><p class="tip">Jc — количество пакетов; Jmin/Jmax — диапазон их размера.</p></div>
      <div class="field"><label for="i1Type">Тип I1</label><select id="i1Type"><option value="quic">QUIC</option><option value="dns">DNS</option><option value="">Без I1</option></select></div>
      <div class="field"><label for="i1Custom">Свой I1</label><input id="i1Custom" type="text" spellcheck="false" autocomplete="off" placeholder="&lt;b 0x...&gt;"></div>
     </div>
@@ -546,7 +546,7 @@ const EXPECTED_API_VERSION="2.1.0";
 const HISTORY_KEY="nova_warp_history_v2";
 const PORTS=[2408,500,1701,4500,854];
 const DEFAULT_PORT=2408;
-const RECOMMENDED={deviceType:"Android",proto:"3.1",junk:"4,40,70",net:"wifi",endpointHost:"",i1Type:"quic",i1Custom:"",mtu:"1280",dnsPreset:"1.1.1.1, 1.0.0.1",dns:"1.1.1.1, 1.0.0.1",keepalive:"25",endpointPort:"2408",routes:"0.0.0.0/0, ::/0"};
+const RECOMMENDED={deviceType:"Android",proto:"3.1",junk:"10,40,70",net:"wifi",endpointHost:"",i1Type:"quic",i1Custom:"",mtu:"1280",dnsPreset:"1.1.1.1, 1.0.0.1",dns:"1.1.1.1, 1.0.0.1",keepalive:"25",endpointPort:"2408",routes:"0.0.0.0/0, ::/0"};
 const EXTRA=["proto","net","endpointHost","junk","i1Type","i1Custom"];
 const $=id=>document.getElementById(id);
 let configText="",fileName="NOVA-WARP.conf",busy=false,privateKeyVisible=false;
@@ -590,7 +590,7 @@ function renderHistory(){
    $("keepalive").value=String(entry.keepalive??25);
    $("routes").value=entry.routes||"0.0.0.0/0, ::/0";
    $("endpointPort").value=String(PORTS.includes(entry.port)?entry.port:DEFAULT_PORT);
-   EXTRA.forEach(id=>{$(id).value=entry[id]??RECOMMENDED[id];});
+   EXTRA.forEach(id=>{const saved=entry[id]??RECOMMENDED[id];$(id).value=id==="junk"&&!["10,40,70","120,23,911"].includes(saved)?"10,40,70":saved;});
    if(!$("proto").value)$("proto").value="3.1";
    
    showPreset();
@@ -908,8 +908,8 @@ function buildI1(kind,custom){
 
 function modeName(){const p=$("proto").value;return p==="wg"?"WireGuard для Cloudflare WARP":"AmneziaWG "+p+" · профиль WARP";}
 const PRESETS={
- Android:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"4,40,70",junkMobile:"3,40,70",i1Type:"quic",hint:"Android: AWG 3.1, MTU 1280, Keepalive 25; пакеты зависят от типа сети."},
- iOS:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"4,40,70",junkMobile:"3,40,70",i1Type:"quic",hint:"iPhone / iPad: AWG 3.1, MTU 1280, Keepalive 25; пакеты зависят от типа сети."},
+ Android:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"Android: AWG 3.1, MTU 1280, Keepalive 25, Jc 10."},
+ iOS:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"iPhone / iPad: AWG 3.1, MTU 1280, Keepalive 25, Jc 10."},
  Windows:{proto:"3.1",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"Windows: AWG 3.1, MTU 1420, Keepalive 25, Jc 10."},
  macOS:{proto:"3.1",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"macOS: AWG 3.1, MTU 1420, Keepalive 25, Jc 10."},
  Linux:{proto:"2.0",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"Linux: AWG 2.0, MTU 1420, Keepalive 25, Jc 10."}
@@ -1169,7 +1169,7 @@ status();
  if(!ctx){canvas.hidden=true;return;}
  let width=0,height=0,dpr=1,last=0,frameId=0;
  const random=(min,max)=>min+Math.random()*(max-min);
- const colors=["#effaff","#c3e7ff","#a9c9ff","#d7c4ff","#a6f5e2"];
+ const colors=["#ffffff","#f8fbff","#edf7ff"];
  function resize(){
   dpr=Math.min(window.devicePixelRatio||1,mobile?1:1.5);
   width=window.innerWidth;height=window.innerHeight;
@@ -1183,10 +1183,10 @@ status();
   const baseX=random(8,Math.max(9,width-8));
   return{baseX,x:baseX,y:fromTop?random(-height,height):random(-90,-18),
    size:random(mobile?5:6,mobile?10:15),speed:random(mobile?17:23,mobile?32:48),
-   sway:random(2,8),phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),
+   phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),
    spin:random(-.18,.18),alpha:random(.38,.88),color:colors[Math.floor(Math.random()*colors.length)]};
  }
- const particleCount=mobile?22:88;
+ const particleCount=mobile?22:76;
  let flakes=Array.from({length:particleCount},()=>makeFlake(true));
  function drawSparkle(f){
   const r=f.size/2;
@@ -1214,7 +1214,7 @@ status();
    const f=flakes[i];
    f.y+=f.speed*dt;
    f.phase+=dt*.72;
-   f.x=f.baseX+Math.sin(f.phase)*f.sway;
+   f.x=f.baseX;
    f.angle+=f.spin*dt;
    if(f.y>height+24)flakes[i]=makeFlake(false);
    drawSparkle(f);
