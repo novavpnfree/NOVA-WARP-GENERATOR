@@ -432,6 +432,307 @@ footer::after{
 :root[data-winter-mode=off] .winter-mid-scene,
 :root[data-winter-mode=off] .winter-bottom-scene{display:none!important}
 
+
+/* POLAR NIGHT — full Christmas identity */
+html,body{background:#020304!important;color:#f5f1e8}
+body{
+ background:
+  radial-gradient(ellipse 900px 420px at 50% -12%,#16482d55,transparent 72%),
+  radial-gradient(ellipse 580px 360px at 0% 32%,#661c2d27,transparent 76%),
+  radial-gradient(ellipse 650px 360px at 100% 62%,#174d3b29,transparent 74%),
+  #020304!important;
+}
+body::before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(circle at 7% 11%,#fff 0 1px,transparent 1.8px),
+  radial-gradient(circle at 17% 28%,#fff1d1 0 1px,transparent 1.8px),
+  radial-gradient(circle at 28% 7%,#d7efff 0 1px,transparent 2px),
+  radial-gradient(circle at 42% 19%,#fff 0 1px,transparent 1.8px),
+  radial-gradient(circle at 58% 9%,#fff 0 1px,transparent 1.8px),
+  radial-gradient(circle at 69% 31%,#ffe9bd 0 1px,transparent 1.8px),
+  radial-gradient(circle at 82% 14%,#fff 0 1px,transparent 1.8px),
+  radial-gradient(circle at 94% 38%,#d7efff 0 1px,transparent 2px);
+ opacity:.6;
+}
+.wrap{z-index:2}
+.topbar{
+ background:linear-gradient(180deg,#050607f8,#080d0af2)!important;
+ border-bottom:1px solid #c59b4c55!important;
+ box-shadow:0 8px 35px #000c,0 1px 0 #fff1 inset;
+}
+.topbar::after{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+ background:linear-gradient(90deg,transparent,#a12a3a,#d7ae58,#268456,#d7ae58,#a12a3a,transparent);
+ box-shadow:0 0 13px #caa45a55;
+}
+.brandmark{
+ background:linear-gradient(145deg,#1c7049,#0b291c 65%,#8e2536)!important;
+ border:1px solid #dbb86966;
+ box-shadow:0 0 24px #cba35728,inset 0 1px #fff7!important;
+}
+.brand-copy strong{color:#fff7e8;letter-spacing:.08em}
+.brand-copy small{color:#bcae91!important;letter-spacing:.16em}
+.nav a,.history-trigger{color:#c3bba9!important}
+.nav a.active{color:#e7c477!important;border-color:#bd8b43!important}
+.nav a:hover,.history-trigger:hover{color:#fff!important}
+#historyCount{background:#294232!important;color:#c8f1d4!important}
+.header-tag{border-color:#b99a6144!important;background:#10130f!important;color:#c9b98e!important}
+.github-link{color:#e5d5ae!important}
+.winter-garland{
+ position:relative;height:62px!important;overflow:visible;
+ filter:drop-shadow(0 4px 9px #d9b75a3b)!important;
+}
+.winter-wire{height:50px!important;overflow:visible}
+.winter-wire path{stroke:#247a4b!important;stroke-width:4!important}
+.winter-pine-rope{
+ position:absolute;left:0;top:5px;width:100%;height:55px;overflow:visible;
+ filter:drop-shadow(0 3px 5px #000b);
+}
+.winter-pine-rope path:first-child{stroke:#174c30!important;stroke-width:12!important}
+.winter-pine-rope path:last-child{stroke:#2b9259!important;stroke-width:4!important}
+.winter-bulb{
+ width:13px!important;height:18px!important;
+ box-shadow:0 0 7px 3px var(--bulb),0 0 22px 5px var(--bulb)!important;
+ border:1px solid #fff6;
+}
+.winter-floating{filter:drop-shadow(0 7px 12px #000c)!important}
+.winter-bauble{border:1px solid #fff7;box-shadow:inset -7px -8px 14px #0008,0 0 22px var(--orb)!important}
+.winter-sock{filter:drop-shadow(0 4px 8px #000b)!important}
+.hero{padding-top:24px!important}
+.hero::before{
+ border-top:2px solid #c49e5a88!important;
+ background:linear-gradient(180deg,#17332155,transparent)!important;
+ box-shadow:0 -14px 48px -18px #1b8b4d66!important;
+}
+.eyebrow{
+ border-color:#bd984a66!important;background:#11150f!important;
+ color:#f0dcae!important;box-shadow:0 0 20px #b78b3b20!important;
+}
+.eyebrow-dot{background:#5cda8c!important;box-shadow:0 0 12px #5cda8c!important}
+h1 .accent{
+ color:#e8bd65!important;
+ text-shadow:0 0 22px #d09b3b38;
+}
+h1 .blue{color:#b9e7d0!important;text-shadow:0 0 22px #48b67b35}
+.hero-copy p,.hero-point{color:#c8c1b3!important}
+.hero-point svg{
+ background:#101b13!important;border:1px solid #4d8e5c88!important;
+ color:#d6bd79!important;box-shadow:0 0 18px #28633c33!important;
+}
+.hero-art{filter:sepia(.2) saturate(.7) drop-shadow(0 0 30px #b88a3828)!important}
+.status-card,.generator-panel{
+ position:relative;
+ border:1px solid #9a7b3d66!important;
+ border-radius:18px!important;
+ background:linear-gradient(150deg,#111611f5,#090d0af8 72%)!important;
+ box-shadow:0 18px 50px #000b,inset 0 1px #fff1,0 0 24px #255b3820!important;
+}
+.status-card::before,.generator-panel::before{
+ display:block!important;left:18px;right:18px;top:-8px;height:16px;
+ background:
+  radial-gradient(circle at 7px 8px,#f6d47d 0 4px,transparent 5px) 0 0/38px 16px repeat-x,
+  radial-gradient(circle at 26px 8px,#d64c5a 0 4px,transparent 5px) 0 0/38px 16px repeat-x,
+  radial-gradient(circle at 17px 8px,#4dc17b 0 4px,transparent 5px) 0 0/38px 16px repeat-x!important;
+ filter:drop-shadow(0 0 5px #e1bb6c77)!important;
+}
+.status-card::after,.generator-panel::after{
+ content:"❄"!important;display:block!important;
+ position:absolute;right:20px;bottom:12px;
+ color:#d6bd7922!important;font-size:52px;line-height:1;pointer-events:none;
+}
+.status-head strong,h2,h3{color:#f5eddc!important}
+.status-all,.status-value{color:#82d69a!important}
+.status-row{border-bottom-color:#b79b6128!important;color:#e8dfce!important}
+.status-check{background:#1d4930!important;color:#a8f0bb!important;box-shadow:0 0 12px #46b86c55!important}
+.status-bottom{color:#b7ab91!important}
+.status-bottom button,.settings-details>summary{color:#d9bb72!important}
+.privacy-zero{color:#87d6a0!important}
+.how-step b{color:#e8dfce!important}
+.how-step i{color:#dfb967!important}
+.how-step small,.how-arrow{color:#9e9989!important}
+.step-number{
+ background:linear-gradient(145deg,#e2c47b,#987037)!important;
+ color:#19140b!important;box-shadow:0 0 0 4px #c49b4a22,0 0 18px #c49b4a44!important;
+}
+.step-title p,.tip,.profile-note,.profile-recommendation,.modal-head p,.modal-note,.preset-info,.quick-presets-head p,.preset-toast,.inline-privacy{color:#b7ad9b!important}
+.btn,.help-link{
+ border-color:#8e75464d!important;background:#141710!important;color:#e8dfce!important;
+}
+.btn:hover,.help-link:hover{border-color:#d1ad5b!important;background:#202719!important}
+.profile-card{
+ border:1px solid #85703f77!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#131a12,#0b100b)!important;color:#f4ecdb!important;
+ box-shadow:inset 0 1px #fff1,0 8px 20px #0008!important;
+}
+.profile-card:hover{border-color:#c7a454!important;box-shadow:0 0 24px #bb93412b!important}
+.profile-card.on{
+ border:1px solid #e4bd67!important;
+ background:linear-gradient(145deg,#27331e,#151b11)!important;
+ box-shadow:0 0 0 2px #e4bd6725,0 0 26px #d1a24a25,inset 0 1px #fff2!important;
+}
+.profile-icon{background:#1c2b1d!important;color:#d5b668!important}
+.profile-name{color:#f6edda!important}
+.profile-tag{background:#302b1a!important;color:#ecd18d!important}
+.profile-desc{color:#bdb4a2!important}
+.radio{border-color:#a18a56!important}
+.on .radio{border-color:#dfbd70!important;background:#dfbd70!important;color:#14110a!important}
+.profile-dynamic-badge{border-color:#9a7c3f88!important;background:#171a12!important;color:#e3c77c!important}
+.settings-summary{
+ border:1px solid #8b713d77!important;border-radius:14px!important;
+ background:linear-gradient(130deg,#151b12,#10130e)!important;
+}
+.summary-top{color:#b6a987!important}
+.summary-value{color:#f3ebd9!important}
+.quick-preset{
+ border:1px solid #7c6b4577!important;border-radius:12px!important;
+ background:#11160f!important;color:#f0e7d4!important;
+}
+.quick-preset:hover{border-color:#d2ae60!important;background:#1b2417!important}
+.quick-preset.active{
+ border-color:#e2bd6a!important;background:linear-gradient(145deg,#29331e,#171d12)!important;
+ box-shadow:0 0 0 2px #e2bd6a25,0 0 20px #b68d3d23!important;
+}
+.quick-preset small{color:#b8ad98!important}
+.experimental{border-color:#bd8e4c!important}
+.preset-dirty{color:#f0bc79!important}
+.settings-details{border-color:#8e754655!important;background:#0b0f0a!important}
+.settings-details>summary{color:#e0c274!important}
+.field label{color:#c9bea8!important}
+.field select,.field input:not([type=checkbox]),.archive-tools input,.archive-tools select,.output{
+ border:1px solid #75633c88!important;border-radius:9px!important;
+ background:#070907!important;color:#f2ead9!important;
+}
+.field select option{background:#10140d!important;color:#f2ead9!important}
+.field select:focus,.field input:focus,.archive-tools input:focus,.archive-tools select:focus{
+ border-color:#d4b365!important;box-shadow:0 0 0 3px #d4b36527!important;outline:0;
+}
+.check-row,.terms-label{color:#ddd3c0!important}
+#endpointCheckResult{color:#d7c17f!important}
+.generate-step{border-top-color:#92764066!important}
+a{color:#e4c37b!important}
+.primary{
+ border:1px solid #f0d48b!important;border-radius:13px!important;
+ background:linear-gradient(100deg,#8f2435,#c44848 44%,#a8722c)!important;
+ color:#fff7e7!important;
+ box-shadow:0 8px 26px #8b263944,inset 0 1px #fff7!important;
+ animation:holidayPulse 2.8s ease-in-out infinite!important;
+}
+@keyframes holidayPulse{50%{box-shadow:0 9px 32px #bd3e4c66,0 0 23px #ddb85a3b,inset 0 1px #fff8}}
+.primary:hover{filter:brightness(1.12)!important;transform:translateY(-2px)}
+.primary::after{background:linear-gradient(90deg,transparent,#fff9,transparent)!important}
+.msg{border-color:#8a754855!important;background:#11170f!important;color:#e9e0cd!important}
+.msg.error{border-color:#a84550!important;background:#2b1117!important;color:#ffd5d8!important}
+.msg.ok{border-color:#36784d!important;background:#102317!important;color:#c4efcd!important}
+.result{border-color:#9c814b!important;background:linear-gradient(145deg,#121a11,#080c08)!important}
+.security-notice{border-color:#397c4e!important;background:#102317!important}
+.security-notice strong{color:#ace3b7!important}
+.security-notice p{color:#d0e6d0!important}
+.import-box{border-color:#88704477!important}
+.import-tab{color:#b9ad98!important}
+.import-tab.active{border-color:#c4a35c!important;background:#242817!important;color:#fff1d0!important}
+.conf-highlight{background:#030403!important;color:#f1ebdd!important}
+.conf-section{color:#92cbb0!important}
+.conf-key{color:#d8ba78!important}
+.conf-private{color:#f1a87f!important}
+.output{background:#030403!important;color:#f2ead9!important}
+.history-item,.archive-entry{border-color:#88704477!important;background:#11160f!important;color:#f1eadb!important}
+.history-item:hover,.archive-entry:hover{border-color:#d4b15e!important;background:#1a2115!important}
+.history-item small,.archive-entry small{color:#b5aa96!important}
+.history-empty,.archive-empty{border-color:#776543!important;color:#bdb29f!important}
+.faq-item{border-bottom-color:#7d683a55!important}
+.faq-item summary{color:#f0e5ce!important}
+.faq-item p{color:#bcb19e!important}
+.nova-modal-backdrop{background:#000e!important;backdrop-filter:blur(8px)}
+.nova-modal-card{border:1px solid #a0854d!important;background:#0b0e09!important;color:#f3ead7!important;box-shadow:0 25px 90px #000e!important}
+.modal-close{border-color:#8d7546!important;color:#f4ead6!important}
+.comparison-table th,.comparison-table td{border-bottom-color:#7d683a66!important}
+footer{
+ position:relative;isolation:isolate;overflow:hidden;
+ padding:34px 0 38px!important;
+ border-top:1px solid #c5a15866!important;
+ background:linear-gradient(180deg,#080b07,#020302)!important;
+ color:#c9b98f!important;
+}
+footer::before{
+ content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:20px;
+ background:
+  radial-gradient(circle at 7px 11px,#f0cf79 0 4px,transparent 5px) 0 0/48px 20px repeat-x,
+  radial-gradient(circle at 31px 11px,#cc4756 0 4px,transparent 5px) 0 0/48px 20px repeat-x,
+  linear-gradient(180deg,#1c6a40 0 5px,transparent 6px);
+ filter:drop-shadow(0 0 7px #d4a84c66);
+}
+footer::after{
+ content:"❄  ✦  ❄  ✧  ❄  ✦  ❄";
+ display:block;margin:14px auto 0;color:#d6bf7d;
+ font-size:19px;letter-spacing:12px;text-shadow:0 0 16px #d8b45d77;
+}
+.winter-mid-scene{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-height:250px;margin:10px auto 24px;padding:12px 18px 14px;overflow:hidden;
+ border-top:1px solid #b8944d66;border-bottom:1px solid #b8944d66;
+ background:
+  radial-gradient(ellipse 60% 100% at 50% 100%,#123d2855,transparent 75%),
+  linear-gradient(180deg,#070a07,#0b100b 55%,#030403);
+ box-shadow:inset 0 1px #fff1,0 0 40px #1c6a3c18;
+}
+.winter-mid-scene::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 10% 18%,#fff 0 1px,transparent 2px),radial-gradient(circle at 23% 42%,#fff 0 1px,transparent 2px),radial-gradient(circle at 81% 17%,#fff 0 1px,transparent 2px),radial-gradient(circle at 91% 52%,#fff 0 1px,transparent 2px);
+}
+.winter-scene-heading{
+ position:relative;z-index:2;display:flex;align-items:center;gap:13px;
+ color:#e6c579;font-size:11px;font-weight:800;letter-spacing:.34em;
+ text-shadow:0 0 16px #d2aa5b66;
+}
+.winter-scene-heading span{color:#d8505d;font-size:18px}
+.winter-mid-art{position:relative;z-index:1;width:min(100%,1080px);height:auto;max-height:190px;overflow:visible}
+.winter-scene-caption{position:relative;z-index:2;margin-top:-2px;text-align:center}
+.winter-scene-caption strong{display:block;color:#f5e5bd;font-family:Georgia,serif;font-size:clamp(16px,2.5vw,23px);font-weight:500;letter-spacing:.05em}
+.winter-scene-caption span{display:block;margin-top:3px;color:#85bf91;font-size:9px;font-weight:800;letter-spacing:.25em}
+.winter-bottom-scene{
+ position:relative;isolation:isolate;display:grid;place-items:center;
+ min-height:280px;margin:28px 0 0;padding:12px 0 0;overflow:hidden;
+ border-top:1px solid #b9934e88;border-radius:18px 18px 0 0;
+ background:#020403!important;
+ box-shadow:0 -18px 55px #1a5f371f;
+}
+.winter-bottom-scene::before{
+ content:"";position:absolute;z-index:-1;inset:0;
+ background:
+  radial-gradient(ellipse 70% 75% at 50% 0%,#153d2766,transparent 75%),
+  radial-gradient(circle at 10% 24%,#fff 0 1px,transparent 2px),
+  radial-gradient(circle at 90% 17%,#fff 0 1px,transparent 2px);
+}
+.winter-bottom-scene svg{position:absolute;inset:auto 0 0;width:100%;height:100%;z-index:0}
+.winter-bottom-title{
+ position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;
+ margin-top:20px;text-align:center;color:#e7c67e;text-shadow:0 0 20px #c79a4444;
+}
+.winter-bottom-title>span{color:#ce4757;font-size:22px}
+.winter-bottom-title strong{font-family:Georgia,serif;font-size:clamp(20px,4vw,34px);font-weight:500;letter-spacing:.19em}
+.winter-bottom-title small{color:#b5c59a;font-size:10px;letter-spacing:.12em}
+.winter-mid-scene,.winter-bottom-scene{display:block}
+#holidaySnow{opacity:1!important;z-index:1}
+.winter-pine-rope{pointer-events:none}
+@media(max-width:760px){
+ .winter-garland{height:54px!important}
+ .winter-pine-rope{height:48px}
+ .winter-floating{display:block!important;opacity:.85}
+ .winter-mid-scene{min-height:205px;margin:6px auto 16px;padding:10px 6px}
+ .winter-mid-art{max-height:142px}
+ .winter-scene-heading{font-size:9px;letter-spacing:.2em}
+ .winter-scene-caption strong{font-size:15px}
+ .winter-bottom-scene{min-height:205px;margin-top:20px}
+ .winter-bottom-title{margin-top:15px}
+ .winter-bottom-title strong{letter-spacing:.1em}
+ .winter-bottom-title small{font-size:8px}
+ .status-card,.generator-panel{border-color:#98763e88!important}
+}
+:root[data-winter-mode=off] .winter-pine-rope{opacity:0}
+:root[data-winter-mode=off] .winter-mid-scene,
+:root[data-winter-mode=off] .winter-bottom-scene{display:none!important}
+
 </style>
 </head>
 <body>
@@ -450,7 +751,7 @@ footer::after{
  </div>
 </header>
 <canvas id="holidaySnow" aria-hidden="true"></canvas>
-<div class="winter-garland" aria-hidden="true"><svg class="winter-wire" viewBox="0 0 1600 40" preserveAspectRatio="none"><path d="M53 10 L121 16 L190 21 L258 22 L326 19 L395 14 L463 7 L532 2 L600 -2 L668 -1 L737 2 L805 9 L873 15 L942 20 L1010 22 L1078 20 L1147 15 L1215 9 L1284 3 L1352 -1 L1420 -2 L1489 1 L1557 7"/></svg><div class="winter-bulbs" id="winterBulbs"></div></div>
+<div class="winter-garland" aria-hidden="true"><svg class="winter-wire" viewBox="0 0 1600 40" preserveAspectRatio="none"><path d="M53 10 L121 16 L190 21 L258 22 L326 19 L395 14 L463 7 L532 2 L600 -2 L668 -1 L737 2 L805 9 L873 15 L942 20 L1010 22 L1078 20 L1147 15 L1215 9 L1284 3 L1352 -1 L1420 -2 L1489 1 L1557 7"/></svg><svg class="winter-pine-rope" viewBox="0 0 1600 58" preserveAspectRatio="none"><path d="M0 24 Q70 7 140 23 T280 23 T420 23 T560 23 T700 23 T840 23 T980 23 T1120 23 T1260 23 T1400 23 T1600 23" fill="none" stroke="#1d704d" stroke-width="10" stroke-linecap="round"/><path d="M28 22l-18-12m18 12L8 34m70-11L58 9m20 14L59 36m70-13-18-12m18 12-20 14m70-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13" fill="none" stroke="#319567" stroke-width="4" stroke-linecap="round"/></svg><div class="winter-bulbs" id="winterBulbs"></div></div>
 <div class="winter-floating" aria-hidden="true"><div class="winter-sock" style="--left:6px;--top:60px;--swing:5.2s">
   <svg viewBox="0 0 64 86"><defs><linearGradient id="sockRed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9a9f"/><stop offset=".48" stop-color="#e83e64"/><stop offset="1" stop-color="#8f183e"/></linearGradient></defs><path d="M17 15h30v36c0 8 4 12 11 17 8 8 3 18-8 18-8 0-14-7-21-10-8-4-12-8-12-17V15Z" fill="url(#sockRed)" stroke="#ffc6d0" stroke-opacity=".6"/><path d="M14 9h36v17H14z" rx="5" fill="#f7f4ea"/><path d="M14 20h36" stroke="#d7e7ff" stroke-width="3"/><path d="M32 34c2 7 5 10 12 12-7 2-10 5-12 12-2-7-5-10-12-12 7-2 10-5 12-12Z" fill="#fff1c7"/><path d="M22 65q12 8 25 0" stroke="#ffd0d9" stroke-width="2" fill="none" opacity=".65"/></svg>
  </div><div class="winter-sock" style="--left:calc(100% - 66px);--top:80px;--swing:6.1s">
@@ -478,11 +779,47 @@ footer::after{
    <div class="status-bottom"><span id="statusChecked">Проверка при открытии</span><button type="button" id="refreshStatus">Обновить ↻</button></div><div class="privacy-zero">LOCAL-KEY FLOW · ПРИВАТНЫЙ КЛЮЧ НЕ ПОКИДАЕТ УСТРОЙСТВО</div>
   </aside><div class="how-it-works"><div class="how-step"><i>01</i><b>Ключи создаются локально</b><small>WebCrypto в браузере</small></div><span class="how-arrow">→</span><div class="how-step"><i>02</i><b>Регистрируется публичный ключ</b><small>Через NOVA Worker</small></div><span class="how-arrow">→</span><div class="how-step"><i>03</i><b>Файл собирается у вас</b><small>Приватный ключ остаётся локально</small></div></div>
  </section>
- <div class="winter-mid-scene" aria-hidden="true">
-  <div class="winter-mid-lights"><span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span><span>❄</span><span>✧</span></div>
-  <span class="winter-mid-label">MERRY WINTER · NOVA</span>
-  <div class="winter-mid-lights"><span>❄</span><span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span><span>❄</span></div>
- </div>
+ <section class="winter-mid-scene" aria-label="Новогодняя зимняя сцена">
+  <div class="winter-scene-heading"><span>✦</span> MERRY CHRISTMAS <span>✦</span></div>
+  <svg class="winter-mid-art" viewBox="0 0 1200 220" role="img" aria-label="Заснеженный лес, рождественская ёлка и подарки">
+   <defs>
+    <linearGradient id="midTree" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#47b77b"/><stop offset="1" stop-color="#0d553b"/></linearGradient>
+    <linearGradient id="midSnow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8ffff"/><stop offset="1" stop-color="#9bcde8"/></linearGradient>
+    <linearGradient id="midGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b2"/><stop offset="1" stop-color="#d49a39"/></linearGradient>
+    <filter id="midGlow"><feGaussianBlur stdDeviation="5"/></filter>
+   </defs>
+   <path d="M0 166 Q140 130 265 163 T520 160 T800 165 T1200 150V220H0Z" fill="#142e3a"/>
+   <path d="M0 190 Q190 150 370 187T760 184T1200 178V220H0Z" fill="#e7f5fa" opacity=".88"/>
+   <path d="M0 38 Q110 78 220 39T440 40T660 38T880 40T1100 39T1200 40" fill="none" stroke="#276d4c" stroke-width="8" stroke-linecap="round"/>
+   <path d="M0 38 Q110 78 220 39T440 40T660 38T880 40T1100 39T1200 40" fill="none" stroke="#48a66c" stroke-width="3" stroke-linecap="round"/>
+   <g fill="#f3cb78" stroke="#fff0bf" stroke-width="1.5">
+    <circle cx="65" cy="50" r="6"/><circle cx="164" cy="58" r="6"/><circle cx="270" cy="49" r="6"/><circle cx="376" cy="45" r="6"/>
+    <circle cx="493" cy="42" r="6"/><circle cx="610" cy="40" r="6"/><circle cx="730" cy="41" r="6"/><circle cx="845" cy="42" r="6"/>
+    <circle cx="960" cy="42" r="6"/><circle cx="1070" cy="42" r="6"/><circle cx="1170" cy="42" r="6"/>
+   </g>
+   <g fill="#ed6976"><circle cx="215" cy="43" r="7"/><circle cx="550" cy="41" r="7"/><circle cx="905" cy="42" r="7"/></g>
+   <g fill="#70d3a0"><circle cx="322" cy="46" r="7"/><circle cx="785" cy="41" r="7"/><circle cx="1122" cy="42" r="7"/></g>
+   <g fill="#123e35">
+    <path d="M78 172 115 77l37 95Z"/><path d="M56 181 115 111l59 70Z"/><path d="M1030 178 1070 82l40 96Z"/><path d="M1004 184 1070 117l66 67Z"/>
+    <path d="M920 181 949 113l29 68Z"/><path d="M895 187 949 140l54 47Z"/>
+   </g>
+   <g fill="#d8f1e4"><path d="m115 77 10 34-10-8-10 8Z"/><path d="m1070 82 10 34-10-8-10 8Z"/><path d="m949 113 8 25-8-6-8 6Z"/></g>
+   <g transform="translate(600 18)">
+    <circle cx="0" cy="34" r="42" fill="#ffd36f" opacity=".18" filter="url(#midGlow)"/>
+    <path d="M0 0 15 24 9 22 29 52 19 48 48 86H-48L-19 48-29 52-9 22-15 24Z" fill="url(#midTree)" stroke="#72d9a3" stroke-width="2"/>
+    <path d="M-9 85H9V108H-9Z" fill="#8a563c"/>
+    <path d="M-32 44Q-5 61 30 44M-40 66Q0 82 40 66" fill="none" stroke="#d6f6e6" stroke-width="4" stroke-linecap="round"/>
+    <path d="M0 -10 5 2 18 3 8 12 11 25 0 18-11 25-8 12-18 3-5 2Z" fill="url(#midGold)" stroke="#fff0be" stroke-width="1.5"/>
+    <path d="M-15 34Q0 46 16 34M-25 56Q0 72 26 56" fill="none" stroke="#f2c66f" stroke-width="2"/>
+    <g fill="#ed6976" stroke="#ffe4c0" stroke-width="1.2"><circle cx="-16" cy="39" r="4"/><circle cx="17" cy="50" r="4"/><circle cx="-4" cy="68" r="4"/></g>
+    <g fill="#ffe29a"><circle cx="9" cy="34" r="3"/><circle cx="-19" cy="58" r="3"/><circle cx="8" cy="77" r="3"/></g>
+   </g>
+   <g transform="translate(470 148)"><rect x="-28" y="-25" width="56" height="44" rx="4" fill="#a83745"/><path d="M0 -25V19M-28 -7H28" stroke="#f4cf83" stroke-width="7"/><path d="M0 -25C-29 -50-39 -22-12 -14M0 -25C29 -50 39 -22 12 -14" fill="none" stroke="#f4cf83" stroke-width="6" stroke-linecap="round"/></g>
+   <g transform="translate(710 154)"><rect x="-34" y="-30" width="68" height="49" rx="4" fill="#176344"/><path d="M0 -30V19M-34 -9H34" stroke="#f4cf83" stroke-width="7"/><path d="M0 -30C-30 -57-44 -27-12 -18M0 -30C30 -57 44 -27 12 -18" fill="none" stroke="#f4cf83" stroke-width="6" stroke-linecap="round"/></g>
+   <g fill="#fff" opacity=".85"><circle cx="260" cy="104" r="2"/><circle cx="340" cy="83" r="3"/><circle cx="415" cy="124" r="2"/><circle cx="815" cy="112" r="3"/><circle cx="890" cy="82" r="2"/><circle cx="990" cy="126" r="2"/><circle cx="182" cy="142" r="2"/><circle cx="742" cy="91" r="2"/></g>
+  </svg>
+  <div class="winter-scene-caption"><strong>Пусть зима будет волшебной</strong><span>❄ NOVA WARP · WINTER EDITION ❄</span></div>
+ </section>
  <main>
   <section class="generator-panel" id="gen">
    <div class="section-head"><div class="step-title"><span class="step-number">1</span><div><h2>Выбери профиль</h2><p>Выбери формат, который поддерживает твой клиент.</p></div></div><div class="head-actions"><a class="help-link" href="#faq">ⓘ Как выбрать?</a><button class="help-link" type="button" id="compareProfiles">Сравнить профили</button></div></div>
@@ -591,13 +928,39 @@ footer::after{
  </main>
  <div class="nova-modal" id="compareModal" hidden><div class="nova-modal-backdrop" data-close-modal></div><section class="nova-modal-card" role="dialog" aria-modal="true" aria-labelledby="compareTitle"><div class="modal-head"><div><h2 id="compareTitle">Сравнение профилей</h2><p>Совместимость зависит от установленной версии клиента.</p></div><button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button></div><div class="comparison-scroll"><table class="comparison-table"><thead><tr><th>Профиль</th><th>Доп. поля</th><th>Совместимые клиенты</th><th>Jc / I1</th><th>Накладные расходы</th><th>Использование</th></tr></thead><tbody><tr><th>AWG 1.0</th><td>Базовый набор AWG</td><td>Старые сборки AmneziaWG, явно поддерживающие 1.0</td><td>Зависит от сборки</td><td>Зависят от параметров</td><td>Старые установки</td></tr><tr><th>Legacy 1.5</th><td>Наследуемый формат</td><td>AmneziaWG-сборки с явной поддержкой Legacy 1.5</td><td>Зависит от клиента</td><td>Зависят от параметров</td><td>Старая конфигурация</td></tr><tr><th>AWG 2.0</th><td>S / J / H / I</td><td>AmneziaWG 2.0; AmneziaVPN — только если это указано в версии приложения</td><td>Если поддерживается</td><td>Выше базового WG</td><td>AWG 2.0</td></tr><tr><th>AWG 3.0</th><td>Расширенные AWG поля</td><td>Сборки AmneziaWG с явной поддержкой 3.0</td><td>Если поддерживается</td><td>Зависят от набора полей</td><td>Новые AWG клиенты</td></tr><tr><th>AWG 3.1</th><td>Расширенные поля и тайминги</td><td>AmneziaWG 3.1; AmneziaVPN — только при явной поддержке этой версии</td><td>Если поддерживается</td><td>Могут быть выше</td><td>Совместимые клиенты 3.1</td></tr><tr><th>WireGuard</th><td>Без AWG расширений</td><td>Официальные клиенты WireGuard</td><td>Нет</td><td>Базовые</td><td>Стандартный WG</td></tr></tbody></table></div><p class="modal-note">Cloudflare WARP выдаёт стандартный WireGuard peer. Наличие AWG-полей в файле не означает, что сервер Cloudflare согласовал или поддерживает их.</p><p class="modal-note">Не уверены в выборе? Для актуальных клиентов выбирайте версию, которую явно поддерживает установленный клиент; для обычного WireGuard — WireGuard.</p></section></div>
  <div class="nova-modal" id="archiveModal" hidden><div class="nova-modal-backdrop" data-close-modal></div><section class="nova-modal-card archive-modal-card" role="dialog" aria-modal="true" aria-labelledby="archiveTitle"><div class="modal-head"><div><h2 id="archiveTitle">Архив профилей <span id="archiveModalCount">0 / 10</span></h2><p>Архив хранит параметры, а не ключи. Приватные ключи не синхронизируются между устройствами.</p></div><button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button></div><div class="archive-tools"><input id="archiveSearch" type="search" placeholder="Поиск по устройству или профилю"><select id="archiveDeviceFilter"><option value="">Все устройства</option><option>Android</option><option>iOS</option><option>Windows</option><option>macOS</option><option>Linux</option></select></div><div class="archive-list" id="archiveList"></div><div class="actions"><button class="btn" type="button" id="exportArchive">Экспортировать JSON</button><button class="btn" type="button" id="importArchive">Импортировать JSON</button><button class="btn" type="button" id="clearArchiveModal">Очистить архив</button></div><p class="modal-note" id="archiveLimitNote">Лимит архива — 10 записей. Файлы конфигураций и приватные ключи не хранятся.</p><input type="file" id="archiveFileInput" accept="application/json,.json" hidden></section></div>
- <div class="winter-bottom-scene" aria-hidden="true">
+ <section class="winter-bottom-scene" aria-label="Праздничная новогодняя деревня">
  <div class="winter-bottom-sky"></div>
- <span class="winter-bottom-tree">🎄</span>
- <div class="winter-bottom-center"><strong>Winter Wonderland</strong><small>❄  NOVA WARP CONFIG STUDIO  ❄</small></div>
- <span class="winter-bottom-gifts">🎁 ✨ 🎁</span>
- <div class="winter-bottom-snowbank"></div>
-</div>
+ <svg viewBox="0 0 1200 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+   <linearGradient id="villageNight" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#07101d"/><stop offset="1" stop-color="#172d42"/></linearGradient>
+   <linearGradient id="cabinLight" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8cd7a"/><stop offset="1" stop-color="#bd643c"/></linearGradient>
+  </defs>
+  <path d="M0 192Q160 128 310 184T620 183T930 170T1200 185V250H0Z" fill="#d9eef7"/>
+  <path d="M0 211Q220 170 420 215T830 210T1200 205V250H0Z" fill="#f8fcff"/>
+  <g fill="#0e4534" stroke="#2a7755" stroke-width="2">
+   <path d="M28 205 75 88l47 117Z"/><path d="M0 210 75 133l76 77Z"/><path d="M150 206 190 105l40 101Z"/>
+   <path d="M960 204 1010 75l50 129Z"/><path d="M930 211 1010 126l80 85Z"/><path d="M1080 207 1125 104l45 103Z"/>
+   <path d="M830 205 865 120l35 85Z"/>
+  </g>
+  <g fill="#eefaff"><path d="m75 88 13 36-13-10-13 10Z"/><path d="m190 105 11 29-11-8-11 8Z"/><path d="m1010 75 14 39-14-10-14 10Z"/><path d="m1125 104 12 31-12-9-12 9Z"/></g>
+  <g transform="translate(590 72)">
+   <path d="M-145 137V46L0-42 145 46V137Z" fill="#684737" stroke="#d8ad77" stroke-width="4"/>
+   <path d="M-165 48 0-55 165 48 146 58 0-31-146 58Z" fill="#9d4145" stroke="#e6b17b" stroke-width="4"/>
+   <path d="M-42 137V70Q0 30 42 70V137Z" fill="#2d1c1c" stroke="#d7b077" stroke-width="4"/>
+   <path d="M-112 67H-70V105H-112Z M70 67H112V105H70Z" fill="url(#cabinLight)" stroke="#f5d9a0" stroke-width="4"/>
+   <path d="M-91 67V105M-112 86H-70M91 67V105M70 86H112" stroke="#70412e" stroke-width="4"/>
+   <path d="M-18 -43 0-82 18-43" fill="#b8d8e6" stroke="#e7f5fa" stroke-width="4"/>
+   <path d="M-20 -52Q-2 -58 15 -52" fill="none" stroke="#fff" stroke-width="5"/>
+   <path d="M-145 47Q0 22 145 47" fill="none" stroke="#f3f9fc" stroke-width="7"/>
+   <g fill="#f8d27e"><circle cx="-128" cy="51" r="4"/><circle cx="-90" cy="43" r="4"/><circle cx="-45" cy="39" r="4"/><circle cx="0" cy="36" r="4"/><circle cx="45" cy="39" r="4"/><circle cx="90" cy="43" r="4"/><circle cx="128" cy="51" r="4"/></g>
+  </g>
+  <g fill="#f3d58e"><circle cx="280" cy="70" r="2"/><circle cx="388" cy="43" r="3"/><circle cx="765" cy="44" r="2"/><circle cx="865" cy="76" r="3"/><circle cx="1080" cy="34" r="2"/></g>
+  <g fill="#fff" opacity=".9"><circle cx="180" cy="36" r="2"/><circle cx="315" cy="115" r="2"/><circle cx="455" cy="30" r="2"/><circle cx="730" cy="88" r="2"/><circle cx="940" cy="32" r="2"/></g>
+  <g transform="translate(340 179)"><rect x="-24" y="-24" width="48" height="37" rx="3" fill="#a83d4c"/><path d="M0-24V13M-24-8H24" stroke="#f5cf82" stroke-width="6"/></g>
+  <g transform="translate(850 184)"><rect x="-28" y="-27" width="56" height="40" rx="3" fill="#176347"/><path d="M0-27V13M-28-8H28" stroke="#f5cf82" stroke-width="6"/></g>
+ </svg>
+ <div class="winter-bottom-title"><span>✦</span><strong>WINTER WONDERLAND</strong><span>✦</span><small>С теплом и заботой · NOVA WARP CONFIG STUDIO</small></div>
+</section>
 <footer>© NOVA WARP CONFIG STUDIO · Независимый проект, не связанный с Cloudflare.</footer>
 </div>
 <script>
@@ -1649,13 +2012,13 @@ function wireNovaExtensions(){
 
  // Winter theme preferences: always respect the OS reduced-motion preference.
  const winterControls=[$("winterMode"),$("winterModeMobile")].filter(Boolean);
- let winterMode="auto";
- try{winterMode=localStorage.getItem("nova_winter_mode")||"auto";}catch(_){}
+ let winterMode="on";
+ try{winterMode=localStorage.getItem("nova_winter_mode_2026")||"on";}catch(_){}
  winterControls.forEach(select=>{
   select.value=winterMode;
   select.addEventListener("change",()=>{
    winterMode=select.value;
-   try{localStorage.setItem("nova_winter_mode",winterMode);}catch(_){}
+   try{localStorage.setItem("nova_winter_mode_2026",winterMode);}catch(_){}
    winterControls.forEach(other=>{other.value=winterMode;});
    document.documentElement.dataset.winterMode=winterMode;
    window.dispatchEvent(new CustomEvent("nova-winter-mode",{detail:winterMode}));
@@ -1689,8 +2052,8 @@ status();
 (()=>{
  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const mobile=window.matchMedia("(max-width:760px), (pointer:coarse)").matches;
- let winterMode="auto";
- try{winterMode=localStorage.getItem("nova_winter_mode")||document.documentElement.dataset.winterMode||"auto";}catch(_){}
+ let winterMode="on";
+ try{winterMode=localStorage.getItem("nova_winter_mode_2026")||document.documentElement.dataset.winterMode||"on";}catch(_){}
  document.documentElement.dataset.winterMode=winterMode;
  const animationAllowed=()=>!reduced&&winterMode!=="off";
  const bulbColors=["#ff6484","#6fd4ff","#79e8bd","#c39aff","#ffd17a"];
@@ -1726,28 +2089,42 @@ status();
  function makeFlake(fromTop){
   const baseX=random(8,Math.max(9,width-8));
   return{baseX,x:baseX,y:fromTop?random(-height,height):random(-90,-18),
-   size:random(mobile?5:6,mobile?10:15),speed:random(mobile?17:23,mobile?32:48),
+   size:random(mobile?4:4.5,mobile?7:9),speed:random(mobile?18:22,mobile?34:43),
    phase:random(0,Math.PI*2),angle:random(0,Math.PI*2),
    spin:random(-.18,.18),alpha:random(.38,.88),color:colors[Math.floor(Math.random()*colors.length)]};
  }
- const particleCount=mobile?22:76;
+ const particleCount=mobile?30:104;
  let flakes=Array.from({length:particleCount},()=>makeFlake(true));
  function drawSparkle(f){
   const r=f.size/2;
-  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);
+  ctx.save();
+  ctx.translate(f.x,f.y);
+  ctx.rotate(f.angle);
   ctx.globalAlpha=f.alpha;
-  ctx.fillStyle=f.color;
+  ctx.strokeStyle=f.color;
+  ctx.lineWidth=Math.max(1,f.size*.13);
+  ctx.lineCap="round";
+  ctx.shadowColor=f.color;
+  ctx.shadowBlur=f.size*.7;
   ctx.beginPath();
-  ctx.moveTo(0,-r);
-  ctx.bezierCurveTo(r*.11,-r*.34,r*.34,-r*.11,r,0);
-  ctx.bezierCurveTo(r*.34,r*.11,r*.11,r*.34,0,r);
-  ctx.bezierCurveTo(-r*.11,r*.34,-r*.34,r*.11,-r,0);
-  ctx.bezierCurveTo(-r*.34,-r*.11,-r*.11,-r*.34,0,-r);
-  ctx.closePath();ctx.fill();
-  ctx.globalAlpha=f.alpha*.5;ctx.fillStyle="#ffffff";
-  ctx.beginPath();ctx.ellipse(-r*.16,-r*.22,r*.12,r*.28,-.5,0,Math.PI*2);ctx.fill();
+  for(let arm=0;arm<6;arm++){
+   const a=arm*Math.PI/3;
+   const x=Math.cos(a)*r,y=Math.sin(a)*r;
+   ctx.moveTo(0,0);ctx.lineTo(x,y);
+   const bx=Math.cos(a)*r*.58,by=Math.sin(a)*r*.58;
+   for(const side of [-1,1]){
+    const ba=a+side*.72;
+    ctx.moveTo(bx,by);
+    ctx.lineTo(bx-Math.cos(ba)*r*.28,by-Math.sin(ba)*r*.28);
+   }
+  }
+  ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle="#fff";
+  ctx.beginPath();ctx.arc(0,0,Math.max(.8,r*.12),0,Math.PI*2);ctx.fill();
   ctx.restore();
  }
+
  function animate(now){
   if(!animationAllowed()){
    ctx.clearRect(0,0,width,height);
@@ -1783,7 +2160,7 @@ status();
  }
  startSnow();
  window.addEventListener("nova-winter-mode",event=>{
-  winterMode=event.detail||"auto";
+  winterMode=event.detail||"on";
   if(animationAllowed())startSnow();else stopSnow();
  });
  window.addEventListener("pagehide",()=>stopSnow(),{once:true});
