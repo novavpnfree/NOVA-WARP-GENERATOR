@@ -1075,8 +1075,15 @@ footer::after{
      <button class="quick-preset" type="button" data-quick-preset="mobile"><strong>Мобильный / Экономия батареи</strong><small>Keepalive 40 · MTU 1280</small></button>
      <button class="quick-preset" type="button" data-quick-preset="home"><strong>Домашняя сеть / Весь трафик</strong><small>LAN bypass · приватные подсети</small></button>
      <button class="quick-preset experimental" type="button" data-quick-preset="awg"><strong>AWG / Совместимость</strong><small>Клиент должен поддерживать AWG 3.1</small></button>
+     <button class="quick-preset" type="button" data-quick-preset="ai-geohide"><strong>ИИ / GeoHide DNS</strong><small>ChatGPT · Claude · Gemini · Grok*</small></button>
+     <button class="quick-preset" type="button" data-quick-preset="wireguard"><strong>Чистый WireGuard</strong><small>Стандартный профиль · широкая совместимость</small></button>
+     <button class="quick-preset" type="button" data-quick-preset="quad9"><strong>Quad9 DNS</strong><small>Альтернативный публичный DNS</small></button>
+     <button class="quick-preset" type="button" data-quick-preset="adguard"><strong>AdGuard DNS</strong><small>DNS-фильтрация рекламы и трекеров</small></button>
+     <button class="quick-preset" type="button" data-quick-preset="dualstack"><strong>IPv4 + IPv6</strong><small>Cloudflare DNS · двойной стек</small></button>
+     <button class="quick-preset" type="button" data-quick-preset="comss"><strong>Comss DNS</strong><small>Альтернативный DNS-резолвер</small></button>
     </div>
     <div class="preset-actions"><span class="preset-toast" id="presetToast" aria-live="polite">Баланс выбран по умолчанию.</span><button class="btn" type="button" id="resetQuickPreset" hidden>Сбросить к пресету</button></div>
+    <p class="tip" id="quickPresetNote" aria-live="polite">* GeoHide меняет DNS-резолвер, но не IP-адрес и не гарантирует доступ к сервисам с региональными ограничениями.</p>
    </section>
    <details class="settings-details" id="settingsDetails" open>
     <summary>Изменить параметры</summary><div class="settings-inner"><div class="grid">
@@ -1783,16 +1790,22 @@ function updateSettingsSummary(){
 
 let activeQuickPreset="balanced",applyingQuickPreset=false;
 const QUICK_PRESETS={
- balanced:{title:"Баланс / Рекомендуемый",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false},
- gaming:{title:"Игры / Низкий пинг",proto:"3.1",mtu:"1380",keepalive:"15",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false},
- mobile:{title:"Мобильный / Экономия батареи",proto:"3.1",mtu:"1280",keepalive:"40",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false},
- home:{title:"Домашняя сеть / Весь трафик",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"lan-bypass",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:true},
- awg:{title:"AWG / Совместимость",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false}
+ balanced:{title:"Баланс / Рекомендуемый",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"Универсальный исходный профиль. Для Cloudflare WARP стандартный WireGuard остаётся самым предсказуемым вариантом."},
+ gaming:{title:"Игры / Низкий пинг",proto:"3.1",mtu:"1380",keepalive:"15",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"Умеренный MTU и короткий Keepalive. Эти значения не гарантируют меньший пинг: результат зависит от сети и сервера."},
+ mobile:{title:"Мобильный / Экономия батареи",proto:"3.1",mtu:"1280",keepalive:"40",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"MTU 1280 и более редкие keepalive-пакеты подходят как отправная точка для мобильной сети."},
+ home:{title:"Домашняя сеть / Весь трафик",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"lan-bypass",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:true,note:"Сохраняет доступ к локальным адресам роутера, принтера и NAS."},
+ awg:{title:"AWG / Совместимость",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"Дополнительные AWG-поля требуют поддержки со стороны клиента и сервера. Cloudflare WARP предоставляет стандартный WireGuard peer."},
+ "ai-geohide":{title:"ИИ / GeoHide DNS",proto:"wg",deviceMtu:true,mtu:"1280",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241",junk:"10,40,70",i1Type:"quic",lan:false,note:"GeoHide DNS выбран для сетевой диагностики ChatGPT, Claude, Gemini и Grok при сетевых ограничениях в РФ. DNS не меняет IP-адрес и не отменяет региональные правила, проверки аккаунта или ограничения самих сервисов."},
+ wireguard:{title:"Чистый WireGuard",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"",lan:false,note:"Стандартный WireGuard без дополнительных AWG-полей — лучший вариант для проверки базовой совместимости."},
+ quad9:{title:"Quad9 DNS",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10",junk:"10,40,70",i1Type:"",lan:false,note:"Подставляет публичные DNS-адреса Quad9 из списка. Это не меняет маршрут VPN и не является гарантией ускорения."},
+ adguard:{title:"AdGuard DNS",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0, ::/0",dns:"94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff",junk:"10,40,70",i1Type:"",lan:false,note:"DNS AdGuard с фильтрацией части рекламных и трекерных доменов. Фильтрация зависит от выбранного сервиса и его правил."},
+ dualstack:{title:"IPv4 + IPv6",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0, ::/0",dns:"1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001",junk:"10,40,70",i1Type:"",lan:false,note:"Включает двойной стек маршрутов и Cloudflare DNS IPv4/IPv6. Выбирай только если сеть и клиент поддерживают IPv6."},
+ comss:{title:"Comss DNS",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"83.220.169.155, 212.109.195.93",junk:"10,40,70",i1Type:"",lan:false,note:"Альтернативный DNS-резолвер Comss. Если разрешение доменов работает нестабильно, сравни с Cloudflare или DNS провайдера."}
 };
 function applyQuickPreset(id,initial){
  const preset=QUICK_PRESETS[id];if(!preset)return;
  applyingQuickPreset=true;activeQuickPreset=id;
- $("proto").value=preset.proto;$("mtu").value=id==="balanced"?(PRESETS[$("deviceType").value]||PRESETS.Android).mtu:preset.mtu;$("keepalive").value=preset.keepalive;
+ $("proto").value=preset.proto;$("mtu").value=id==="balanced"?(PRESETS[$("deviceType").value]||PRESETS.Android).mtu:preset.deviceMtu?($("net").value==="mobile"?"1280":(PRESETS[$("deviceType").value]||PRESETS.Android).mtu):preset.mtu;$("keepalive").value=preset.keepalive;
  $("junk").value=preset.junk;$("dns").value=preset.dns;$("endpointPort").value=preset.port;
  const dnsOption=Array.from($("dnsPreset").options).find(option=>option.value===preset.dns);
  if(dnsOption)$("dnsPreset").value=preset.dns;
@@ -1807,6 +1820,7 @@ function applyQuickPreset(id,initial){
  applyingQuickPreset=false;
  showPreset();afterSettingsChanged();
  $("presetToast").textContent=initial?"Рекомендуемый пресет загружен.":"Пресет «"+preset.title+"» применён. Нажмите «Создать конфиг», чтобы пересобрать файл.";
+ if($("quickPresetNote"))$("quickPresetNote").textContent=preset.note||"Пресет применён. Проверь совместимость выбранных параметров со своей сетью.";
  if(!initial)showMessage("Пресет «"+preset.title+"» применён. Нажмите «Создать конфиг», чтобы пересобрать файл.","info");
 }
 function markPresetManual(){
