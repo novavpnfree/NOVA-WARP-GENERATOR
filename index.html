@@ -1940,7 +1940,7 @@ function normalizeExcludedApplications(value){
  if(apps.length>40)throw new Error("Можно исключить не более 40 приложений.");
  const result=[],seen=new Set();
  for(const app of apps){
-  if(!/^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$/.test(app))throw new Error("Некорректное имя приложения: "+app+". Нужен Android package name, например com.example.app.");
+  if(!/^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$/.test(app))throw new Error("Некорректное имя приложения: "+app+". Нужен Android package name, например com.example.app.");
   if(!seen.has(app)){seen.add(app);result.push(app);}
  }
  return result;
