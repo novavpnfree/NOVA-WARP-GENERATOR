@@ -1104,6 +1104,82 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
  .generation-progress-track i,.generation-step{transition:none!important}
 }
 
+
+
+/* NOVA PROFILE FIX — prevent colored side borders and keep every card fully visible */
+#gen .profile-grid.nova-profile-grid{
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  overflow:visible;
+  padding:5px;
+  margin:-5px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#gen .profile-grid.nova-profile-grid > .profile-card{
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  overflow:visible;
+  border:1px solid #8fe3ff38!important;
+  animation:none!important;
+}
+#gen .profile-grid.nova-profile-grid > .profile-card[data-proto="1.0"],
+#gen .profile-grid.nova-profile-grid > .profile-card[data-proto="1.5"],
+#gen .profile-grid.nova-profile-grid > .profile-card[data-proto="2.0"],
+#gen .profile-grid.nova-profile-grid > .profile-card[data-proto="3.0"],
+#gen .profile-grid.nova-profile-grid > .profile-card[data-proto="3.1"],
+#gen .profile-grid.nova-profile-grid > .profile-card[data-proto="wg"]{
+  --a:#8fe3ff!important;
+}
+#gen .profile-grid.nova-profile-grid > .profile-card:hover{
+  border-color:#8fe3ff99!important;
+  transform:translateY(-2px)!important;
+  box-shadow:0 12px 26px #0005,0 0 14px #8fe3ff14!important;
+}
+#gen .profile-grid.nova-profile-grid > .profile-card.on{
+  border:1px solid #8fe3ff!important;
+  background:linear-gradient(145deg,#142b40,#0d1929)!important;
+  box-shadow:0 0 0 1px #8fe3ff24,0 10px 28px #8fe3ff18,inset 0 1px #ffffff18!important;
+  animation:none!important;
+}
+#gen .profile-grid.nova-profile-grid .profile-name{
+  min-width:0;
+  max-width:100%;
+}
+#gen .profile-grid.nova-profile-grid .profile-icon{
+  flex:none;
+  border:1px solid #8fe3ff38!important;
+  background:linear-gradient(145deg,#163149,#0d1a2a)!important;
+  color:#a9eaff!important;
+  box-shadow:inset 0 1px #ffffff18,0 4px 12px #0004!important;
+}
+#gen .profile-grid.nova-profile-grid .profile-icon svg{
+  display:block;
+  width:27px;
+  height:27px;
+  filter:none!important;
+}
+#gen .profile-grid.nova-profile-grid .radio{
+  z-index:2;
+}
+#gen .profile-grid.nova-profile-grid .profile-tag{
+  max-width:100%;
+  color:#bdeeff!important;
+  background:#8fe3ff12!important;
+}
+@media(max-width:1080px){
+  #gen .profile-grid.nova-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+  #gen .profile-grid.nova-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #gen .profile-grid.nova-profile-grid > .profile-card{min-width:0;padding:13px 8px!important}
+}
+@media(max-width:350px){
+  #gen .profile-grid.nova-profile-grid{grid-template-columns:minmax(0,1fr)!important}
+  #gen .profile-grid.nova-profile-grid > .profile-card{min-height:118px}
+}
+
 </style>
 </head>
 <body>
