@@ -450,6 +450,83 @@ body:before{
 @media(max-width:480px){.hero{padding-top:35px}.winter-garland{height:76px}.winter-bauble{width:20px;height:25px}.winter-sock{width:30px;height:42px}.winter-bulb{width:6px;height:8px}}
 @media(pointer:coarse){.winter-bauble,.winter-sock{animation-duration:8s}.primary,.primary:after{animation:none}}
 @media(prefers-reduced-motion:reduce){.winter-bulb,.winter-bauble:after,.winter-sparkle,.generator-panel:after,.primary,.primary:after{animation:none!important}#holidaySnow{display:none!important}}
+
+/* Pure black canvas with icy glass and crisp profile insignias */
+html,body{background:#000!important}
+body:before{
+ background:#000!important;
+ animation:none!important;
+ opacity:1;
+}
+body{background-color:#000!important}
+.wrap{background:transparent}
+.topbar{
+ background:rgba(0,0,0,.78)!important;
+ border-bottom-color:rgba(190,215,245,.18)!important;
+ backdrop-filter:blur(25px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(25px) saturate(155%)!important;
+}
+.generator-panel,.status-card{
+ background:linear-gradient(145deg,rgba(24,29,41,.82),rgba(7,10,17,.90) 58%,rgba(13,18,31,.82))!important;
+ border-color:rgba(170,195,228,.24)!important;
+ backdrop-filter:blur(30px) saturate(175%)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(175%)!important;
+}
+.generator-panel:before,.status-card:before{
+ background:linear-gradient(128deg,rgba(255,255,255,.13),transparent 31%,transparent 68%,rgba(125,165,255,.08))!important;
+}
+.profile-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.profile-card{
+ display:flex;flex-direction:column;align-items:stretch;gap:0;
+ min-height:145px;padding:17px 16px 15px;
+ border-radius:17px;
+ border-color:rgba(165,190,220,.22);
+ background:linear-gradient(145deg,rgba(21,28,40,.88),rgba(10,14,22,.94) 72%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 12px 26px rgba(0,0,0,.32);
+}
+.profile-card:before{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(125deg,rgba(255,255,255,.075),transparent 38%,transparent 72%,rgba(115,156,255,.05));
+}
+.profile-card:hover{transform:translateY(-3px);border-color:rgba(128,180,255,.52);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 16px 34px rgba(0,0,0,.45),0 0 24px rgba(67,126,255,.08)}
+.profile-card.on{
+ border-color:#468fff!important;
+ background:linear-gradient(145deg,rgba(23,47,82,.96),rgba(9,17,31,.97))!important;
+ box-shadow:0 0 0 1px rgba(83,149,255,.48),0 0 30px rgba(53,123,255,.18),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.profile-name{display:flex;align-items:center;gap:9px;padding-right:23px;font-size:15px;min-height:32px;flex-wrap:wrap}
+.profile-icon{
+ width:37px;height:37px;border-radius:11px;flex:none;
+ display:grid;place-items:center;
+ background:rgba(100,130,170,.13)!important;
+ border:1px solid rgba(160,189,227,.15);
+ color:#a9c4e8!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.profile-icon svg{width:22px;height:22px;display:block}
+.profile-icon-legacy{color:#b3c2d3!important;background:rgba(136,157,184,.13)!important}
+.profile-icon-layers{color:#49dfa4!important;background:rgba(32,190,125,.13)!important;border-color:rgba(61,224,159,.22)}
+.profile-icon-chip{color:#c2a3ff!important;background:rgba(143,103,230,.16)!important;border-color:rgba(174,140,255,.24)}
+.profile-icon-shield{color:#80baff!important;background:rgba(67,130,244,.16)!important;border-color:rgba(110,166,255,.28)}
+.profile-icon-wireguard{color:#8de4dd!important;background:rgba(53,177,165,.13)!important}
+.profile-tag{margin-left:1px;padding:3px 7px;border-radius:5px;font-size:9px;font-weight:800;letter-spacing:.055em}
+.tag-legacy{color:#aebed0;background:rgba(136,157,184,.16)}
+.tag-recommended{color:#5ee0a9;background:rgba(32,190,125,.17)}
+.tag-generation{color:#c7a9ff;background:rgba(143,103,230,.20)}
+.tag-newest{color:#fff;background:linear-gradient(100deg,#347dff,#2460d8);box-shadow:0 0 14px rgba(65,129,255,.32)}
+.tag-standard{color:#9dded9;background:rgba(53,177,165,.14)}
+.profile-desc{font-size:12px;line-height:1.55;margin-top:10px;color:#99a9bd;max-width:34ch}
+.profile-card.on .profile-desc{color:#c4d8f3}
+.profile-card .radio{right:13px;top:13px;width:18px;height:18px}
+.profile-card.on .radio{box-shadow:0 0 14px rgba(70,143,255,.45)}
+.profile-note{color:#77869a}
+.winter-floating{z-index:9}
+#holidaySnow{z-index:8}
+.topbar{z-index:30}
+@media(max-width:1080px){.profile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-card{min-height:132px;padding:13px}.profile-name{font-size:13px}.profile-icon{width:32px;height:32px}.profile-icon svg{width:19px;height:19px}.profile-desc{font-size:10px}}
+@media(max-width:380px){.profile-grid{grid-template-columns:1fr}.profile-card{min-height:105px}}
+@media(pointer:coarse){.profile-card:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -470,12 +547,7 @@ body:before{
 <canvas id="holidaySnow" aria-hidden="true"></canvas>
 <div class="winter-garland" aria-hidden="true">
  <svg class="winter-wire" viewBox="0 0 1600 75" preserveAspectRatio="none"><path d="M-20 7 C 210 92 350 4 560 34 S 900 78 1100 31 S 1400 3 1620 48"/></svg>
- <svg class="winter-pine" viewBox="0 0 1600 100" preserveAspectRatio="none" aria-hidden="true">
-  <path class="bough" d="M-20 48 C210 105 350 15 560 56 S900 102 1100 48 S1400 17 1620 62"/>
-  <path class="needle" d="M30 51l-26-20m28 23L8 75m75-37L62 17m24 22L68 66m93-31-24-26m25 30-25 25m99-34-26-20m27 23-23 25m90-21-25-25m26 29-22 23m104-13-25-24m28 27-22 26m107-24-25-23m28 27-22 25m111-12-24-25m28 29-21 24m116-32-23-22m25 26-19 26m110-19-26-23m29 28-22 24m110-19-25-22m26 26-20 24m112-17-23-25m26 29-19 25m115-31-26-22m29 26-21 26m116-17-22-23m25 27-18 26m120-21-24-24m27 28-21 24m114-20-24-22m27 26-20 25m115-14-24-24m27 28-20 25m115-29-24-22m27 26-20 25"/>
-  <path class="frost" d="M18 42q13 8 28 7m244-16q12 8 25 8m260 11q13 7 29 8m270-6q14 7 28 6m245-28q14 8 28 9m240 8q12 8 24 8"/>
-  <circle class="berry" cx="204" cy="38" r="5"/><circle class="berry" cx="218" cy="44" r="4"/><circle class="berry" cx="780" cy="57" r="5"/><circle class="berry" cx="795" cy="63" r="4"/><circle class="berry" cx="1282" cy="42" r="5"/><circle class="berry" cx="1297" cy="48" r="4"/>
- </svg>
+
  <div class="winter-bulbs" id="winterBulbs"></div>
 </div>
 <div class="winter-floating" aria-hidden="true">
@@ -536,12 +608,36 @@ body:before{
   <section class="generator-panel" id="gen">
    <div class="section-head"><div class="step-title"><span class="step-number">1</span><div><h2>Выбери профиль</h2><p>Выбери формат, который поддерживает твой клиент.</p></div></div><a class="help-link" href="#faq">ⓘ Как выбрать?</a></div>
    <div class="profile-grid">
-    <button class="profile-card" type="button" data-proto="1.0"><i class="radio"></i><span class="profile-name"><i class="profile-icon">◈</i>AWG 1.0</span><span class="profile-desc">Базовый профиль для старых клиентов.</span></button>
-    <button class="profile-card" type="button" data-proto="1.5"><i class="radio"></i><span class="profile-name"><i class="profile-icon">◈</i>Legacy 1.5</span><span class="profile-desc">Совместимость с ранними версиями.</span></button>
-    <button class="profile-card" type="button" data-proto="2.0"><i class="radio"></i><span class="profile-name"><i class="profile-icon">▱</i>AWG 2.0 <span class="profile-tag">Выбор</span></span><span class="profile-desc">Профиль для поддерживаемых клиентов.</span></button>
-    <button class="profile-card" type="button" data-proto="3.0"><i class="radio"></i><span class="profile-name"><i class="profile-icon">⌘</i>AWG 3.0</span><span class="profile-desc">Новое поколение формата профиля.</span></button>
-    <button class="profile-card" type="button" data-proto="3.1"><i class="radio"></i><span class="profile-name"><i class="profile-icon">⬡</i>AWG 3.1 <span class="profile-tag">Новый</span></span><span class="profile-desc">Требуется совместимый клиент AWG 3.1.</span></button>
-    <button class="profile-card" type="button" data-proto="wg"><i class="radio"></i><span class="profile-name"><i class="profile-icon">◇</i>WireGuard</span><span class="profile-desc">Стандартный профиль без AWG-полей.</span></button>
+    <button class="profile-card" type="button" data-proto="1.0">
+     <i class="radio"></i>
+     <span class="profile-name"><i class="profile-icon profile-icon-legacy"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><span>AWG 1.0</span><span class="profile-tag tag-legacy">LEGACY</span></span>
+     <span class="profile-desc">Базовая совместимость со старыми клиентами.</span>
+    </button>
+    <button class="profile-card" type="button" data-proto="1.5">
+     <i class="radio"></i>
+     <span class="profile-name"><i class="profile-icon profile-icon-legacy"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><span>Legacy 1.5</span><span class="profile-tag tag-legacy">LEGACY</span></span>
+     <span class="profile-desc">Профиль для совместимых ранних клиентов.</span>
+    </button>
+    <button class="profile-card" type="button" data-proto="2.0">
+     <i class="radio"></i>
+     <span class="profile-name"><i class="profile-icon profile-icon-layers"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 9 4.7-9 4.8-9-4.8L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4 12 8 4.3 8-4.3M4 16.3l8 4.2 8-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>AWG 2.0</span><span class="profile-tag tag-recommended">RECOMMENDED</span></span>
+     <span class="profile-desc">Универсальный формат для поддерживаемых клиентов.</span>
+    </button>
+    <button class="profile-card" type="button" data-proto="3.0">
+     <i class="radio"></i>
+     <span class="profile-name"><i class="profile-icon profile-icon-chip"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></i><span>AWG 3.0</span><span class="profile-tag tag-generation">NEW GEN</span></span>
+     <span class="profile-desc">Новое поколение профиля для совместимых клиентов.</span>
+    </button>
+    <button class="profile-card" type="button" data-proto="3.1">
+     <i class="radio"></i>
+     <span class="profile-name"><i class="profile-icon profile-icon-shield"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8 20 6v5.5c0 4.8-3.1 8-8 10.2-4.9-2.2-8-5.4-8-10.2V6l8-3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12.2 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>AWG 3.1</span><span class="profile-tag tag-newest">NEWEST</span></span>
+     <span class="profile-desc">Актуальный профиль. Нужен совместимый клиент AWG 3.1.</span>
+    </button>
+    <button class="profile-card" type="button" data-proto="wg">
+     <i class="radio"></i>
+     <span class="profile-name"><i class="profile-icon profile-icon-wireguard"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>WireGuard</span><span class="profile-tag tag-standard">STANDARD</span></span>
+     <span class="profile-desc">Стандартная конфигурация Cloudflare без AWG-полей.</span>
+    </button>
    </div>
    <select hidden id="proto"><option value="3.1">AWG 3.1</option><option value="3.0">AWG 3.0</option><option value="2.0">AWG 2.0</option><option value="1.5">AWG 1.5</option><option value="1.0">AWG 1.0</option><option value="wg">Обычный WireGuard</option></select>
    <p class="profile-note">Cloudflare WARP предоставляет сервер WireGuard. Параметры Jc/Jmin/Jmax относятся к дополнительной обработке пакетов AWG и не гарантируют совместимость с Cloudflare.</p>
