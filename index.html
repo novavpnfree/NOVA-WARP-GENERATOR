@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://nova-warp-generator-api.ivanbabov14.workers.dev; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#07090c">
 <meta name="description" content="NOVA WARP GENERATOR — создай конфигурацию Cloudflare WARP в несколько нажатий.">
@@ -235,7 +235,18 @@ function renderConfigPreview(){
   :"Приватный ключ скрыт в предпросмотре. Полный ключ добавляется в файл и при копировании.";
 }
 
-function preferredApi(){return DEFAULT_API;}
+// Проверяем только внутренний адрес NOVA Worker. Пользователь не вводит и не меняет его через интерфейс.
+function normalizeApi(value){
+ let url;
+ try{url=new URL(String(value||""));}catch(_){throw new Error("Внутренний адрес сервиса NOVA настроен некорректно.");}
+ if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash||(url.pathname!=="/"&&url.pathname!=="")){
+  throw new Error("Внутренний адрес сервиса NOVA не прошёл проверку.");
+ }
+ const allowed=API_LIST.some(item=>new URL(item).origin===url.origin);
+ if(!allowed)throw new Error("Неизвестный адрес сервиса NOVA.");
+ return url.origin;
+}
+function preferredApi(){return normalizeApi(DEFAULT_API);}
 // Адрес, который ответил последним. Пуст, пока рабочий не найден.
 let activeApi="";
 function getApi(){return activeApi||DEFAULT_API;}
