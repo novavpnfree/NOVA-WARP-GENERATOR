@@ -75,7 +75,7 @@ h2{margin:0;font-size:19px}h3{margin:0 0 4px;font-size:15px}.step-title p,.tip,.
 .settings-details{border:1px solid var(--line);border-radius:14px;background:#0c131d}.settings-details>summary{padding:13px 16px;cursor:pointer;color:#75aaff;font-weight:700}.settings-inner{padding:0 16px 16px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.field label{display:block;margin-bottom:6px;color:#a9bad0;font-size:12px}
 .field select,.field input:not([type=checkbox]),.archive-tools input,.archive-tools select,.output{width:100%;min-height:42px;padding:9px 11px;border:1px solid #2b3b4f;border-radius:10px;background:#090f18}
-.route-custom-field,.route-lan-field,.route-warning{grid-column:1/-1}.check-row{display:flex!important;gap:8px}.endpoint-check-btn{width:100%;margin-top:8px}#endpointCheckResult{color:#9cc5fa;font-size:12px}
+.route-custom-field,.route-lan-field,.route-warning{grid-column:1/-1}.android-app-bypass{grid-column:1/-1;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0b1420}.excluded-app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.excluded-app-option{display:flex!important;align-items:center;gap:8px;margin:0!important;padding:8px 10px;border:1px solid #2b3b4f;border-radius:9px;color:#d3e0f0!important}.excluded-app-option input{width:16px;height:16px;flex:none}.check-row{display:flex!important;gap:8px}.endpoint-check-btn{width:100%;margin-top:8px}#endpointCheckResult{color:#9cc5fa;font-size:12px}
 .generate-step{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.terms-label{display:flex;gap:8px;margin:14px 0 4px}
 .primary{position:relative;overflow:hidden;width:100%;min-height:58px;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff8b25,#ff6a1c);color:#1b0f05;font-size:18px;font-weight:800}.primary::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:20%;transform:skewX(-20deg);background:#ffffff55;animation:shine 4s infinite}@keyframes shine{0%,60%{left:-30%}100%{left:130%}}.primary:disabled{opacity:.6}
 .spinner{display:inline-block;width:16px;height:16px;margin-right:8px;border:3px solid #0004;border-top-color:#000;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px}@keyframes spin{to{transform:rotate(1turn)}}
@@ -91,7 +91,7 @@ h2{margin:0;font-size:19px}h3{margin:0 0 4px;font-size:15px}.step-title p,.tip,.
 .archive-tools{display:flex;gap:8px;margin-bottom:10px}.archive-entry-actions{display:flex;gap:6px}footer{padding:20px 0 40px;color:#62758a;text-align:center;font-size:12px}
 :root[data-winter-mode=off] :is(#holidaySnow,.winter-garland,.winter-floating){display:none!important}:root[data-winter-mode=off] :is(.status-card,.generator-panel)::before{display:none}
 @media(max-width:1100px){.hero{grid-template-columns:1fr 1fr}.status-card{grid-column:1/-1}.settings-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.topbar{position:static}.topbar-inner{flex-wrap:wrap;height:auto;gap:10px;padding:10px 0}.brand{flex:1}.nav{order:3;flex-basis:100%;min-height:36px;gap:20px}.header-tag:not(.winter-control){display:none}.hero{grid-template-columns:minmax(0,1fr)}.generator-panel{padding:18px 14px}.profile-grid,.grid,.settings-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.winter-wire{display:none}}
+@media(max-width:760px){.excluded-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{position:static}.topbar-inner{flex-wrap:wrap;height:auto;gap:10px;padding:10px 0}.brand{flex:1}.nav{order:3;flex-basis:100%;min-height:36px;gap:20px}.header-tag:not(.winter-control){display:none}.hero{grid-template-columns:minmax(0,1fr)}.generator-panel{padding:18px 14px}.profile-grid,.grid,.settings-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.winter-wire{display:none}}
 @media(max-width:480px){.profile-grid,.grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -1075,12 +1075,7 @@ footer::after{
      <button class="quick-preset" type="button" data-quick-preset="mobile"><strong>Мобильный / Экономия батареи</strong><small>Keepalive 40 · MTU 1280</small></button>
      <button class="quick-preset" type="button" data-quick-preset="home"><strong>Домашняя сеть / Весь трафик</strong><small>LAN bypass · приватные подсети</small></button>
      <button class="quick-preset experimental" type="button" data-quick-preset="awg"><strong>AWG / Совместимость</strong><small>Клиент должен поддерживать AWG 3.1</small></button>
-     <button class="quick-preset" type="button" data-quick-preset="ai-geohide"><strong>ИИ / GeoHide DNS</strong><small>ChatGPT · Claude · Gemini · Grok*</small></button>
-     <button class="quick-preset" type="button" data-quick-preset="wireguard"><strong>Чистый WireGuard</strong><small>Стандартный профиль · широкая совместимость</small></button>
-     <button class="quick-preset" type="button" data-quick-preset="quad9"><strong>Quad9 DNS</strong><small>Альтернативный публичный DNS</small></button>
-     <button class="quick-preset" type="button" data-quick-preset="adguard"><strong>AdGuard DNS</strong><small>DNS-фильтрация рекламы и трекеров</small></button>
-     <button class="quick-preset" type="button" data-quick-preset="dualstack"><strong>IPv4 + IPv6</strong><small>Cloudflare DNS · двойной стек</small></button>
-     <button class="quick-preset" type="button" data-quick-preset="comss"><strong>Comss DNS</strong><small>Альтернативный DNS-резолвер</small></button>
+     <button class="quick-preset" type="button" data-quick-preset="ai-geohide"><strong>ИИ / GeoHide DNS</strong><small>AWG 3.1 · ChatGPT · Claude · Gemini · Grok*</small></button>
     </div>
     <div class="preset-actions"><span class="preset-toast" id="presetToast" aria-live="polite">Баланс выбран по умолчанию.</span><button class="btn" type="button" id="resetQuickPreset" hidden>Сбросить к пресету</button></div>
     <p class="tip" id="quickPresetNote" aria-live="polite">* GeoHide меняет DNS-резолвер, но не IP-адрес и не гарантирует доступ к сервисам с региональными ограничениями.</p>
@@ -1096,7 +1091,33 @@ footer::after{
       <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option><option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option><option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option><option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option><option value="9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10">Quad9</option><option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard</option><option value="193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241">GeoHide</option><option value="83.220.169.155, 212.109.195.93">Comss</option>
      </select></div>
      <div class="field"><label for="dns">Свои DNS</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="77.88.8.8, 77.88.8.1"></div>
-     <div class="field"><label for="routes">Маршруты</label><select id="routes"><option value="0.0.0.0/0" selected>Весь трафик · IPv4</option><option value="0.0.0.0/0, ::/0">Весь трафик · IPv4 + IPv6</option><option value="lan-bypass">Исключить локальную сеть</option><option value="::/0">Только IPv6</option></select></div><div class="field route-custom-field"><label for="routesCustom">Свои подсети (AllowedIPs)</label><input id="routesCustom" type="text" spellcheck="false" autocomplete="off" placeholder="0.0.0.0/0, 10.10.0.0/16"><p class="tip">CIDR, разделяй подсети запятыми. При заполнении поле имеет приоритет над пресетом.</p></div><div class="field route-lan-field"><label class="check-row" for="lanBypass"><input type="checkbox" id="lanBypass"><span>Не пускать локальный трафик через туннель (LAN bypass)</span></label><p class="tip">Исключает 192.168.0.0/16, 10.0.0.0/8 и 172.16.0.0/12, чтобы роутер, принтер и NAS оставались доступны.</p></div><div class="field route-warning" id="ipv6Warning" hidden><p class="tip">IPv6 может конфликтовать с частью провайдеров. Если соединение не устанавливается — отключите IPv6.</p></div>
+     <div class="field"><label for="routes">Маршруты</label><select id="routes"><option value="0.0.0.0/0" selected>Весь трафик · IPv4</option><option value="0.0.0.0/0, ::/0">Весь трафик · IPv4 + IPv6</option><option value="lan-bypass">Исключить локальную сеть</option><option value="::/0">Только IPv6</option></select></div><div class="field route-custom-field"><label for="routesCustom">Свои подсети (AllowedIPs)</label><input id="routesCustom" type="text" spellcheck="false" autocomplete="off" placeholder="0.0.0.0/0, 10.10.0.0/16"><p class="tip">CIDR, разделяй подсети запятыми. При заполнении поле имеет приоритет над пресетом.</p></div><div class="field route-lan-field"><label class="check-row" for="lanBypass"><input type="checkbox" id="lanBypass"><span>Не пускать локальный трафик через туннель (LAN bypass)</span></label><p class="tip">Исключает 192.168.0.0/16, 10.0.0.0/8 и 172.16.0.0/12, чтобы роутер, принтер и NAS оставались доступны.</p></div>
+      <div class="field android-app-bypass" id="androidAppBypassField">
+       <label>Российские приложения без VPN · Android</label>
+       <p class="tip">Выбери приложения, установленные на телефоне. Они будут идти через обычное подключение, остальные — через VPN. Поддерживается Android-клиентом AmneziaWG.</p>
+       <div class="excluded-app-grid">
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="com.vkontakte.android"><span>VK</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="com.yandex.browser"><span>Яндекс Браузер</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.yandex.searchplugin"><span>Яндекс</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.yandex.yandexmaps"><span>Яндекс Карты</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.yandex.taxi"><span>Яндекс Go</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.sberbankmobile"><span>СберБанк</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.vtb24.mobilebanking.android"><span>ВТБ</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.alfabank.mobile.android"><span>Альфа-Банк</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.ozon.app.android"><span>Ozon</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="com.wildberries.ru"><span>Wildberries</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="com.avito.android"><span>Авито</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.rostel"><span>Госуслуги</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.rutube.app"><span>RUTUBE</span></label>
+        <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.dublgis.dgismobile"><span>2ГИС</span></label>
+       </div>
+       <label for="customExcludedApps">Другие приложения · Android package name</label>
+       <input id="customExcludedApps" type="text" spellcheck="false" autocomplete="off" placeholder="ru.example.app, com.example.client">
+       <div class="actions"><button class="btn" type="button" id="applyExcludedApps">Добавить выбранные приложения в конфиг</button><button class="btn" type="button" id="clearExcludedApps">Очистить список</button></div>
+       <p class="tip" id="excludedAppsStatus" aria-live="polite">Исключения не выбраны. Конфигурация пока не изменена.</p>
+       <p class="tip">В файл добавляется ExcludedApplications в [Interface]. Работает только в Android-клиентах, поддерживающих это поле. Выбирай только установленные приложения.</p>
+      </div>
+      <div class="field route-warning" id="ipv6Warning" hidden><p class="tip">IPv6 может конфликтовать с частью провайдеров. Если соединение не устанавливается — отключите IPv6.</p></div>
      <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильная сеть</option><option value="1412">1412 · PPPoE</option><option value="1420">1420 · Ethernet / Wi-Fi</option><option value="1320">1320 · запасной</option><option value="1380">1380 · игровой</option></select></div>
      <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="40">40 секунд</option><option value="45">45 секунд</option><option value="0">Выключен</option></select></div>
      <div class="field"><label for="junk">Мусорные пакеты · Jc / Jmin / Jmax</label><select id="junk"><option value="10,40,70">10 пакетов · 40–70 байт</option><option value="120,23,911">120 пакетов · 23–911 байт</option></select><p class="tip">Jc — количество пакетов; Jmin/Jmax — диапазон их размера.</p></div>
@@ -1795,12 +1816,7 @@ const QUICK_PRESETS={
  mobile:{title:"Мобильный / Экономия батареи",proto:"3.1",mtu:"1280",keepalive:"40",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"MTU 1280 и более редкие keepalive-пакеты подходят как отправная точка для мобильной сети."},
  home:{title:"Домашняя сеть / Весь трафик",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"lan-bypass",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:true,note:"Сохраняет доступ к локальным адресам роутера, принтера и NAS."},
  awg:{title:"AWG / Совместимость",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"Дополнительные AWG-поля требуют поддержки со стороны клиента и сервера. Cloudflare WARP предоставляет стандартный WireGuard peer."},
- "ai-geohide":{title:"ИИ / GeoHide DNS",proto:"wg",deviceMtu:true,mtu:"1280",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241",junk:"10,40,70",i1Type:"quic",lan:false,note:"GeoHide DNS выбран для сетевой диагностики ChatGPT, Claude, Gemini и Grok при сетевых ограничениях в РФ. DNS не меняет IP-адрес и не отменяет региональные правила, проверки аккаунта или ограничения самих сервисов."},
- wireguard:{title:"Чистый WireGuard",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"",lan:false,note:"Стандартный WireGuard без дополнительных AWG-полей — лучший вариант для проверки базовой совместимости."},
- quad9:{title:"Quad9 DNS",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10",junk:"10,40,70",i1Type:"",lan:false,note:"Подставляет публичные DNS-адреса Quad9 из списка. Это не меняет маршрут VPN и не является гарантией ускорения."},
- adguard:{title:"AdGuard DNS",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0, ::/0",dns:"94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff",junk:"10,40,70",i1Type:"",lan:false,note:"DNS AdGuard с фильтрацией части рекламных и трекерных доменов. Фильтрация зависит от выбранного сервиса и его правил."},
- dualstack:{title:"IPv4 + IPv6",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0, ::/0",dns:"1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001",junk:"10,40,70",i1Type:"",lan:false,note:"Включает двойной стек маршрутов и Cloudflare DNS IPv4/IPv6. Выбирай только если сеть и клиент поддерживают IPv6."},
- comss:{title:"Comss DNS",proto:"wg",deviceMtu:true,mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"83.220.169.155, 212.109.195.93",junk:"10,40,70",i1Type:"",lan:false,note:"Альтернативный DNS-резолвер Comss. Если разрешение доменов работает нестабильно, сравни с Cloudflare или DNS провайдера."}
+ "ai-geohide":{title:"ИИ / GeoHide DNS",proto:"3.1",deviceMtu:true,mtu:"1280",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241",junk:"10,40,70",i1Type:"quic",lan:false,note:"GeoHide DNS выбран для сетевой диагностики ChatGPT, Claude, Gemini и Grok при сетевых ограничениях в РФ. DNS не меняет IP-адрес и не отменяет региональные правила, проверки аккаунта или ограничения самих сервисов."},
 };
 function applyQuickPreset(id,initial){
  const preset=QUICK_PRESETS[id];if(!preset)return;
@@ -1919,6 +1935,51 @@ function getAllowedIPs(){
  if(!tokens.length)throw new Error("Пустой список AllowedIPs.");
  return normalizeAllowedIPs(tokens.join(", "));
 }
+function normalizeExcludedApplications(value){
+ const apps=String(value||"").split(",").map(item=>item.trim()).filter(Boolean);
+ if(apps.length>40)throw new Error("Можно исключить не более 40 приложений.");
+ const result=[],seen=new Set();
+ for(const app of apps){
+  if(!/^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$/.test(app))throw new Error("Некорректное имя приложения: "+app+". Нужен Android package name, например com.example.app.");
+  if(!seen.has(app)){seen.add(app);result.push(app);}
+ }
+ return result;
+}
+function collectExcludedApplications(){
+ const selected=Array.from(document.querySelectorAll("[data-excluded-app]:checked")).map(node=>node.dataset.excludedApp);
+ return normalizeExcludedApplications(selected.concat($("customExcludedApps").value.split(",")).join(","));
+}
+function getExcludedApplications(){
+ if($("deviceType").value!=="Android")return [];
+ return collectExcludedApplications();
+}
+function updateExcludedAppsStatus(pending){
+ const status=$("excludedAppsStatus");if(!status)return;
+ try{
+  const count=getExcludedApplications().length;
+  status.textContent=count?(count+" приложений выбрано"+(pending?" · нажми кнопку, чтобы обновить конфиг":" · исключены из VPN.")):"Исключения не выбраны. Конфигурация пока не изменена.";
+ }catch(error){status.textContent=error.message;}
+}
+function updateAndroidAppBypassVisibility(){
+ const field=$("androidAppBypassField");
+ if(field)field.hidden=$("deviceType").value!=="Android";
+}
+function applyExcludedApps(){
+ try{
+  const apps=getExcludedApplications();
+  if(!apps.length)throw new Error("Сначала выбери установленные приложения или введи их package name.");
+  afterSettingsChanged();
+  updateExcludedAppsStatus(false);
+  showMessage("Исключения добавлены в конфигурацию: "+apps.length+". Скачай обновлённый .conf.","ok");
+ }catch(error){showMessage(error.message||"Не удалось применить исключения.","error");}
+}
+function clearExcludedApps(){
+ document.querySelectorAll("[data-excluded-app]").forEach(node=>{node.checked=false;});
+ $("customExcludedApps").value="";
+ updateExcludedAppsStatus(false);
+ afterSettingsChanged();
+ showMessage("Список исключений очищен. Все приложения снова будут идти через VPN.","info");
+}
 function buildConfig(key,registration,port,variant){
  const addresses=registration.addresses||{},peer=registration.peer||{},info=endpointParts(registration.endpoint);
  if(!validBase64Key(peer.publicKey))throw new Error("Cloudflare вернул некорректный публичный ключ сервера.");
@@ -1942,6 +2003,8 @@ function buildConfig(key,registration,port,variant){
   "AllowedIPs = "+getAllowedIPs(),
   "Endpoint = "+endpoint
  ];
+ const excludedApps=getExcludedApplications();
+ if(excludedApps.length)lines.splice(lines.indexOf(""),0,"ExcludedApplications = "+excludedApps.join(", "));
  const level=$("proto").value==="wg"?0:Number($("proto").value);
  if(level){
   const [jc,jmin,jmax]=$("junk").value.split(",");
@@ -1988,7 +2051,7 @@ function applyRecommended(){
 async function generate(){
  if(busy)return;
  if(!$("terms").checked){showMessage("Поставь галочку, чтобы подтвердить условия Cloudflare.","error");$("terms").focus();return;}
- try{normalizeApi(getApi());normalizeDns($("dns").value);}catch(error){showMessage(error.message,"error");return;}
+ try{normalizeApi(getApi());normalizeDns($("dns").value);getExcludedApplications();}catch(error){showMessage(error.message,"error");return;}
  busy=true;
  $("generate").disabled=true;
  $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ РЕГИСТРАЦИЮ…';
@@ -2060,7 +2123,12 @@ $("generate").addEventListener("click",generate);
 $("zipBtn").addEventListener("click",downloadZip);
 $("net").addEventListener("change",()=>{const mobile=$("net").value==="mobile",wanted=mobile?4500:2408,options=Array.from($("endpointPort").options),preferred=options.find(item=>Number(item.value)===wanted&&!item.disabled),first=options.find(item=>!item.disabled);if(preferred)$("endpointPort").value=preferred.value;else if(first)$("endpointPort").value=first.value;const preset=PRESETS[$("deviceType").value]||PRESETS.Android;$("mtu").value=mobile?"1280":preset.mtu;$("keepalive").value=preset.keepalive;$("junk").value=recommendedJunk();afterSettingsChanged();});
 ["proto","endpointHost","i1Type","i1Custom","junk"].forEach(id=>$(id).addEventListener("change",afterSettingsChanged));
-$("deviceType").addEventListener("change",applyPreset);
+$("deviceType").addEventListener("change",()=>{updateAndroidAppBypassVisibility();applyPreset();});
+$("applyExcludedApps").addEventListener("click",applyExcludedApps);
+$("clearExcludedApps").addEventListener("click",clearExcludedApps);
+document.querySelectorAll("[data-excluded-app]").forEach(node=>node.addEventListener("change",()=>updateExcludedAppsStatus(true)));
+$("customExcludedApps").addEventListener("input",()=>updateExcludedAppsStatus(true));
+$("customExcludedApps").addEventListener("change",()=>{try{collectExcludedApplications();}catch(error){showMessage(error.message,"error");}});
 
 $("dnsPreset").addEventListener("change",()=>{$("dns").value=$("dnsPreset").value;afterSettingsChanged();});
 $("dns").addEventListener("input",()=>{updateSettingsSummary();setFlow(2);});
@@ -2229,6 +2297,7 @@ function wireNovaExtensions(){
 
 const ua=navigator.userAgent;
 $("deviceType").value=/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac/i.test(ua)?"macOS":"Linux";
+updateAndroidAppBypassVisibility();
 $("net").value="wifi";
 applyPreset();
 applyQuickPreset("balanced",true);
