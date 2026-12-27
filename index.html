@@ -3,296 +3,224 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#07090c">
-<meta name="description" content="NOVA WARP GENERATOR — создай конфигурацию Cloudflare WARP в несколько нажатий.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="NOVA WARP GENERATOR">
-<meta property="og:title" content="NOVA WARP GENERATOR">
-<meta property="og:description" content="Создай конфигурацию Cloudflare WARP в несколько нажатий.">
-<meta property="og:url" content="https://novavpnfree.github.io/NOVA-WARP-GENERATOR/">
-<meta property="og:image" content="https://novavpnfree.github.io/NOVA-WARP-GENERATOR/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%202026-12-26%20211703.png">
-<meta property="og:image:secure_url" content="https://novavpnfree.github.io/NOVA-WARP-GENERATOR/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%202026-12-26%20211703.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="NOVA WARP GENERATOR — preview image">
-<meta property="og:locale" content="ru_RU">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="NOVA WARP GENERATOR">
-<meta name="twitter:description" content="Создай конфигурацию Cloudflare WARP в несколько нажатий.">
-<meta name="twitter:image" content="https://novavpnfree.github.io/NOVA-WARP-GENERATOR/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%202026-12-26%20211703.png">
+<meta name="theme-color" content="#090b18">
 <meta name="color-scheme" content="dark">
+<meta name="description" content="NOVA WARP Generator — создание стандартного WireGuard-профиля Cloudflare WARP с настройками под устройство.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap">
 <title>NOVA WARP GENERATOR</title>
 <style>
-@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
-:root{color-scheme:dark;--muted:#aebbd8;--orange:#ff8a2a;--red:#ff4d6d;--blue:#4f8cff;--green:#2fd48a;--gold:#ffd36b;--edge:#ffffff26;--ease:cubic-bezier(.34,1.56,.64,1)}
-*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{margin:0;position:relative;min-height:100vh;overflow-x:hidden;background:#070b18;color:#eef5ff;font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-body::before{content:"";position:fixed;inset:-20%;pointer-events:none;background:radial-gradient(40% 35% at 20% 15%,#1d4ed866,transparent),radial-gradient(35% 30% at 82% 22%,#be123c55,transparent),radial-gradient(40% 40% at 72% 85%,#05966955,transparent),radial-gradient(30% 30% at 22% 80%,#7c3aed55,transparent);animation:aurora 18s ease-in-out infinite alternate}
-@keyframes aurora{to{transform:translate3d(4%,-3%,0) scale(1.08)}}
-h1,h2,h3,.brand{font-family:Unbounded,Inter,system-ui,sans-serif}
-a{color:#8db4ff;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}select option{background:#101830}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-#snow{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
-.wrap{position:relative;z-index:2;width:min(1190px,100% - 28px);margin:auto}
-header{position:sticky;top:0;z-index:30;background:#090e1e8c;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border-bottom:1px solid var(--edge)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
-.brand{display:flex;gap:11px;align-items:center;font-weight:800;font-size:14px;line-height:1.25;color:inherit}
-.brand i{width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,var(--gold),var(--red) 55%,var(--blue));display:grid;place-items:center;font-style:normal;box-shadow:inset 0 1px 0 #fff8,0 6px 22px #ff4d6d66}
-.brand small{display:block;font:400 12px Inter,system-ui,sans-serif;color:var(--muted)}
-nav{display:flex;gap:6px}nav a{color:var(--muted);padding:8px 14px;border-radius:99px;transition:background .25s,color .25s}nav a:hover{background:#ffffff17;color:#fff}
-.garland{position:relative;z-index:2;display:flex;justify-content:space-around;align-items:flex-start;height:30px}
-.garland::before{content:"";position:absolute;left:0;right:0;top:-12px;height:24px;border-bottom:1px solid #ffffff44;border-radius:50%}
-.garland i{position:relative;width:9px;height:13px;border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 10px var(--c),0 0 22px var(--c);animation:twinkle 1.6s ease-in-out infinite alternate}
-@keyframes twinkle{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
-.hang{position:absolute;top:96px;z-index:1;pointer-events:none;transform-origin:50% 0;animation:swing 4s ease-in-out infinite alternate;display:flex;flex-direction:column;align-items:center}
-.hang::before{content:"";width:1px;height:var(--len);background:linear-gradient(#fff2,#e2b95b)}
-.hang svg{filter:drop-shadow(0 8px 14px #0008)}
-@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 240px 340px;gap:22px;align-items:center;padding:24px 0 20px}
-.badge{display:inline-block;border:1px solid var(--edge);background:#ffffff12;border-radius:99px;padding:7px 14px;font-size:13px;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 #fff4}
-h1{font-size:clamp(28px,4vw,44px);line-height:1.14;margin:18px 0}
-h1 b,h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--orange),var(--red),var(--gold));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
-h1 em{background-image:linear-gradient(90deg,#9fd0ff,var(--blue),#b794ff,#9fd0ff)}
-@keyframes flow{to{background-position:220% 0}}
-.hero p{color:var(--muted);font-size:16px;max-width:460px}
-.scene svg{display:block;width:100%;filter:drop-shadow(0 0 28px #2fd48a44)}.lt{animation:blink 1.3s ease-in-out infinite alternate}@keyframes blink{from{opacity:.25}to{opacity:1}}
-.star{animation:star 2.4s ease-in-out infinite alternate}@keyframes star{from{filter:drop-shadow(0 0 3px #ffd36b)}to{filter:drop-shadow(0 0 14px #ffd36b)}}
-.stockings{position:relative;display:flex;justify-content:center;gap:clamp(14px,6vw,74px);margin-bottom:20px}
-.stockings::before{content:"";position:absolute;left:6%;right:6%;top:-10px;height:22px;border-bottom:2px solid #e2b95b99;border-radius:50%}
-.stockings div{transform-origin:50% 0;animation:swing 3.6s ease-in-out infinite alternate;margin-top:6px;filter:drop-shadow(0 10px 14px #0007)}
-.panel{position:relative;background:linear-gradient(140deg,#ffffff1c,#ffffff09 45%,#6e96ff12);border:1px solid var(--edge);border-radius:28px;padding:24px;margin-bottom:20px;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 #ffffff47,inset 0 -1px 0 #ffffff12,inset 0 0 44px #ffffff08,0 26px 60px #0007}
-.panel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(380px circle at var(--mx,15%) var(--my,0%),#ffffff1a,transparent 60%)}
-.reveal{opacity:0;transform:translateY(36px) scale(.98)}.reveal.in{opacity:1;transform:none;transition:opacity .6s,transform .7s var(--ease)}
-aside.panel{margin:0}
-.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff17}.ok{color:#5ff0ac}.bad{color:#ff8ca0}
-.step{display:flex;gap:14px;align-items:center;margin:28px 0 16px}.step:first-child{margin-top:0}
-.step b{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,#8db8ff,#2f5fe0);box-shadow:inset 0 2px 0 #fff7,0 8px 22px #2563eb77}
-.step h2{margin:0;font-size:17px}.step p{margin:0;color:var(--muted);font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
-.cards button{text-align:left;padding:16px;cursor:pointer;border-radius:20px;border:2px solid var(--edge);background:linear-gradient(150deg,#ffffff17,#ffffff05);box-shadow:inset 0 1px 0 #ffffff3d;transition:transform .4s var(--ease),box-shadow .3s}
-.cards button:hover{transform:translateY(-5px)}.cards button:active{transform:scale(.96)}
-.cards button.on{border-color:transparent;background:linear-gradient(#17213f,#101830) padding-box,conic-gradient(from var(--a),var(--gold),var(--red),var(--blue),var(--green),var(--gold)) border-box;box-shadow:0 0 30px #4f8cff55;animation:ring 3.5s linear infinite}
-@keyframes ring{to{--a:360deg}}
-.cards strong{display:block;font-size:17px}.cards span{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
-.field select,.field input,.output{width:100%;min-height:46px;background:#0509168c;border:1px solid var(--edge);border-radius:14px;padding:10px 12px;box-shadow:inset 0 2px 8px #0005;transition:border-color .2s,box-shadow .2s}
-.field select:focus,.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd36b33}
-.output{min-height:220px;margin-top:14px;font:12px/1.6 ui-monospace,Consolas,monospace}
-.tip,.api-state{color:var(--muted);font-size:13px}
-.primary{position:relative;overflow:hidden;display:block;width:100%;margin-top:14px;padding:18px;border:0;border-radius:20px;cursor:pointer;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(100deg,var(--orange),var(--red),var(--orange));background-size:220% 100%;animation:flow 5s linear infinite;box-shadow:inset 0 2px 0 #fff7,inset 0 -3px 8px #0003,0 16px 40px #ff4d6d66;text-shadow:0 1px 3px #0006;transition:transform .35s var(--ease)}
-.primary::after{content:"";position:absolute;top:-60%;left:-40%;width:22%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffff8c,transparent);animation:sheen 3.8s ease-in-out infinite}@keyframes sheen{55%,100%{left:130%}}
-.primary:hover{transform:translateY(-3px)}.primary:disabled{opacity:.65;cursor:wait}
-.btn,.history-item{cursor:pointer;background:linear-gradient(150deg,#ffffff1c,#ffffff08);border:1px solid var(--edge);border-radius:14px;padding:11px 16px;box-shadow:inset 0 1px 0 #ffffff3a;transition:transform .35s var(--ease),border-color .2s}
-.btn:hover,.history-item:hover{transform:translateY(-2px);border-color:#ffd36b88}.btn:active,.primary:active{transform:scale(.96)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.msg,.result,.connect-feedback{display:none;margin-top:14px}.msg.show,.result.show,.connect-feedback.show{display:block;animation:pop .55s var(--ease)}@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}}
-.msg{border:1px solid var(--edge);border-radius:14px;padding:12px;background:#ffffff0d}.msg.error{border-color:var(--red)}.msg.ok{border-color:var(--green)}
-.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--orange)}
-.spinner{display:inline-block;width:15px;height:15px;margin-right:8px;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.history-list{display:grid;gap:8px}.history-item{display:flex;gap:10px;text-align:left}.history-item small{display:block;color:var(--muted)}
-details{border-bottom:1px solid #ffffff17;padding:12px 0}summary{cursor:pointer}details[open] p{animation:pop .45s var(--ease)}details p{color:var(--muted)}
-footer{color:var(--muted);font-size:13px;padding:12px 0 40px;text-align:center}
-@media(max-width:1020px){.hero{grid-template-columns:minmax(0,1fr) 340px}.scene{display:none}}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.scene{display:block;width:190px;margin:auto}.grid{grid-template-columns:1fr 1fr}nav{display:none}}
-@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.panel{padding:17px;border-radius:22px}}
-@media(pointer:coarse){body::before{animation:none}.panel{backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%)}.panel::after{display:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}#snow{display:none}}
+:root{color-scheme:dark;--bg:#080b16;--panel:#10172a;--panel2:#141e35;--line:#ffffff1c;--text:#edf2ff;--muted:#aab6d1;--purple:#8b7cff;--blue:#66a5ff;--green:#43d59b;--red:#ff7288;--gold:#ffd477;--radius:22px;font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--text);background:radial-gradient(900px 500px at 5% -10%,#4935a044,transparent 65%),radial-gradient(700px 450px at 100% 20%,#1e64ad33,transparent 70%),var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:#a9c8ff;text-decoration:none}
+a:hover{text-decoration:underline}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{width:min(100% - 28px,980px);margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:#080b16df;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.head{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);font-weight:850;letter-spacing:.04em}
+.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(140deg,#9d8dff,#397eea);box-shadow:0 8px 28px #5549c855;font-size:20px}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.12em}
+.status{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:#8d98b2;box-shadow:0 0 12px currentColor}
+.status.ok{color:var(--green)}.status.ok .dot{background:var(--green)}
+.status.bad{color:var(--red)}.status.bad .dot{background:var(--red)}
+.hero{padding:42px 0 26px}
+.eyebrow{color:#b8acff;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.08;letter-spacing:-.04em;margin:12px 0}
+h1 span{background:linear-gradient(90deg,#a79aff,#77baff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{max-width:650px;color:var(--muted);margin:0;font-size:16px}
+.note{margin-top:18px;border:1px solid #8b7cff40;background:#8b7cff12;border-radius:16px;padding:13px 15px;color:#d9d4ff;font-size:13px}
+.panel{background:linear-gradient(145deg,#151d33ed,#0f1628ed);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,3vw,26px);margin:0 0 18px;box-shadow:0 18px 50px #0004}
+.step{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.step b{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:12px;background:linear-gradient(140deg,#9b8dff,#4e8df0);box-shadow:0 6px 18px #6457cb55}
+h2{font-size:18px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px;margin:3px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field label{display:block;margin:0 0 7px;color:#c5cee4;font-size:13px;font-weight:650}
+.field input,.field select{display:block;width:100%;min-height:48px;border:1px solid #ffffff24;border-radius:13px;background:#080e1d;padding:11px 12px}
+.field input:hover,.field select:hover{border-color:#9b8dff77}
+.field select option{background:#111a30;color:#fff}
+.help{font-size:12px;color:var(--muted);margin:7px 0 0}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{border:1px solid #ffffff26;background:#ffffff0a;border-radius:13px;padding:11px 15px;cursor:pointer;font-weight:650;transition:background .18s,border-color .18s,transform .18s}
+.btn:hover{background:#ffffff16;border-color:#9b8dff88;transform:translateY(-1px)}
+.btn.primary{width:100%;border:0;background:linear-gradient(100deg,#6c58dc,#367fe9);box-shadow:0 12px 30px #405aca4a;padding:15px 18px;font-size:16px}
+.btn.primary:hover{background:linear-gradient(100deg,#806de9,#4a91f5)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.msg{display:none;margin-top:14px;border:1px solid var(--line);background:#ffffff09;border-radius:13px;padding:12px 14px;font-size:13px}
+.msg.show{display:block}.msg.ok{border-color:#43d59b66;color:#b7f5dc}.msg.error{border-color:#ff728866;color:#ffc3ce}
+.tos{display:flex;align-items:flex-start;gap:9px;margin-top:15px;color:var(--muted);font-size:13px}
+.tos input{margin-top:4px;accent-color:var(--purple)}
+.result{display:none;margin-top:18px}
+.result.show{display:block}
+textarea{width:100%;min-height:230px;resize:vertical;background:#070c18;border:1px solid #ffffff20;border-radius:14px;padding:14px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.result-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+.result-head h3{margin:0;font-size:17px}
+.badge{font-size:11px;color:#abf3d4;background:#43d59b16;border:1px solid #43d59b40;border-radius:999px;padding:5px 9px}
+.security{margin-top:14px;border-left:3px solid var(--gold);padding:9px 12px;background:#ffd4770c;color:#d6c9a5;font-size:12px;border-radius:0 10px 10px 0}
+details{border-top:1px solid var(--line);padding:13px 0}
+summary{cursor:pointer;font-weight:650}
+details p{margin:9px 0 0;color:var(--muted);font-size:13px}
+footer{padding:18px 0 44px;text-align:center;color:#7f8ba8;font-size:12px}
+@media(max-width:650px){.hero{padding:30px 0 20px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.status{font-size:11px;padding:6px 9px}.brand{font-size:13px}.brand-mark{width:36px;height:36px}.panel{border-radius:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true"></canvas>
-<header><div class="wrap"><a class="brand" href="#"><i>▲</i><span>NOVA WARP<small>Config Generator</small></span></a>
-<nav><a href="#gen">Генератор</a><a href="#settings">Настройки</a><a href="#faq">FAQ</a><a href="#history">История <span id="historyCount"></span></a></nav>
-<a href="https://github.com/novavpnfree/NOVA-WARP-GENERATOR" target="_blank" rel="noopener">GitHub</a></div></header>
-<div class="garland" aria-hidden="true"></div>
-<div class="wrap"><section class="hero"><div><span class="badge" id="countdown"></span>
-<h1><b>AmneziaWG</b><br>конфиги для<br><em>Cloudflare WARP</em></h1><p>Профиль, маршруты и DNS уже выставлены под твоё устройство. Приватный ключ создаётся в браузере.</p></div>
-<div class="scene" aria-hidden="true"></div>
-<aside class="panel"><div class="row"><strong>Состояние</strong><span id="apiBadge" hidden><span id="apiBadgeText"></span></span></div>
-<div class="row"><span>API генератора</span><span id="stApi">Проверяю…</span></div><div class="row"><span>Ключи в браузере</span><span id="stKey">Проверяю…</span></div><div class="row"><span>Вариантов в архиве</span><span>12</span></div>
-<p class="tip" id="stHint" hidden></p><div class="actions"><button class="btn" type="button" id="recheck">Проверить снова</button></div></aside></section>
-<div class="stockings" aria-hidden="true"></div>
-<main><section class="panel" id="gen"><div class="step"><b>1</b><div><h2>Выбери профиль</h2><p>Подсвечен подходящий твоему устройству.</p></div></div><div class="cards"><button type="button" data-proto="1.0"><strong>AWG 1.0</strong><span>Старые клиенты. Только мусорные пакеты.</span></button><button type="button" data-proto="1.5"><strong>AWG 1.5</strong><span>Добавляет маскировку под QUIC.</span></button><button type="button" data-proto="2.0"><strong>AWG 2.0</strong><span>Широкая совместимость.</span></button><button type="button" data-proto="3.0"><strong>AWG 3.0</strong><span>Случайные размеры пакетов и таймеры.</span></button><button type="button" data-proto="3.1"><strong>AWG 3.1</strong><span>Новейший. С WARP работает как 3.0.</span></button><button type="button" data-proto="wg"><strong>WireGuard</strong><span>Без маскировки.</span></button></div><select hidden id="proto"><option value="3.1">AWG 3.1 · новейшая</option><option value="3.0">AWG 3.0</option><option value="2.0">AWG 2.0</option><option value="1.5">AWG 1.5</option><option value="1.0">AWG 1.0</option><option value="wg">Обычный WireGuard</option></select><div class="step" id="settings"><b>2</b><div><h2>Настройки</h2><p>Уже выставлены, меняй при необходимости.</p></div></div><div class="grid"><div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div><div class="field"><label for="net">Сеть</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильный интернет</option></select></div><div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный WARP</option><option value="500">500</option><option value="4500">4500</option><option value="1701">1701</option><option value="854">854</option></select></div><div class="field"><label for="endpointHost">Адрес сервера</label><select id="endpointHost"><option value="162.159.195.1">162.159.195.1</option><option value="162.159.192.1">162.159.192.1</option><option value="162.159.193.1">162.159.193.1</option><option value="188.114.96.1">188.114.96.1</option><option value="188.114.97.1">188.114.97.1</option><option value="">Адрес от Cloudflare</option></select></div><div class="field"><label for="dnsPreset">DNS</label><select id="dnsPreset">
-   <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option>
-   <option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option>
-   <option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option>
-   <option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option>
-   <option value="9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10">Quad9</option>
-   <option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard</option>
-   <option value="193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241">GeoHide</option>
-   <option value="83.220.169.155, 212.109.195.93">Comss</option>
-  </select></div><div class="field"><label for="dns">Свои DNS</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off" placeholder="77.88.8.8, 77.88.8.1"></div><div class="field"><label for="routes">Маршруты</label><select id="routes"><option value="0.0.0.0/0, ::/0" selected>Весь трафик · IPv4 + IPv6</option><option value="0.0.0.0/0">Только IPv4</option><option value="::/0">Только IPv6</option></select></div><div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильный интернет</option><option value="1412">1412 · домашний PPPoE</option><option value="1420">1420 · только если 1280 медленно</option><option value="1320">1320 · запасной</option></select></div><div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div><div class="field"><label for="junk">Мусорные пакеты</label><select id="junk"><option value="4,40,70">4 пакета · 40–70 байт</option><option value="3,40,70">3 пакета · мобильная сеть</option><option value="10,40,70">10 пакетов</option><option value="120,23,911">120 пакетов · 23–911 байт</option></select></div><div class="field"><label for="i1Type">Маскировка первого пакета</label><select id="i1Type"><option value="quic">QUIC (настоящий пакет)</option><option value="dns">DNS-запрос</option><option value="">Только мусорные пакеты</option></select></div><div class="field"><label for="i1Custom">Свой I1</label><input id="i1Custom" type="text" spellcheck="false" autocomplete="off" placeholder="&lt;b 0x...&gt;"></div><div class="field"><label for="apiUrl">Адрес API</label><input id="apiUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://имя.workers.dev"></div></div><p class="tip" id="presetInfo"></p>
-<div class="actions"><button class="btn" type="button" id="useRecommended">Вернуть рекомендуемые</button><button class="btn" type="button" id="saveApi">Сохранить адрес API</button><button class="btn" type="button" id="checkApi">Проверить API</button><button class="btn" type="button" id="resetApi">Адрес по умолчанию</button></div><div class="api-state" id="apiState"><i class="status-dot"></i><span></span></div>
-<div class="step"><b>3</b><div><h2>Создай конфиг</h2><p>Нужно приложение AmneziaWG: <a href="https://play.google.com/store/apps/details?id=org.amnezia.awg" target="_blank" rel="noopener">Android</a>, <a href="https://apps.apple.com/app/amneziawg/id6478942365" target="_blank" rel="noopener">iPhone</a>, <a href="https://github.com/amnezia-vpn/amneziawg-windows-client/releases/latest" target="_blank" rel="noopener">Windows</a>.</p></div></div>
-<label><input type="checkbox" id="terms"> Принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия Cloudflare</a></label>
-<button class="primary" type="button" id="generate"><span id="generateLabel">Создать конфиг</span></button><div class="msg" id="message" role="status" aria-live="polite"></div>
-<section class="result" id="result"><h3>Конфиг готов</h3><p class="tip" id="resultMeta"></p><p>Нажми «Скачать конфиг» и добавь файл в AmneziaWG. Не подключится — скачай запасные варианты.</p>
-<button class="primary" type="button" id="download">⬇ Скачать конфиг</button>
-<div class="actions"><button class="btn" type="button" id="zipBtn">12 запасных вариантов (.zip)</button><button class="btn" type="button" id="copy">Копировать</button><button class="btn" type="button" id="toggleKeyVisibility">Показать приватный ключ</button></div>
-<textarea class="output" id="configOutput" readonly spellcheck="false" aria-label="Конфиг"></textarea><p class="tip" id="keyPreviewNote">Приватный ключ скрыт. Не публикуй файл.</p>
-<div class="actions"><button class="btn" type="button" id="connectedYes">Работает</button><button class="btn" type="button" id="connectedNo">Не работает</button></div><div class="connect-feedback" id="connectFeedback" aria-live="polite"></div></section></section>
-<section class="panel" id="history"><h2>История</h2><div class="history-list" id="historyList"></div><div class="actions"><button class="btn" type="button" id="clearHistory">Очистить</button></div></section>
-<section class="panel" id="faq"><h2>FAQ</h2><details><summary>Не удалось связаться с Worker</summary><p>Открой в браузере адрес Worker с /health на конце. Если не грузится, провайдер блокирует workers.dev: создай конфиг из другой сети или подключи к Worker свой домен.</p></details>
-<details><summary>Приложение не принимает файл</summary><p>Обнови AmneziaWG или выбери профиль 1.5.</p></details>
-<details><summary>Туннель включён, сайты не открываются</summary><p>Пробуй варианты с nova-1 по nova-12, на Wi-Fi и мобильном. Если не работает ни один, провайдер режет сам WARP.</p></details></section></main>
-<footer>© NOVA WARP GENERATOR. Не связан с Cloudflare, WireGuard и Amnezia.</footer></div>
+<header><div class="wrap head">
+<a class="brand" href="./"><span class="brand-mark">N</span><span>NOVA WARP<small>CONFIG GENERATOR</small></span></a>
+<div class="status" id="serviceStatus" role="status" aria-live="polite"><span class="dot"></span><span id="serviceStatusText">Проверка сервиса…</span></div>
+</div></header>
+<div class="wrap">
+<section class="hero">
+<div class="eyebrow">Простой генератор профилей</div>
+<h1>Настрой WARP<br><span>под своё устройство</span></h1>
+<p>Выбери устройство — NOVA подставит совместимые значения. DNS, MTU, маршруты и порт можно изменить вручную.</p>
+<div class="note">Создаётся стандартный WireGuard-профиль Cloudflare WARP. Параметры AmneziaWG (Jc, Jmin, I1, H1–H4 и «мусорные» пакеты) здесь не используются: сервер WARP не превращается от них в AmneziaWG-сервер.</div>
+</section>
+
+<main>
+<section class="panel">
+<div class="step"><b>1</b><div><h2>Устройство и сеть</h2><p class="sub">Рекомендации применяются автоматически после выбора устройства.</p></div></div>
+<div class="grid">
+<div class="field"><label for="deviceType">Устройство</label><select id="deviceType">
+<option value="Windows">Windows</option><option value="Android">Android</option><option value="iOS">iPhone / iPad</option><option value="macOS">macOS</option><option value="Linux">Linux</option>
+</select><p class="help" id="deviceHelp">Выберите устройство, на котором будете импортировать профиль.</p></div>
+<div class="field"><label for="networkType">Тип сети</label><select id="networkType"><option value="wifi">Wi-Fi / Ethernet</option><option value="mobile">Мобильная сеть / нестабильная сеть</option></select><p class="help">Для мобильной сети автоматически выбирается более совместимый MTU.</p></div>
+</div>
+<div class="actions"><button class="btn" id="applyRecommended" type="button">Применить рекомендуемые настройки</button></div>
+</section>
+
+<section class="panel">
+<div class="step"><b>2</b><div><h2>Параметры подключения</h2><p class="sub">Начальные значения подобраны для совместимости, а не обещают максимальную скорость на каждой сети.</p></div></div>
+<div class="grid">
+<div class="field"><label for="dnsPreset">Рекомендуемый DNS</label><select id="dnsPreset">
+<option value="cloudflare">Cloudflare — 1.1.1.1 (по умолчанию)</option>
+<option value="quad9">Quad9</option>
+<option value="google">Google Public DNS</option>
+<option value="adguard">AdGuard DNS</option>
+<option value="yandex">Яндекс DNS</option>
+<option value="custom">Свой DNS</option>
+</select><p class="help">DNS-адреса — это IP-адреса резолверов, не ссылки DoH.</p></div>
+<div class="field"><label for="dns">DNS-серверы</label><input id="dns" type="text" value="1.1.1.1, 1.0.0.1" spellcheck="false" autocomplete="off"><p class="help">Можно указать IPv4 и IPv6 через запятую. Поле редактируется.</p></div>
+<div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280">1280 — высокая совместимость</option><option value="1320">1320 — промежуточный</option><option value="1380">1380 — обычная сеть</option><option value="1420">1420 — только если соединение стабильно</option></select></div>
+<div class="field"><label for="keepalive">PersistentKeepalive</label><select id="keepalive"><option value="25">25 секунд — рекомендуется</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="0">Выключен</option></select></div>
+<div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408">2408 — стандартный</option><option value="500">500</option><option value="1701">1701</option><option value="4500">4500</option><option value="854">854</option></select><p class="help">Оставь 2408. Другой порт имеет смысл пробовать только при сетевых ограничениях.</p></div>
+<div class="field"><label for="routes">Маршруты</label><select id="routes"><option value="all">Весь трафик (IPv4 + IPv6, если выданы адреса)</option><option value="ipv4">Только IPv4</option></select></div>
+</div>
+<div class="security">Приватный ключ создаётся в браузере. Worker получает только публичный ключ и параметры регистрации. Полный конфиг содержит приватный ключ — не отправляй его посторонним.</div>
+</section>
+
+<section class="panel">
+<div class="step"><b>3</b><div><h2>Создать профиль</h2><p class="sub">Для регистрации нужно подтвердить условия Cloudflare.</p></div></div>
+<label class="tos"><input type="checkbox" id="terms"><span>Я принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener noreferrer">условия использования Cloudflare</a>.</span></label>
+<button class="btn primary" id="generate" type="button">Создать WireGuard-профиль</button>
+<div class="msg" id="message" role="status" aria-live="polite"></div>
+<div class="result" id="result">
+<div class="result-head"><h3>Профиль готов</h3><span class="badge">WARP Free · WireGuard</span></div>
+<p class="sub" id="resultMeta"></p>
+<textarea id="configOutput" readonly spellcheck="false" aria-label="Предпросмотр профиля"></textarea>
+<div class="actions">
+<button class="btn" id="download" type="button">Скачать .conf</button>
+<button class="btn" id="copy" type="button">Скопировать полный профиль</button>
+<button class="btn" id="hideKey" type="button">Показать приватный ключ</button>
+</div>
+<div class="security">Береги файл .conf: в нём находится приватный ключ. История сайта сохраняет только настройки, без ключей и содержимого конфигов.</div>
+</div>
+</section>
+
+<section class="panel">
+<div class="step"><b>i</b><div><h2>Важно знать</h2><p class="sub">Что именно делает этот генератор.</p></div></div>
+<details><summary>Почему больше нет AmneziaWG и «мусорных» пакетов?</summary><p>Cloudflare WARP выдаёт параметры обычного WireGuard. Параметры AmneziaWG требуют совместимого сервера. Их добавление в такой профиль не усиливает защиту и нарушает совместимость, поэтому NOVA формирует стандартный WireGuard-конфиг.</p></details>
+<details><summary>Какой DNS лучше выбрать?</summary><p>Универсально лучшего DNS нет. По умолчанию выбран Cloudflare 1.1.1.1 и 1.0.0.1; Quad9, Google, AdGuard и Яндекс доступны как альтернативы. Выбирай тот, который стабильно отвечает в твоей сети.</p></details>
+<details><summary>Почему профиль может не подключиться?</summary><p>Причиной могут быть недоступность API регистрации, блокировка WARP-трафика сетью, неподходящий MTU или несовместимый клиент. Сначала оставь WireGuard, порт 2408 и MTU 1280. Если соединение не устанавливается, проверь другую сеть.</p></details>
+<details><summary>Как поменять настройки?</summary><p>Выбери другое значение DNS, MTU, Keepalive, порт или маршруты до создания профиля. Можно менять их и после генерации: затем создай новый профиль, чтобы Cloudflare зарегистрировал его публичный ключ.</p></details>
+</section>
+</main>
+<footer>NOVA WARP GENERATOR · независимый проект, не связан с Cloudflare.</footer>
+</div>
 <script>
 (function(){
 "use strict";
-// Адреса API по порядку: если первый не отвечает, страница сама берёт следующий.
-// Второй адрес (свой домен или зеркало) добавь новой строкой в кавычках и с запятой.
-const API_LIST=[
- "https://nova-warp-generator-api.ivanbabov14.workers.dev",
-];
-const DEFAULT_API=API_LIST[0];
-const EXPECTED_API_VERSION="1.3.0";
-const STORE="nova_warp_api_url_v2";
-const HISTORY_KEY="nova_warp_history_v2";
-const PORTS=[2408,500,1701,4500,854,878,8886,934,5956,1074];
-const DEFAULT_PORT=2408;
-const RECOMMENDED={deviceType:"Android",proto:"3.1",junk:"4,40,70",net:"wifi",endpointHost:"162.159.195.1",i1Type:"quic",i1Custom:"",mtu:"1280",dnsPreset:"1.1.1.1, 1.0.0.1",dns:"1.1.1.1, 1.0.0.1",keepalive:"25",endpointPort:"2408",routes:"0.0.0.0/0, ::/0"};
-const EXTRA=["junk","proto","net","endpointHost","i1Type","i1Custom"];
+const WORKER_BASE="https://nova-warp-generator-api.ivanbabov14.workers.dev";
+const API_VERSION="2.0.0";
+const HISTORY_KEY="nova_warp_history_v3";
+const PORTS=[2408,500,1701,4500,854];
+const DNS={
+ cloudflare:"1.1.1.1, 1.0.0.1",
+ quad9:"9.9.9.9, 149.112.112.112",
+ google:"8.8.8.8, 8.8.4.4",
+ adguard:"94.140.14.14, 94.140.15.15",
+ yandex:"77.88.8.8, 77.88.8.1"
+};
+const DEVICE={
+ Windows:{mtu:"1380",keepalive:"25",help:"Windows: импортируй .conf в приложение WireGuard for Windows."},
+ Android:{mtu:"1280",keepalive:"25",help:"Android: импортируй .conf в приложение WireGuard."},
+ iOS:{mtu:"1280",keepalive:"25",help:"iPhone / iPad: импортируй .conf в приложение WireGuard."},
+ macOS:{mtu:"1380",keepalive:"25",help:"macOS: импортируй .conf в приложение WireGuard."},
+ Linux:{mtu:"1380",keepalive:"25",help:"Linux: используй WireGuard и wg-quick для импорта .conf."}
+};
 const $=id=>document.getElementById(id);
-let configText="",fileName="NOVA-WARP.conf",busy=false,privateKeyVisible=false;
-// Последняя регистрация хранится только в памяти страницы.
-// По ней файл пересобирается без новой регистрации, когда меняется порт или параметры.
-let lastKey=null,lastRegistration=null,lastCreatedText="";
+let configText="";
+let fileName="NOVA-WARP.conf";
+let privateKeyVisible=false;
+let generating=false;
 
-function showMessage(message,type){const el=$("message");el.textContent=message;el.className="msg show "+type;}
-function setFlow(step){
- ["flowStep1","flowStep2","flowStep3"].forEach((id,index)=>{
-  const node=$(id);
-  if(!node)return;
-  node.classList.toggle("active",index<step);
-  node.classList.toggle("done",index+1<step);
- });
+function showMessage(text,type){
+ const el=$("message");
+ el.textContent=text;
+ el.className="msg show "+type;
 }
-function currentPort(){return Number($("endpointPort").value)||DEFAULT_PORT;}
-function readHistory(){
- try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");return Array.isArray(raw)?raw.slice(0,10):[];}catch(_){return [];}
+function setService(text,state){
+ const el=$("serviceStatus");
+ el.className="status "+(state||"");
+ $("serviceStatusText").textContent=text;
 }
-function renderHistory(){
- const entries=readHistory(),list=$("historyList");
- $("historyCount").textContent=entries.length+" / 10";
- if(!entries.length){list.innerHTML='<div class="history-empty">Пока нет созданных профилей.</div>';return;}
- list.innerHTML="";
- entries.forEach(entry=>{
-  const button=document.createElement("button");
-  button.type="button";button.className="history-item";
-  const icon=document.createElement("span");icon.className="history-icon";icon.textContent="◈";
-  const details=document.createElement("span");
-  const title=document.createElement("b");title.textContent=(entry.device||"Устройство")+" · "+(entry.dnsName||"DNS");
-  const sub=document.createElement("small");
-  sub.textContent=new Date(entry.created).toLocaleString("ru-RU")+" · MTU "+entry.mtu+" · порт "+(entry.port||DEFAULT_PORT);
-  details.append(title,sub);button.append(icon,details);
-  button.addEventListener("click",()=>{
-   $("deviceType").value=entry.device||"Android";
-   $("mtu").value=String(entry.mtu||1280);
-   $("dns").value=entry.dns||"1.1.1.1, 1.0.0.1";
-   const match=Array.from($("dnsPreset").options).find(o=>o.value===$("dns").value);
-   if(match)$("dnsPreset").value=match.value;
-   $("keepalive").value=String(entry.keepalive??25);
-   $("routes").value=entry.routes||"0.0.0.0/0, ::/0";
-   $("endpointPort").value=String(PORTS.includes(entry.port)?entry.port:DEFAULT_PORT);
-   EXTRA.forEach(id=>{$(id).value=entry[id]??RECOMMENDED[id];});
-   if(!$("proto").value)$("proto").value="3.1";
-   if(!$("junk").value)$("junk").value="4,40,70";
-   showPreset();
-   showMessage("Параметры истории загружены. Создай новую регистрацию, чтобы получить новый ключ.","info");
-   $("generate").scrollIntoView({behavior:"smooth",block:"center"});
-  });
-  list.appendChild(button);
- });
+function detectDevice(){
+ const ua=navigator.userAgent||"";
+ if(/Android/i.test(ua))return "Android";
+ if(/iPhone|iPad|iPod/i.test(ua))return "iOS";
+ if(/Windows/i.test(ua))return "Windows";
+ if(/Macintosh|Mac OS/i.test(ua))return "macOS";
+ return "Linux";
 }
-function saveHistory(){
- const dnsValue=$("dns").value;
- const match=Array.from($("dnsPreset").options).find(o=>o.value===dnsValue);
- const entry={
-  created:new Date().toISOString(),
-  device:$("deviceType").value,
-  mtu:Number($("mtu").value),
-  dns:dnsValue,
-  dnsName:match?match.textContent.trim():"Свой DNS",
-  keepalive:Number($("keepalive").value),
-  routes:$("routes").value,
-  port:currentPort()
- };
- EXTRA.forEach(id=>{entry[id]=$(id).value;});
- const entries=[entry,...readHistory()].slice(0,10);
- try{localStorage.setItem(HISTORY_KEY,JSON.stringify(entries));}catch(_){}
- renderHistory();
+function applyRecommended(){
+ const device=$("deviceType").value;
+ const profile=DEVICE[device]||DEVICE.Windows;
+ $("mtu").value=$("networkType").value==="mobile"?"1280":profile.mtu;
+ $("keepalive").value=profile.keepalive;
+ $("dnsPreset").value="cloudflare";
+ $("dns").value=DNS.cloudflare;
+ $("endpointPort").value="2408";
+ $("routes").value="all";
+ $("deviceHelp").textContent=profile.help;
+ showMessage("Рекомендуемые настройки для "+device+" применены. DNS, MTU и остальные поля можно изменить вручную.","ok");
 }
-function renderConfigPreview(){
- const match=configText.match(/^PrivateKey\s*=\s*(.+)$/m);
- if(!match){$("configOutput").value=configText;return;}
- const masked=privateKeyVisible?match[0]:"PrivateKey = ••••••••••••••••••••••••••••••••";
- $("configOutput").value=configText.replace(match[0],masked);
- $("toggleKeyVisibility").textContent=privateKeyVisible?"Скрыть приватный ключ":"Показать приватный ключ";
- $("keyPreviewNote").textContent=privateKeyVisible
-  ?"Приватный ключ виден на экране. Не делай скриншоты и не показывай конфиг другим."
-  :"Приватный ключ скрыт в предпросмотре. Полный ключ добавляется в файл и при копировании.";
-}
-
-function normalizeApi(value){
- const raw=String(value||"").trim();
- if(!raw)throw new Error("Вставь адрес Worker.");
- let u;try{u=new URL(raw);}catch(_){throw new Error("Проверь адрес Worker. Нужна полная ссылка https://...workers.dev");}
- if(u.protocol!=="https:")throw new Error("Worker должен использовать HTTPS.");
- if(u.username||u.password||u.search||u.hash)throw new Error("Укажи только адрес Worker, без логина, параметров и якоря.");
- if(u.pathname!=="/"&&u.pathname!=="")throw new Error("Удали путь после домена. Нужен только основной адрес Worker.");
- return u.origin;
-}
-function storedApi(){try{return localStorage.getItem(STORE)||"";}catch(_){return "";}}
-function preferredApi(){try{return normalizeApi(storedApi()||DEFAULT_API);}catch(_){return DEFAULT_API;}}
-// Адрес, который ответил последним. Пуст, пока рабочий не найден.
-let activeApi="";
-function getApi(){return activeApi||preferredApi();}
-// "ok": работает. "refused": сервер отвечает, но страницу не пускает. "down": не отвечает совсем.
-async function probe(base){
- const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
- const opts={cache:"no-store",credentials:"omit",signal:c.signal};
- try{
-  const d=await (await fetch(base+"/health",opts)).json();
-  return d.ok===true?{state:"ok",version:d.version}:{state:"refused",error:d.error};
- }catch(_){
-  // Запрос no-cors проходит, если сервер вообще отвечает: так отказ отличается от блокировки.
-  try{await fetch(base+"/health",{...opts,mode:"no-cors"});return {state:"refused"};}
-  catch(_){return {state:"down"};}
- }finally{clearTimeout(t);}
-}
-// Перебирает адреса по очереди и запоминает первый рабочий.
-async function findApi(){
- let failed=null;
- for(const base of new Set([getApi(),preferredApi(),...API_LIST.map(u=>u.replace(/\/+$/,""))])){
-  const r={base,...await probe(base)};
-  if(r.state==="ok"){activeApi=base;return r;}
-  if(!failed||(failed.state==="down"&&r.state==="refused"))failed=r;
+function normalizeDns(value){
+ const items=String(value||"").split(",").map(x=>x.trim()).filter(Boolean);
+ if(!items.length||items.length>6)throw new Error("Укажи от одного до шести DNS-адресов.");
+ for(const item of items){
+  if(!validIPv4(item)&&!validIPv6(item))throw new Error("Некорректный DNS-адрес: "+item);
  }
- activeApi="";
- return failed;
+ return items.join(", ");
 }
-function apiProblem(r){
- if(r.state==="refused"){
-  if(r.error&&r.error!=="Маршрут не найден.")return r.error;
-  return "Сервер отвечает, но не пускает эту страницу. Владельцу сайта: вставь актуальный worker/index.js в Cloudflare и нажми Deploy. Проверка: "+r.base+"/health";
- }
- return "Твоя сеть не достаёт до сервера генератора или он выключен. Попробуй другую сеть (мобильную или Wi-Fi). Проверка: "+r.base+"/health";
+function validIPv4(value){
+ const parts=String(value).split(".");
+ return parts.length===4&&parts.every(p=>/^\d{1,3}$/.test(p)&&Number(p)>=0&&Number(p)<=255);
 }
-function setBadge(text,ready){
- $("apiBadgeText").textContent=text;
- $("apiBadge").classList.toggle("ready",!!ready);
-}
-function updateApiState(text,ready){
- $("apiState").querySelector("span").textContent=text;
- $("apiState").querySelector(".status-dot").style.background=ready?"var(--green)":"var(--orange)";
- setBadge(ready?"АДРЕС СОХРАНЁН":"ПРОВЕРЬ АДРЕС",ready);
-}
-function bytesToBase64(bytes){
- let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary);
+function validIPv6(value){
+ const s=String(value);
+ if(!s.includes(":")||/[^0-9a-fA-F:]/.test(s)||(s.match(/::/g)||[]).length>1)return false;
+ const groups=s.split(":").filter(Boolean);
+ if(groups.some(g=>g.length>4))return false;
+ return s.includes("::")?groups.length<8:groups.length===8;
 }
 function base64UrlToBytes(value){
  const normalized=value.replace(/-/g,"+").replace(/_/g,"/");
@@ -300,431 +228,202 @@ function base64UrlToBytes(value){
  const binary=atob(padded);
  return Uint8Array.from(binary,ch=>ch.charCodeAt(0));
 }
+function bytesToBase64(bytes){
+ let binary="";
+ for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+ return btoa(binary);
+}
 async function createKeyPair(){
- if(!window.crypto||!crypto.subtle)throw new Error("В браузере недоступна безопасная генерация ключей. Открой сайт через HTTPS в актуальном браузере.");
+ if(!window.crypto||!crypto.subtle)throw new Error("Браузер не поддерживает безопасную генерацию ключей. Открой сайт в актуальном браузере через HTTPS.");
  let pair;
  try{pair=await crypto.subtle.generateKey({name:"X25519"},true,["deriveBits"]);}
- catch(_){throw new Error("Этот браузер не поддерживает X25519 через Web Crypto. Обнови браузер и попробуй снова.");}
+ catch(_){throw new Error("Не удалось создать X25519-ключ. Обнови браузер и попробуй снова.");}
  const publicJwk=await crypto.subtle.exportKey("jwk",pair.publicKey);
  const privateJwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
- if(!publicJwk.x||!privateJwk.d)throw new Error("Браузер не смог экспортировать X25519-ключи.");
+ if(!publicJwk.x||!privateJwk.d)throw new Error("Браузер не вернул ключи X25519.");
  const publicBytes=base64UrlToBytes(publicJwk.x);
  const privateBytes=base64UrlToBytes(privateJwk.d);
  if(publicBytes.length!==32||privateBytes.length!==32)throw new Error("Неверная длина X25519-ключа.");
- // Store the private scalar in the clamped WireGuard representation.
  privateBytes[0]&=248;
  privateBytes[31]&=127;
  privateBytes[31]|=64;
  const rawPublic=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey));
- if(rawPublic.length!==32||rawPublic.some((byte,index)=>byte!==publicBytes[index]))throw new Error("Пара ключей X25519 не прошла внутреннюю проверку.");
+ if(rawPublic.length!==32||rawPublic.some((v,i)=>v!==publicBytes[i]))throw new Error("Проверка пары ключей не пройдена.");
  return {publicKey:bytesToBase64(publicBytes),privateKey:bytesToBase64(privateBytes)};
 }
-async function registerDevice(publicKey,deviceType,endpointPort){
- const api=await findApi();
- if(api.state!=="ok")throw new Error(apiProblem(api));
+async function checkService(){
+ setService("Проверка сервиса…","");
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),28000);
- let response;
+ const timer=setTimeout(()=>controller.abort(),8000);
  try{
-  response=await fetch(api.base+"/api/register",{
+  const response=await fetch(WORKER_BASE+"/health",{method:"GET",cache:"no-store",credentials:"omit",signal:controller.signal});
+  const data=await response.json();
+  if(!response.ok||data.ok!==true)throw new Error("Сервис вернул ошибку.");
+  if(data.version!==API_VERSION){
+   setService("Нужно обновить Worker","bad");
+   return false;
+  }
+  setService("Сервис работает","ok");
+  return true;
+ }catch(_){
+  setService("Сервис недоступен","bad");
+  return false;
+ }finally{clearTimeout(timer);}
+}
+async function registerDevice(publicKey,deviceType,port){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),22000);
+ try{
+  const response=await fetch(WORKER_BASE+"/api/register",{
    method:"POST",mode:"cors",credentials:"omit",cache:"no-store",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:$("terms").checked,endpointPort:endpointPort}),
+   body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:$("terms").checked,endpointPort:port}),
    signal:controller.signal
   });
+  let data;
+  try{data=await response.json();}catch(_){throw new Error("Worker вернул некорректный ответ. Проверь публикацию worker/index.js в Cloudflare.");}
+  if(response.status===429)throw new Error("Слишком много запросов. Подожди минуту и попробуй снова.");
+  if(!response.ok||!data||data.ok!==true)throw new Error(data&&data.error?String(data.error):"Ошибка регистрации: HTTP "+response.status);
+  return data;
  }catch(error){
-  activeApi="";
-  if(error&&error.name==="AbortError")throw new Error("Worker не ответил за 28 секунд. Попробуй ещё раз.");
-  throw new Error("Связь с сервером оборвалась во время регистрации. Попробуй ещё раз.");
- }finally{clearTimeout(timeout);}
- let data;
- try{data=await response.json();}catch(_){throw new Error("Worker вернул неправильный ответ. Проверь, что в Cloudflare опубликован код NOVA.");}
- if(response.status===429)throw new Error("Слишком много запросов. Подожди немного и попробуй снова.");
- if(!response.ok||!data||data.ok!==true)throw new Error(data&&data.error?String(data.error):"Ошибка API: HTTP "+response.status);
- return data;
-}
-function validBase64Key(value){
- if(typeof value!=="string"||!/^[A-Za-z0-9+/]{43}=$/.test(value))return false;
- try{return atob(value).length===32;}catch(_){return false;}
-}
-function validIPv4(value){
- const parts=value.split(".");
- return parts.length===4&&parts.every(part=>/^\d{1,3}$/.test(part)&&Number(part)>=0&&Number(part)<=255);
-}
-function validIPv6(value){
- if(!value.includes(":")||/[^0-9a-fA-F:]/.test(value))return false;
- if((value.match(/::/g)||[]).length>1)return false;
- const compressed=value.includes("::");
- const groups=value.split(":").filter(Boolean);
- if(groups.some(group=>group.length>4))return false;
- return compressed?groups.length<8:groups.length===8;
-}
-function validHost(host){
- if(typeof host!=="string"||!host)return false;
- if(host.includes(":"))return /^[0-9A-Fa-f:]+$/.test(host);
- return /^[A-Za-z0-9.-]{1,253}$/.test(host);
-}
-function normalizeAddress(value,prefix,label){
- const raw=String(value||"").trim();
- if(!raw)throw new Error("Cloudflare не вернул адрес "+label+".");
- const parts=raw.split("/");
- const ip=parts[0];
- if(parts.length>2)throw new Error("Cloudflare вернул некорректный адрес "+label+".");
- if(prefix===32){
-  if(!validIPv4(ip))throw new Error("Cloudflare вернул некорректный IPv4-адрес.");
- }else if(!validIPv6(ip))throw new Error("Cloudflare вернул некорректный IPv6-адрес.");
- if(parts.length===2&&!/^\d{1,3}$/.test(parts[1]))throw new Error("Cloudflare вернул некорректную маску адреса.");
- return raw.includes("/")?raw:raw+"/"+prefix;
-}
-// Worker 1.3.0 отдаёт {host, port}. Старый Worker отдаёт строку "host:port" или "[ipv6]:port".
-// Порт в любом случае берётся тот, который выбрал пользователь.
-function endpointParts(endpoint){
- if(typeof endpoint==="string"){
-  const match=endpoint.match(/^\[([0-9A-Fa-f:]+)\]:(\d{1,5})$|^([A-Za-z0-9.-]+):(\d{1,5})$/);
-  if(!match)throw new Error("Cloudflare вернул некорректный адрес сервера. Обнови Worker до версии 1.3.0.");
-  return {host:match[1]||match[3]};
- }
- if(endpoint&&typeof endpoint==="object")return {host:String(endpoint.host||"")};
- throw new Error("Cloudflare вернул некорректный адрес сервера. Обнови Worker до версии 1.3.0.");
+  if(error&&error.name==="AbortError")throw new Error("Регистрация заняла слишком много времени. Попробуй ещё раз.");
+  throw error;
+ }finally{clearTimeout(timer);}
 }
 function formatEndpoint(host,port){
- if(!validHost(host))throw new Error("Cloudflare вернул некорректный адрес сервера. Обнови Worker до версии 1.3.0.");
- if(!PORTS.includes(port))throw new Error("Порт сервера не поддерживается.");
- return host.includes(":")?"["+host+"]:"+port:host+":"+port;
+ const value=String(host||"").trim();
+ if(!value)throw new Error("Cloudflare не вернул адрес WireGuard-сервера.");
+ if(value.includes(":"))return "["+value+"]:"+port;
+ return value+":"+port;
 }
-function normalizeDns(value){
- const servers=String(value||"").split(",").map(item=>item.trim()).filter(Boolean);
- if(!servers.length)throw new Error("Укажи хотя бы один DNS-сервер.");
- if(servers.length>6)throw new Error("Можно указать не более шести DNS-серверов.");
- for(const server of servers){
-  if(!validIPv4(server)&&!validIPv6(server))throw new Error("Некорректный DNS: "+server+". Вводи IPv4 или IPv6 адреса, разделённые запятыми.");
- }
- return servers.join(", ");
+function normalizeAddress(value,label){
+ const ip=String(value||"").split("/")[0].trim();
+ if(label==="IPv4"&&!validIPv4(ip))throw new Error("Cloudflare вернул некорректный IPv4-адрес.");
+ if(label==="IPv6"&&!validIPv6(ip))throw new Error("Cloudflare вернул некорректный IPv6-адрес.");
+ return ip+(label==="IPv4"?"/32":"/128");
 }
-function rnd(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,"0")).join("");}
-const VARIANTS=[["162.159.195.",4500,"www.google.com"],["162.159.192.",500,"ozon.ru"],["188.114.97.",1701,"vk.com"],["162.159.193.",854,"yandex.ru"],["188.114.96.",878,"www.google.com"],["188.114.98.",8886,"dns"],["188.114.99.",934,"vk.com"],["162.159.195.",5956,"yandex.ru"],["162.159.192.",2408,"ozon.ru"],["188.114.96.",1074,"www.google.com"],["engage.cloudflareclient.com",2408,"ozon.ru",1.5],["162.159.193.",2408,"",1]];
-// Адрес, оканчивающийся точкой, дополняется случайным числом: каждый архив получает свои IP.
-const pickHost=h=>h.endsWith(".")?h+(1+crypto.getRandomValues(new Uint8Array(1))[0]%20):h;
-let quic={};
-const bytesOf=s=>Array.from(new TextEncoder().encode(s));
-const be16=v=>[v>>8&255,v&255],vec=a=>[...be16(a.length),...a];
-function clientHello(sni){
- const rand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n))),ext=(t,d)=>[...be16(t),...vec(d)];
- const params=[1,4,128,0,117,48,4,4,128,240,0,0,5,4,128,96,0,0,6,4,128,96,0,0,7,4,128,96,0,0,8,2,64,100,9,2,64,100,15,0];
- const exts=[...ext(0,vec([0,...vec(bytesOf(sni))])),...ext(10,vec(be16(29))),...ext(13,vec([4,3,8,4,4,1])),...ext(16,vec([2,104,51])),...ext(43,[2,3,4]),...ext(45,[1,1]),...ext(51,vec([...be16(29),...vec(rand(32))])),...ext(57,params)];
- const body=[3,3,...rand(32),0,...vec([19,1,19,2,19,3]),1,0,...vec(exts)];
- return [1,0,...be16(body.length),...body];
-}
-async function hmac(key,data){
- const k=await crypto.subtle.importKey("raw",new Uint8Array(key),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
- return new Uint8Array(await crypto.subtle.sign("HMAC",k,new Uint8Array(data)));
-}
-async function label(secret,name,len){const l=bytesOf("tls13 "+name);return (await hmac(secret,[0,len,l.length,...l,0,1])).slice(0,len);}
-// Настоящий QUIC v1 Initial (RFC 9001) с ClientHello внутри.
-async function quicI1(sni){
- const dcid=crypto.getRandomValues(new Uint8Array(8));
- const salt="38762cf7f55934b34d179ae6a4c80cadccbb7f0a".match(/../g).map(h=>parseInt(h,16));
- const secret=await label(await hmac(salt,dcid),"client in",32);
- const key=await crypto.subtle.importKey("raw",await label(secret,"quic key",16),"AES-GCM",false,["encrypt"]);
- const hp=await crypto.subtle.importKey("raw",await label(secret,"quic hp",16),"AES-CTR",false,["encrypt"]);
- const iv=await label(secret,"quic iv",12);
- const head=new Uint8Array([195,0,0,0,1,8,...dcid,0,0,68,208,0,0,0,0]);
- const hello=clientHello(sni),plain=new Uint8Array(1212);
- plain.set([6,0,64|hello.length>>8,hello.length&255,...hello]);
- const body=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:head},key,plain));
- const mask=new Uint8Array(await crypto.subtle.encrypt({name:"AES-CTR",counter:body.slice(0,16),length:64},hp,new Uint8Array(16)));
- head[0]^=mask[0]&15;
- for(let i=0;i<4;i++)head[18+i]^=mask[1+i];
- return "<b 0x"+Array.from([...head,...body],b=>b.toString(16).padStart(2,"0")).join("")+">";
-}
-async function prepareQuic(){for(const s of ["www.google.com","ozon.ru","vk.com","yandex.ru"])quic[s]=await quicI1(s);}
-function zip(files){
- const le16=v=>[v&255,v>>>8&255],le32=v=>[...le16(v),...le16(v>>>16)];
- const crc=d=>{let c=~0;for(const b of d){c^=b;for(let i=0;i<8;i++)c=c>>>1^0xedb88320&-(c&1);}return ~c>>>0;};
- const parts=[],dir=[];let off=0,size=0;
- for(const [name,text] of files){
-  const n=new TextEncoder().encode(name),d=new TextEncoder().encode(text);
-  const meta=[20,0,0,0,0,0,0,0,33,0,...le32(crc(d)),...le32(d.length),...le32(d.length),...le16(n.length),0,0];
-  parts.push(new Uint8Array([80,75,3,4,...meta]),n,d);
-  dir.push(new Uint8Array([80,75,1,2,20,0,...meta,0,0,0,0,0,0,0,0,0,0,...le32(off)]),n);
-  off+=30+n.length+d.length;size+=46+n.length;
- }
- const c=le16(files.length);
- return new Blob([...parts,...dir,new Uint8Array([80,75,5,6,0,0,0,0,...c,...c,...le32(size),...le32(off),0,0])],{type:"application/zip"});
-}
-function downloadZip(){
- if(!lastKey||!lastRegistration)return;
- try{
-  const url=URL.createObjectURL(zip(VARIANTS.map((v,i)=>["nova-"+(i+1)+".conf",buildConfig(lastKey,lastRegistration,v[1],[pickHost(v[0]),v[1],v[2],v[3]])])));
-  const a=document.createElement("a");a.href=url;a.download="nova-warp.zip";
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1200);
- }catch(e){showMessage(e.message,"error");}
-}
-function buildI1(kind,custom){
- if(custom){
-  if(!/^(<(b 0x([0-9a-fA-F]{2})+|r \d+|rc \d+|rd \d+|t)>)+$/.test(custom))throw new Error("Свой I1: нужен формат вида <b 0x...><r 16>.");
-  return custom;
- }
- if(kind&&kind!=="dns")return quic[kind==="quic"?"www.google.com":kind]||"";
- if(kind==="dns")return "<b 0x"+rnd(2)+"01000001000000000000037777770679616e6465780272750000010001>";
- return "";
-}
-function modeName(){const p=$("proto").value;return p==="wg"?"WireGuard":"AmneziaWG "+p;}
-const PRESETS={
- Android:{proto:"3.1",hint:"Поставь AmneziaWG 3.1 или новее из Google Play."},
- iOS:{proto:"3.1",hint:"Поставь AmneziaWG 3.1 или новее из App Store."},
- Windows:{proto:"3.1",hint:"Нужен AmneziaWG 3.1 или новее. Архив добавляется через импорт туннелей из файла."},
- macOS:{proto:"3.1",hint:"Поставь AmneziaWG 3.1 или новее из App Store."},
- Linux:{proto:"2.0",hint:"Нужны amneziawg-tools и resolvconf. Распакуй архив и запусти: sudo awg-quick up ./nova-1.conf"}
-};
-async function status(){
- const set=(id,ok,t)=>{$(id).textContent=t;$(id).className=ok?"ok":"bad";};
- try{await createKeyPair();set("stKey",true,"Работают");}catch(_){set("stKey",false,"Обнови браузер");}
- $("stApi").textContent="Проверяю…";$("stApi").className="";
- const api=await findApi(),ok=api.state==="ok";
- set("stApi",ok,ok?(api.base===preferredApi()?"Работает":"Работает · резервный"):(api.state==="down"?"Не отвечает":"Отклоняет запрос"));
- $("stHint").textContent=ok?"":apiProblem(api);
- $("stHint").hidden=ok;
-}
-function showPreset(){
- document.querySelectorAll("[data-proto]").forEach(x=>x.classList.toggle("on",x.dataset.proto===$("proto").value));
- $("presetInfo").textContent=modeName()+" · MTU "+$("mtu").value+" · Keepalive "+$("keepalive").value+". "+PRESETS[$("deviceType").value].hint;
-}
-function applyPreset(){
- $("proto").value=PRESETS[$("deviceType").value].proto;
- $("mtu").value="1280";$("keepalive").value="25";
- afterSettingsChanged();
-}
-function buildConfig(key,registration,port,v){
- const addresses=registration.addresses||{},peer=registration.peer||{};
- if(!validBase64Key(peer.publicKey))throw new Error("Cloudflare вернул некорректный публичный ключ сервера.");
- const endpoint=formatEndpoint((v?v[0]:$("endpointHost").value)||endpointParts(registration.endpoint).host,port);
- const addressList=[normalizeAddress(addresses.v4,32,"IPv4")];
- if(addresses.v6)addressList.push(normalizeAddress(addresses.v6,128,"IPv6"));
+function buildConfig(key,registration,port){
+ const addresses=registration.addresses||{};
+ const peer=registration.peer||{};
+ if(!/^[A-Za-z0-9+/]{43}=$/.test(peer.publicKey||""))throw new Error("Cloudflare вернул некорректный публичный ключ сервера.");
+ const addressList=[normalizeAddress(addresses.v4,"IPv4")];
+ if(addresses.v6)addressList.push(normalizeAddress(addresses.v6,"IPv6"));
+ let allowed="0.0.0.0/0";
+ if($("routes").value==="all"&&addresses.v6)allowed+=", ::/0";
+ const mtu=Number($("mtu").value);
+ if(![1280,1320,1380,1420].includes(mtu))throw new Error("Выбран недопустимый MTU.");
+ const keepalive=Number($("keepalive").value);
+ if(![0,15,25,30].includes(keepalive))throw new Error("Выбран недопустимый Keepalive.");
+ const dns=normalizeDns($("dns").value);
+ const endpoint=formatEndpoint(registration.endpoint&&registration.endpoint.host,port);
  const lines=[
   "[Interface]",
   "PrivateKey = "+key.privateKey,
   "Address = "+addressList.join(", "),
-  "DNS = "+normalizeDns($("dns").value),
-  "MTU = "+$("mtu").value,
+  "DNS = "+dns,
+  "MTU = "+mtu,
   "",
   "[Peer]",
   "PublicKey = "+peer.publicKey,
-  "AllowedIPs = "+$("routes").value,
+  "AllowedIPs = "+allowed,
   "Endpoint = "+endpoint
  ];
- const level=$("proto").value==="wg"?0:Math.min(Number($("proto").value),(v&&v[3])||9);
- if(level){
-  const [jc,jmin,jmax]=$("junk").value.split(",");
-  const extra=["Jc = "+jc,"Jmin = "+jmin,"Jmax = "+jmax,"S1 = 0","S2 = 0"];
-  if(level>=2)extra.push("S3 = 0","S4 = 0");
-  extra.push("H1 = 1","H2 = 2","H3 = 3","H4 = 4");
-  const i1=level<1.5?"":v?buildI1(v[2]):buildI1($("i1Type").value,$("i1Custom").value.trim());
-  if(i1)extra.push("I1 = "+i1);
-  // 3.x: только клиентские параметры, обычный сервер WireGuard их переносит.
-  if(level>=3)extra.push("ContentPaddingAddition = 10-100","RekeyAfterTime = 100-120","RekeyTimeout = 5-7","KeepaliveTimeout = 8-12");
-  if(level>=3.1)extra.push("RandomTrailers = off","DisableCookies = off");
-  lines.splice(lines.indexOf("[Peer]")-1,0,...extra);
- }
- const keepalive=Number($("keepalive").value);
  if(keepalive>0)lines.push("PersistentKeepalive = "+keepalive);
  return lines.join("\n")+"\n";
 }
-// Пересобирает файл из сохранённой регистрации: ключ и адреса те же, меняются только параметры.
-function rebuildFromLast(){
- if(!lastKey||!lastRegistration)return false;
+function previewConfig(){
+ const hidden=configText.replace(/^PrivateKey\s*=\s*.+$/m,"PrivateKey = ••••••••••••••••••••••••••••••••");
+ $("configOutput").value=privateKeyVisible?configText:hidden;
+ $("hideKey").textContent=privateKeyVisible?"Скрыть приватный ключ":"Показать приватный ключ";
+}
+function saveHistory(){
+ const history=readHistory();
+ const entry={
+  created:new Date().toISOString(),
+  device:$("deviceType").value,
+  dns:$("dns").value,
+  mtu:$("mtu").value,
+  port:$("endpointPort").value,
+  keepalive:$("keepalive").value,
+  routes:$("routes").value
+ };
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify([entry].concat(history).slice(0,10)));}catch(_){}
+}
+function readHistory(){
  try{
-  const port=currentPort();
-  configText=buildConfig(lastKey,lastRegistration,port);
-  renderConfigPreview();
-  $("resultMeta").textContent=modeName()+" · WARP Free · порт "+port+" · "+lastCreatedText;
-  return true;
- }catch(error){
-  showMessage(error&&error.message?error.message:"Не удалось пересобрать конфиг.","error");
-  return false;
- }
+  const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");
+  return Array.isArray(data)?data.slice(0,10):[];
+ }catch(_){return [];}
 }
-function afterSettingsChanged(){
- showPreset();
- if(!lastKey||!lastRegistration){setFlow(2);return;}
- if(rebuildFromLast()){
-  setFlow(3);
-  showMessage("Файл пересобран с новыми параметрами. Регистрация и ключ прежние. Скачай или скопируй файл заново.","info");
- }
-}
-function applyRecommended(){
- const device=$("deviceType").value;
- Object.entries(RECOMMENDED).forEach(([id,v])=>{$(id).value=v;});
- $("deviceType").value=device;$("proto").value=PRESETS[device].proto;showPreset();
- if(lastKey&&lastRegistration){
-  if(rebuildFromLast()){
-   setFlow(3);
-   showMessage("Рекомендуемые настройки применены. Файл пересобран, ключ прежний.","ok");
-  }
-  return;
- }
- setFlow(2);
- showMessage("Рекомендуемые настройки применены. Теперь создай конфиг.","ok");
-}
-async function generate(){
- if(busy)return;
- if(!$("terms").checked){showMessage("Поставь галочку, чтобы подтвердить условия Cloudflare.","error");$("terms").focus();return;}
- try{normalizeApi(getApi());normalizeDns($("dns").value);}catch(error){showMessage(error.message,"error");return;}
- busy=true;
- $("generate").disabled=true;
- $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ РЕГИСТРАЦИЮ…';
- $("result").classList.remove("show");
- showMessage("Создаём ключ на устройстве и регистрируем его в Cloudflare…","info");
- try{
-  const key=await createKeyPair();
-  const port=currentPort();
-  const registration=await registerDevice(key.publicKey,$("deviceType").value,port);
-  await prepareQuic();
-  const built=buildConfig(key,registration,port);
-  const now=new Date();
-  lastKey=key;
-  lastRegistration=registration;
-  lastCreatedText=now.toLocaleString("ru-RU");
-  configText=built;
-  fileName="nova-"+now.toTimeString().slice(0,8).replace(/:/g,"")+".conf";
-  privateKeyVisible=false;
-  renderConfigPreview();
-  $("resultMeta").textContent=modeName()+" · WARP Free · порт "+port+" · "+lastCreatedText;
-  $("result").classList.add("show");
-  setFlow(3);
-  saveHistory();
-  showMessage("Конфиг готов. Нажми «Скачать конфиг», если хочешь сохранить файл.","ok");
-  $("result").scrollIntoView({behavior:window.matchMedia("(max-width:760px) and (pointer:coarse)").matches?"auto":"smooth",block:"nearest"});
- }catch(error){
-  setFlow(2);
-  showMessage(error&&error.message?error.message:"Неизвестная ошибка генерации.","error");
- }finally{
-  busy=false;
-  $("generate").disabled=false;
-  $("generateLabel").textContent="Создать конфиг";
- }
-}
-function saveApi(){
- try{
-  const value=normalizeApi($("apiUrl").value);
-  localStorage.setItem(STORE,value);
-  activeApi="";
-  $("apiUrl").value=value;
-  updateApiState("Адрес сохранён в этом браузере: "+value,true);
-  showMessage("Адрес Worker сохранён. Можно создавать конфигурацию.","ok");
- }catch(error){showMessage(error.message||"Не удалось сохранить адрес.","error");}
-}
-async function checkApi(){
- const button=$("checkApi");
- button.disabled=true;
- const oldLabel=button.textContent;
- button.textContent="Проверяем…";
- try{
-  const api=await findApi();
-  if(api.state!=="ok")throw new Error(apiProblem(api));
-  if(api.version!==EXPECTED_API_VERSION)throw new Error("Worker отвечает, но это версия "+(api.version||"?")+". Нужна "+EXPECTED_API_VERSION+": вставь актуальный worker/index.js в Cloudflare и нажми Deploy.");
-  updateApiState("Worker отвечает · "+api.base+" · версия "+api.version,true);
-  showMessage("Связь с NOVA API работает. Можно генерировать конфиг.","ok");
- }catch(error){
-  updateApiState("Проверка API не пройдена.",false);
-  showMessage(error.message,"error");
- }finally{
-  button.disabled=false;
-  button.textContent=oldLabel;
- }
-}
-function resetApi(){
- try{localStorage.removeItem(STORE);}catch(_){}
- activeApi="";
- $("apiUrl").value=DEFAULT_API;
- updateApiState("Используется твой основной NOVA Worker.",true);
- showMessage("Основной адрес NOVA Worker восстановлен.","info");
-}
-async function copyConfig(){
- if(!configText)return;
- try{
-  await navigator.clipboard.writeText(configText);
-  showMessage("Конфигурация скопирована. Береги приватный ключ.","ok");
- }catch(_){
-  $("configOutput").focus();$("configOutput").select();
-  showMessage("Автокопирование недоступно. Текст выделен — скопируй его вручную.","info");
- }
-}
-function downloadConfig(){
- if(!configText)return;
+function saveConfig(){
  const blob=new Blob([configText],{type:"text/plain;charset=utf-8"});
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
  link.href=url;link.download=fileName;
  document.body.appendChild(link);link.click();link.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1200);
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-$("generate").addEventListener("click",generate);
-$("zipBtn").addEventListener("click",downloadZip);
-$("net").addEventListener("change",()=>{const m=$("net").value==="mobile";$("endpointPort").value=m?"4500":"2408";$("keepalive").value="25";$("junk").value=m?"3,40,70":"4,40,70";afterSettingsChanged();});
-["proto","endpointHost","i1Type","i1Custom"].forEach(id=>$(id).addEventListener("change",afterSettingsChanged));
-$("deviceType").addEventListener("change",applyPreset);
-$("junk").addEventListener("change",afterSettingsChanged);
-$("dnsPreset").addEventListener("change",()=>{$("dns").value=$("dnsPreset").value;afterSettingsChanged();});
-$("dns").addEventListener("input",()=>setFlow(2));
-$("dns").addEventListener("change",afterSettingsChanged);
-$("mtu").addEventListener("change",afterSettingsChanged);
-$("keepalive").addEventListener("change",afterSettingsChanged);
-$("routes").addEventListener("change",afterSettingsChanged);
-$("endpointPort").addEventListener("change",afterSettingsChanged);
-$("useRecommended").addEventListener("click",applyRecommended);
-$("toggleKeyVisibility").addEventListener("click",()=>{privateKeyVisible=!privateKeyVisible;renderConfigPreview();});
-$("connectedYes").addEventListener("click",()=>{$("connectFeedback").textContent="Отлично. Сохрани файл в надёжном месте и не передавай приватный ключ другим людям.";$("connectFeedback").classList.add("show");});
-$("connectedNo").addEventListener("click",()=>{$("connectFeedback").textContent="Скачай запасные варианты и включай nova-1, nova-2… по одному. Проверь и на Wi-Fi, и на мобильном. Проверь дату и время на телефоне. Если клиент пишет об ошибке импорта, пришли только текст ошибки, без конфига и ключа.";$("connectFeedback").classList.add("show");});
-$("clearHistory").addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(_){}renderHistory();showMessage("История очищена. Ключи и файлы история не хранит.","info");});
-$("saveApi").addEventListener("click",saveApi);
-$("resetApi").addEventListener("click",resetApi);
-$("checkApi").addEventListener("click",checkApi);
-$("copy").addEventListener("click",copyConfig);
-$("download").addEventListener("click",downloadConfig);
+async function copyConfig(){
+ try{
+  await navigator.clipboard.writeText(configText);
+  showMessage("Полный профиль скопирован. Не передавай его другим людям.","ok");
+ }catch(_){
+  $("configOutput").focus();$("configOutput").select();
+  showMessage("Автокопирование недоступно. Текст выделен — скопируй его вручную.","error");
+ }
+}
+async function generate(){
+ if(generating)return;
+ if(!$("terms").checked){showMessage("Подтверди условия Cloudflare перед регистрацией.","error");return;}
+ const port=Number($("endpointPort").value);
+ if(!PORTS.includes(port)){showMessage("Выбери поддерживаемый порт.","error");return;}
+ try{normalizeDns($("dns").value);}catch(error){showMessage(error.message,"error");return;}
+ generating=true;
+ $("generate").disabled=true;
+ $("generate").textContent="Регистрация WARP…";
+ $("result").classList.remove("show");
+ showMessage("Создаём ключ локально и отправляем Cloudflare только публичную часть.","");
+ try{
+  const ready=await checkService();
+  if(!ready)throw new Error("Сервис генерации недоступен или Worker ещё не обновлён. Проверь публикацию worker/index.js в Cloudflare.");
+  const key=await createKeyPair();
+  const registration=await registerDevice(key.publicKey,$("deviceType").value,port);
+  configText=buildConfig(key,registration,port);
+  privateKeyVisible=false;
+  const now=new Date();
+  fileName="NOVA-WARP-"+$("deviceType").value+"-"+now.toISOString().slice(0,10)+".conf";
+  $("resultMeta").textContent=$("deviceType").value+" · MTU "+$("mtu").value+" · DNS "+$("dns").value+" · порт "+port;
+  previewConfig();
+  $("result").classList.add("show");
+  saveHistory();
+  showMessage("Профиль создан. Импортируй .conf в WireGuard.","ok");
+  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }catch(error){
+  showMessage(error&&error.message?error.message:"Не удалось создать профиль.","error");
+ }finally{
+  generating=false;
+  $("generate").disabled=false;
+  $("generate").textContent="Создать WireGuard-профиль";
+ }
+}
 
-const initialApi=getApi();
-$("apiUrl").value=initialApi;
-updateApiState("Используется NOVA Worker: "+initialApi,true);
-const ua=navigator.userAgent;
-$("deviceType").value=/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac/i.test(ua)?"macOS":"Linux";
-applyPreset();
-renderHistory();
-setFlow(1);
-document.querySelectorAll("[data-proto]").forEach(x=>x.addEventListener("click",()=>{$("proto").value=x.dataset.proto;afterSettingsChanged();}));
-["recheck","saveApi","resetApi"].forEach(id=>$(id).addEventListener("click",status));
-status();
-})();
-</script>
-<script>
-(()=>{
-const $=s=>document.querySelector(s),mobile=matchMedia("(max-width:760px)").matches,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,C=["#ff4d6d","#ffd36b","#2fd48a","#4f8cff","#c084fc"];
-for(let i=0,n=mobile?12:28;i<n;i++){const b=document.createElement("i");b.style.cssText=`--c:${C[i%5]};animation-delay:${-(i%7)*.3}s;margin-top:${Math.round(5+8*Math.abs(Math.sin(i*.8)))}px`;$(".garland").append(b);}
-const bauble=(c,d,i)=>`<svg viewBox="0 0 40 50" width="${d}"><defs><radialGradient id="bb${i}" cx="34%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="${c}"/><stop offset="1" stop-color="#1a0c26"/></radialGradient></defs><rect x="15" y="5" width="10" height="9" rx="2" fill="#e2b95b"/><circle cx="20" cy="30" r="18" fill="url(#bb${i})"/><path d="M4 27q16 9 32 0M5 35q15 8 30 0" stroke="#fff" stroke-opacity=".35" fill="none"/></svg>`;
-[[1,70,46],[5,150,30],[94,100,42],[97,40,28],[90,190,24]].slice(0,mobile?3:5).forEach(([x,len,d],i)=>{const h=document.createElement("div");h.className="hang";h.setAttribute("aria-hidden","true");h.style.cssText=`left:${x}%;--len:${len}px;animation-delay:${-i*.9}s`;h.innerHTML=bauble(C[i],d,i);document.body.append(h);});
-const sock=(a,b)=>`<svg viewBox="0 0 80 104" width="${mobile?52:70}"><path d="M22 20h28v38c0 8 5 10 13 15 14 9 6 28-10 27-6 0-10-3-21-9S22 82 22 70z" fill="${a}"/><path d="M63 73c8 6 9 15 4 20-9-3-12-12-4-20zM22 68c8 0 13 5 13 12-6 3-12 0-13-4z" fill="${b}"/><path d="M22 34h28M22 41h28" stroke="${b}" stroke-width="3.5"/><path d="M36 50v16M29 54l14 8M43 54l-14 8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><rect x="17" y="10" width="38" height="18" rx="9" fill="#f4f8ff"/><path d="M46 11c2-12 14-8 6 0" stroke="#e2b95b" fill="none" stroke-width="2"/></svg>`;
-[["#d62a47","#1f9d6a"],["#1f9d6a","#d62a47"],["#2f6fe0","#ffd36b"],["#d62a47","#ffd36b"],["#1f9d6a","#2f6fe0"]].slice(0,mobile?4:5).forEach(([a,b],i)=>{const d=document.createElement("div");d.style.animationDelay=-i*.7+"s";d.innerHTML=sock(a,b);$(".stockings").append(d);});
-const lights=[[92,72],[112,88],[80,108],[104,122],[128,134],[66,154],[94,166],[122,172],[148,184],[46,192],[76,196],[112,200]].map(([x,y],i)=>`<circle class="lt" cx="${x}" cy="${y}" r="${i%3?4:6}" fill="${C[i%5]}" style="animation-delay:${-(i%4)*.35}s"/>`).join("");
-const gift=(x,y,w,a,b)=>`<rect x="${x}" y="${y}" width="${w}" height="${240-y}" rx="3" fill="${a}"/><path d="M${x+w/2} ${y}V240M${x} ${y+8}h${w}" stroke="${b}" stroke-width="4"/><path d="M${x+w/2} ${y}c-14-12-10-16 0 0 10-16 14-12 0 0" fill="none" stroke="${b}" stroke-width="3"/>`;
-$(".scene").innerHTML=`<svg viewBox="0 0 200 244"><defs><linearGradient id="tr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3fd39a"/><stop offset="1" stop-color="#0b5c45"/></linearGradient></defs><rect x="89" y="208" width="22" height="28" rx="3" fill="#7a4a2a"/><path d="M100 30 142 92h-20l38 54h-22l42 66H20l42-66H40l38-54H58z" fill="url(#tr)" stroke="#9ff5cf" stroke-opacity=".5" stroke-linejoin="round"/><path d="M70 90q30 16 56-2M52 144q48 26 96 0M34 198q66 28 132-4" stroke="#ffd36b" stroke-width="2" fill="none"/>${lights}<path class="star" d="M100 6l6 17h18l-14 11 5 17-15-10-15 10 5-17-14-11h18z" fill="#ffd36b"/>${gift(30,214,32,"#d62a47","#ffd36b")}${gift(134,208,38,"#2f6fe0","#fff")}${gift(166,222,24,"#7c3aed","#2fd48a")}</svg>`;
-const cd=$("#countdown"),p2=v=>String(v).padStart(2,"0"),tick=()=>{const n=new Date(),y=n.getFullYear();if(!n.getMonth()&&n.getDate()<9){cd.textContent="🎉 С Новым "+y+" годом!";return;}let t=Math.floor((new Date(y+1,0,1)-n)/1000);const d=Math.floor(t/86400);t%=86400;cd.textContent=`🎄 До ${y+1} года: ${d} дн ${p2(t/3600|0)}:${p2(t%3600/60|0)}:${p2(t%60)}`;};tick();setInterval(tick,1000);
-if(matchMedia("(hover:hover) and (pointer:fine)").matches)addEventListener("pointermove",e=>{const el=e.target.closest&&e.target.closest(".panel");if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty("--mx",e.clientX-r.left+"px");el.style.setProperty("--my",e.clientY-r.top+"px");},{passive:true});
-if("IntersectionObserver" in window&&!calm){const io=new IntersectionObserver(list=>list.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}}),{threshold:.02});document.querySelectorAll("main .panel").forEach(el=>{el.classList.add("reveal");io.observe(el);});}
-const cv=$("#snow"),ctx=!calm&&cv.getContext&&cv.getContext("2d");
-if(!ctx)return;
-const flake=br=>{const c=document.createElement("canvas");c.width=c.height=48;const k=c.getContext("2d");k.translate(24,24);k.strokeStyle="#eaf5ff";k.lineWidth=2.4;k.lineCap="round";for(let i=0;i<6;i++){k.rotate(Math.PI/3);k.beginPath();k.moveTo(0,0);k.lineTo(0,-21);for(const [y,l] of br){k.moveTo(-l,-y-l);k.lineTo(0,-y);k.lineTo(l,-y-l);}k.stroke();}return c;};
-const S=[flake([[10,5],[16,3]]),flake([[12,7]]),flake([[7,4],[14,5]])],rnd=(a,b)=>a+Math.random()*(b-a);
-let W,H;const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};size();addEventListener("resize",size);
-const make=top=>({x:rnd(0,W),y:top?rnd(-H,H):-24,s:rnd(7,22),vy:rnd(18,55),ph:rnd(0,7),r:rnd(0,7),vr:rnd(-.8,.8),k:S[rnd(0,3)|0]});
-const P=Array.from({length:mobile?34:85},()=>make(true)),B=[];let last=performance.now();
-const draw=(f,a)=>{ctx.globalAlpha=a;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.r);ctx.drawImage(f.k,-f.s/2,-f.s/2,f.s,f.s);ctx.restore();};
-const frame=t=>{const d=Math.min(.05,(t-last)/1000);last=t;ctx.clearRect(0,0,W,H);
- P.forEach((f,i)=>{f.y+=f.vy*d;f.ph+=d;f.x+=Math.sin(f.ph)*18*d;f.r+=f.vr*d;if(f.y>H+24)P[i]=make(false);draw(f,Math.min(.95,.3+f.s/32));});
- for(let i=B.length-1;i>=0;i--){const f=B[i];f.life-=d;if(f.life<=0){B.splice(i,1);continue;}f.vy+=300*d;f.x+=f.vx*d;f.y+=f.vy*d;f.r+=4*d;draw(f,Math.min(1,f.life));}
- requestAnimationFrame(frame);};
-requestAnimationFrame(frame);
-const res=$("#result");new MutationObserver(()=>{if(!res.classList.contains("show"))return;const r=$("#generate").getBoundingClientRect();for(let i=0;i<60;i++)B.push({x:r.left+r.width/2,y:r.top,vx:rnd(-300,300),vy:rnd(-460,-130),s:rnd(8,22),r:0,life:rnd(.8,1.8),k:S[i%3]});}).observe(res,{attributes:true,attributeFilter:["class"]});
+$("deviceType").value=detectDevice();
+$("deviceType").addEventListener("change",applyRecommended);
+$("networkType").addEventListener("change",applyRecommended);
+$("applyRecommended").addEventListener("click",applyRecommended);
+$("dnsPreset").addEventListener("change",function(){
+ const value=$("dnsPreset").value;
+ if(DNS[value])$("dns").value=DNS[value];
+});
+$("dns").addEventListener("input",function(){
+ $("dnsPreset").value="custom";
+});
+$("generate").addEventListener("click",generate);
+$("download").addEventListener("click",saveConfig);
+$("copy").addEventListener("click",copyConfig);
+$("hideKey").addEventListener("click",function(){privateKeyVisible=!privateKeyVisible;previewConfig();});
+applyRecommended();
+checkService();
 })();
 </script>
 </body>
