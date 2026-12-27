@@ -1957,7 +1957,9 @@ async function registerDevice(publicKey,deviceType,endpointPort){
  try{
   response=await fetch(api.base+"/api/register",{
    method:"POST",mode:"cors",credentials:"omit",cache:"no-store",
-   headers:{"Content-Type":"application/json"},
+   // text/plain сохраняет JSON-тело, но делает POST CORS-simple request и убирает OPTIONS preflight.
+    // Worker читает тело через request.json(), поэтому формат payload не меняется.
+    headers:{"Content-Type":"text/plain;charset=UTF-8"},
    body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:$("terms").checked,endpointPort:endpointPort}),
    signal:controller.signal
   });
