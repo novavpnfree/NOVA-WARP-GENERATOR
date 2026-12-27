@@ -1048,6 +1048,62 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
  .reveal{opacity:1!important;transform:none!important}.profile-card,.quick-preset,.btn,.help-link{transition:none!important}
 }
 
+
+/* NOVA GENERATION FLOW — animated, responsive, tied to real operations */
+.generation-progress{position:relative;isolation:isolate;overflow:hidden;margin-top:16px;padding:20px;border:1px solid #83dfff35;border-radius:22px;background:radial-gradient(ellipse 70% 90% at 100% 0%,#5c69b21b,transparent 70%),linear-gradient(145deg,#0c1c30f5,#090f1df5);box-shadow:0 18px 46px #0006,inset 0 1px #ffffff13;animation:generationEnter .42s cubic-bezier(.2,.8,.2,1) both}
+.generation-progress::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.6;background:linear-gradient(110deg,transparent 15%,#8fe3ff09 45%,#c3a8ff0e 52%,transparent 78%);background-size:220% 100%;animation:generationSweep 5.5s ease-in-out infinite}
+@keyframes generationEnter{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes generationSweep{0%,100%{background-position:150% 0}50%{background-position:-40% 0}}
+.generation-progress-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.generation-progress-copy{min-width:0}
+.generation-kicker{display:flex;align-items:center;gap:8px;color:#9fc8e6;font-size:9px;font-weight:800;letter-spacing:.2em}
+.generation-kicker i{width:7px;height:7px;border-radius:50%;background:#62efc0;box-shadow:0 0 13px #62efc0;animation:generationDot 1.8s ease-in-out infinite}
+@keyframes generationDot{50%{opacity:.42;box-shadow:0 0 3px #62efc0;transform:scale(.82)}}
+.generation-progress h3{margin:8px 0 3px;color:#f0f7ff;font:700 clamp(16px,2vw,20px) var(--disp,system-ui);letter-spacing:-.02em}
+.generation-progress-copy p{margin:0;color:#a9bdd3;font-size:12px;line-height:1.5}
+.generation-progress-counter{flex:none;padding:7px 10px;border:1px solid #9bdcff2b;border-radius:12px;background:#ffffff08;color:#dff5ff;font:800 14px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.generation-progress-counter span{color:#7892ac;font-size:11px}
+.generation-progress-track{position:relative;height:5px;margin:17px 0 14px;overflow:hidden;border-radius:99px;background:#ffffff13}
+.generation-progress-track i{position:absolute;inset:0 auto 0 0;width:0;border-radius:inherit;background:linear-gradient(90deg,#65d7ce,#8fe3ff 52%,#bba4ff);box-shadow:0 0 16px #83dcff88;transition:width .55s cubic-bezier(.22,.8,.25,1)}
+.generation-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.generation-step{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:100px;padding:12px 10px;border:1px solid #9acfff1b;border-radius:15px;background:#ffffff05;transition:border-color .35s,background .35s,transform .35s,box-shadow .35s}
+.generation-step-mark{display:grid;place-items:center;width:27px;height:27px;border:1px solid #a5bfd533;border-radius:9px;background:#142337;color:#8098b4;font:800 10px ui-monospace,monospace;transition:all .35s}
+.generation-step-copy{display:block;min-width:0}.generation-step-copy b{display:block;color:#93a6bd;font-size:11px;line-height:1.35;transition:color .25s}
+.generation-step-copy small{display:block;margin-top:4px;color:#697e98;font-size:9px;line-height:1.35;transition:color .25s}
+.generation-step-state{position:absolute;right:10px;top:17px;color:#6e849d;font-size:12px}
+.generation-step.is-active{transform:translateY(-2px);border-color:#8fe3ff88;background:linear-gradient(145deg,#14334a99,#1a1b3a66);box-shadow:0 8px 24px #4caeff19,inset 0 1px #ffffff17}
+.generation-step.is-active .generation-step-mark{border-color:#9ce9ff;background:linear-gradient(140deg,#82e6e2,#9ca8ff);color:#06101c;box-shadow:0 0 18px #70dfff55}
+.generation-step.is-active .generation-step-copy b{color:#effaff}.generation-step.is-active .generation-step-copy small{color:#a9d4ed}
+.generation-step.is-active .generation-step-state{color:#a8ebff}
+.generation-step.is-active .generation-step-state::after{content:"";display:block;width:12px;height:12px;border:2px solid #8fe3ff44;border-top-color:#8fe3ff;border-radius:50%;animation:generationSpin .8s linear infinite}
+@keyframes generationSpin{to{transform:rotate(360deg)}}
+.generation-step.is-done{border-color:#5df2b13c;background:#5df2b10b}
+.generation-step.is-done .generation-step-mark{border-color:#5df2b177;background:#5df2b11c;color:#83f3c0}
+.generation-step.is-done .generation-step-copy b{color:#c4f5df}.generation-step.is-done .generation-step-state{color:#72edb2}
+.generation-step.is-done .generation-step-state::after{content:"✓";font-size:15px;font-weight:900}
+.generation-step.is-error{border-color:#ff718b88;background:#ff4d6d12}
+.generation-step.is-error .generation-step-mark{border-color:#ff718b;background:#ff4d6d22;color:#ff9caf}
+.generation-step.is-error .generation-step-copy b,.generation-step.is-error .generation-step-state{color:#ff9caf}
+.generation-progress-foot{display:flex;align-items:center;gap:8px;margin-top:13px;color:#8298b1;font-size:10px}
+.generation-pulse{width:6px;height:6px;flex:none;border-radius:50%;background:#8fe3ff;box-shadow:0 0 10px #8fe3ff;animation:generationDot 1.6s infinite}
+.generation-percent{margin-left:auto;color:#d7efff;font:700 11px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.generation-progress.is-complete{border-color:#5df2b15c;background:radial-gradient(ellipse 75% 120% at 50% 0%,#14543b55,transparent 70%),linear-gradient(145deg,#0b211e,#0b1420)}
+.generation-progress.is-complete .generation-kicker i,.generation-progress.is-complete .generation-pulse{background:#5df2b1;box-shadow:0 0 14px #5df2b1}
+.generation-progress.is-complete .generation-progress-track i{background:linear-gradient(90deg,#5df2b1,#8fe3ff);box-shadow:0 0 18px #5df2b188}
+.generation-progress.is-error{border-color:#ff718b77;background:linear-gradient(145deg,#26131f,#10101d)}
+.generation-progress.is-error .generation-kicker i,.generation-progress.is-error .generation-pulse{background:#ff718b;box-shadow:0 0 12px #ff718b}
+@media(max-width:760px){
+ .generation-progress{padding:15px 12px;border-radius:17px}.generation-progress-head{gap:8px}.generation-progress-copy p{font-size:11px}
+ .generation-progress-counter{padding:6px 8px;font-size:12px}.generation-progress-track{margin:13px 0 11px}
+ .generation-steps{grid-template-columns:1fr;gap:6px}
+ .generation-step{display:grid;grid-template-columns:30px minmax(0,1fr) 16px;align-items:center;gap:9px;min-height:0;padding:9px 10px;border-radius:12px}
+ .generation-step-mark{grid-row:1;width:27px;height:27px}.generation-step-copy b{font-size:11px}.generation-step-copy small{margin-top:2px;font-size:9px}
+ .generation-step-state{position:static;grid-column:3;grid-row:1}.generation-step.is-active{transform:none}.generation-progress-foot{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .generation-progress,.generation-progress::before,.generation-kicker i,.generation-step.is-active .generation-step-state::after,.generation-pulse{animation:none!important}
+ .generation-progress-track i,.generation-step{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1335,6 +1391,21 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
     <div class="step-title"><span class="step-number">3</span><div><h2>Создать конфигурацию</h2><p>Ключ создаётся в браузере; Worker получает только публичный ключ.</p></div></div>
     <label class="terms-label"><input type="checkbox" id="terms"> <span>Принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия Cloudflare</a>.</span></label><details class="inline-privacy"><summary>Что отправляется в Cloudflare?</summary><p>Worker получает публичный ключ, тип устройства, выбранный порт и подтверждение условий. Как обычный веб-сервер, он также получает стандартные сетевые метаданные запроса (например, IP и Origin) для обработки и ограничения частоты. Приватный ключ создаётся и остаётся в этом браузере.</p></details>
     <button class="primary" type="button" id="generate"><span id="generateLabel">Создать конфиг&nbsp; →</span></button>
+    <section class="generation-progress" id="generationProgress" aria-label="Процесс создания конфигурации" aria-live="polite" hidden>
+     <div class="generation-progress-head">
+      <div class="generation-progress-copy"><span class="generation-kicker"><i></i>NOVA · SYSTEM FLOW</span><h3 id="generationTitle">Готовим систему</h3><p id="generationDetail">Проверяем выбранные параметры и подготавливаем безопасное создание ключей.</p></div>
+      <div class="generation-progress-counter" id="generationCounter">01 <span>/ 05</span></div>
+     </div>
+     <div class="generation-progress-track" role="progressbar" aria-label="Ход генерации" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="generationProgressBar"><i id="generationProgressFill"></i></div>
+     <ol class="generation-steps" id="generationSteps">
+      <li class="generation-step" data-generation-step="0"><span class="generation-step-mark">01</span><span class="generation-step-copy"><b>Подготовка системы</b><small>Настройки и параметры устройства</small></span><span class="generation-step-state"></span></li>
+      <li class="generation-step" data-generation-step="1"><span class="generation-step-mark">02</span><span class="generation-step-copy"><b>Создание ключей</b><small>Локально в этом браузере</small></span><span class="generation-step-state"></span></li>
+      <li class="generation-step" data-generation-step="2"><span class="generation-step-mark">03</span><span class="generation-step-copy"><b>Регистрация WARP</b><small>Передаём только публичный ключ</small></span><span class="generation-step-state"></span></li>
+      <li class="generation-step" data-generation-step="3"><span class="generation-step-mark">04</span><span class="generation-step-copy"><b>Сборка конфигурации</b><small>Формируем файл .conf на устройстве</small></span><span class="generation-step-state"></span></li>
+      <li class="generation-step" data-generation-step="4"><span class="generation-step-mark">05</span><span class="generation-step-copy"><b>Готово</b><small>Проверяем результат и готовим скачивание</small></span><span class="generation-step-state"></span></li>
+     </ol>
+     <div class="generation-progress-foot"><span class="generation-pulse"></span><span id="generationFootnote">Процесс выполняется в этой вкладке. Не закрывай страницу.</span><span class="generation-percent" id="generationPercent">0%</span></div>
+    </section>
     <div class="msg" id="message" role="status" aria-live="polite"></div>
     <section class="result" id="result"><h3>Конфигурация готова</h3><p class="tip" id="resultMeta"></p><div class="security-notice"><strong>Защита приватного ключа</strong><p>Приватный ключ создан локально в вашем браузере и не отправлялся на сервер. Файл содержит секретные данные — передавайте его только на свои устройства.</p></div><div class="import-box"><div class="import-tabs" role="tablist" aria-label="Инструкции по импорту"><button type="button" class="import-tab active" data-import-tab="awg">AmneziaWG</button><button type="button" class="import-tab" data-import-tab="wg">WireGuard</button><button type="button" class="import-tab" data-import-tab="amnezia">AmneziaVPN</button><button type="button" class="import-tab" data-import-tab="router">OpenWrt / роутер</button></div><p id="importInstruction" class="import-instruction" aria-live="polite">Откройте AmneziaWG → Добавить туннель из файла → выберите скачанный .conf.</p></div><button class="primary" type="button" id="download">↓ Скачать .conf</button><div class="actions"><button class="btn" type="button" id="zipBtn">12 запасных вариантов (.zip)</button><button class="btn" type="button" id="copy">Копировать текст конфига</button><button class="btn" type="button" id="saveArchiveNow">Сохранить параметры в архив</button><button class="btn" type="button" id="rebuildSameKey">Собрать заново без смены ключа</button><button class="btn" type="button" id="shareSettings">Поделиться настройками без ключа</button><button class="btn" type="button" id="toggleKeyVisibility">Показать приватный ключ</button></div><pre class="conf-highlight" id="confHighlight" aria-label="Подсвеченный предпросмотр"></pre><p class="tip" id="keyPreviewNote">Приватный ключ скрыт в предпросмотре.</p><div class="actions"><button class="btn" type="button" id="connectedYes">Работает</button><button class="btn" type="button" id="connectedNo">Не работает</button></div><div class="connect-feedback" id="connectFeedback" aria-live="polite"></div></section>
    </div>
@@ -1405,6 +1476,42 @@ let configText="",fileName="NOVA-WARP.conf",busy=false,privateKeyVisible=false;
 let lastKey=null,lastRegistration=null,lastCreatedText="",lastCreatedIso="";
 
 function showMessage(message,type){const el=$("message");el.textContent=message;el.className="msg show "+type;}
+function setGenerationStage(index,detail){
+ const panel=$("generationProgress");if(!panel)return;
+ const steps=Array.from(panel.querySelectorAll("[data-generation-step]"));
+ const titles=["Готовим систему","Создаём ключи","Регистрируем WARP","Собираем конфигурацию","Конфигурация готова"];
+ const details=[
+  "Проверяем настройки и подготавливаем генератор к работе.",
+  "Создаём пару X25519-ключей локально в этом браузере.",
+  "Отправляем публичный ключ в сервис регистрации WARP. Приватный ключ остаётся на устройстве.",
+  "Получаем параметры подключения и собираем файл .conf локально.",
+  "Все этапы завершены. Конфигурация готова к скачиванию."
+ ];
+ const current=Math.max(0,Math.min(4,index));
+ panel.hidden=false;panel.classList.remove("is-error");panel.classList.toggle("is-complete",current===4);
+ $("generationTitle").textContent=titles[current];$("generationDetail").textContent=detail||details[current];
+ $("generationCounter").innerHTML=String(current+1).padStart(2,"0")+' <span>/ 05</span>';
+ const percent=current===4?100:current*25;
+ $("generationProgressFill").style.width=percent+"%";$("generationProgressBar").setAttribute("aria-valuenow",String(percent));
+ $("generationPercent").textContent=percent+"%";
+ $("generationFootnote").textContent=current===4?"Готово. Приватный ключ не передавался сервису регистрации.":"Процесс выполняется в этой вкладке. Не закрывай страницу.";
+ steps.forEach((step,i)=>{
+  step.classList.toggle("is-active",i===current&&current!==4);
+  step.classList.toggle("is-done",i<current||current===4);
+  step.classList.remove("is-error");
+ });
+}
+function failGenerationProgress(message){
+ const panel=$("generationProgress");if(!panel)return;
+ panel.hidden=false;panel.classList.remove("is-complete");panel.classList.add("is-error");
+ $("generationTitle").textContent="Не удалось завершить генерацию";
+ $("generationDetail").textContent=message||"Процесс остановлен. Исправь параметры и попробуй ещё раз.";
+ $("generationFootnote").textContent="Автоматические повторные запросы не выполняются.";
+ const active=panel.querySelector(".generation-step.is-active");
+ if(active){active.classList.remove("is-active");active.classList.add("is-error");}
+ $("generationPercent").textContent="ОШИБКА";
+}
+
 function setFlow(step){
  ["flowStep1","flowStep2","flowStep3"].forEach((id,index)=>{
   const node=$(id);
@@ -2263,14 +2370,18 @@ async function generate(){
  try{normalizeApi(getApi());normalizeDns($("dns").value);getExcludedApplications();}catch(error){showMessage(error.message,"error");return;}
  busy=true;
  $("generate").disabled=true;
- $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ РЕГИСТРАЦИЮ…';
+ $("generateLabel").innerHTML='<span class="spinner"></span>СОЗДАЁМ КОНФИГУРАЦИЮ…';
  $("result").classList.remove("show");
- showMessage("Создаём ключ на устройстве и регистрируем его в Cloudflare…","info");
+ setGenerationStage(0);
+ showMessage("Подготавливаем систему к созданию конфигурации…","info");
  try{
+  setGenerationStage(1);
   const key=await createKeyPair();
+  setGenerationStage(2);
   const port=currentPort();
   resetEndpointPorts();
   const registration=await registerDevice(key.publicKey,$("deviceType").value,port);
+  setGenerationStage(3);
   const actualPort=applyEndpointPorts(registration);
   if($("proto").value!=="wg"&&$("i1Type").value==="quic")await prepareQuic();
   const built=buildConfig(key,registration,actualPort);
@@ -2284,6 +2395,7 @@ async function generate(){
   privateKeyVisible=false;
   renderConfigPreview();
   $("resultMeta").textContent=modeName()+" · WARP Free · порт "+actualPort+" · "+lastCreatedText;
+  setGenerationStage(4);
   $("result").classList.add("show");
   setFlow(3);
   const historySaved=saveHistory();
@@ -2291,7 +2403,9 @@ async function generate(){
   $("result").scrollIntoView({behavior:window.matchMedia("(max-width:760px) and (pointer:coarse)").matches?"auto":"smooth",block:"nearest"});
  }catch(error){
   setFlow(2);
-  showMessage(error&&error.message?error.message:"Неизвестная ошибка генерации.","error");
+  const reason=error&&error.message?error.message:"Неизвестная ошибка генерации.";
+  failGenerationProgress(reason);
+  showMessage(reason,"error");
  }finally{
   busy=false;
   $("generate").disabled=false;
