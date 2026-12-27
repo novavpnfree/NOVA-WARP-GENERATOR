@@ -1932,6 +1932,7 @@ function downloadConfig(){
  setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 $("generate").addEventListener("click",generate);
+window.addEventListener("load",()=>{if(configText)renderQrCode();},{once:true});
 $("zipBtn").addEventListener("click",downloadZip);
 $("net").addEventListener("change",()=>{const mobile=$("net").value==="mobile",wanted=mobile?4500:2408,options=Array.from($("endpointPort").options),preferred=options.find(item=>Number(item.value)===wanted&&!item.disabled),first=options.find(item=>!item.disabled);if(preferred)$("endpointPort").value=preferred.value;else if(first)$("endpointPort").value=first.value;const preset=PRESETS[$("deviceType").value]||PRESETS.Android;$("mtu").value=mobile?"1280":preset.mtu;$("keepalive").value=preset.keepalive;$("junk").value=recommendedJunk();afterSettingsChanged();});
 ["proto","endpointHost","i1Type","i1Custom","junk"].forEach(id=>$(id).addEventListener("change",afterSettingsChanged));
