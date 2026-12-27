@@ -1026,7 +1026,7 @@ const EXPECTED_API_VERSION="2.1.0";
 const HISTORY_KEY="nova_warp_history_v2";
 const PORTS=[2408,500,1701,4500,854];
 const DEFAULT_PORT=2408;
-const RECOMMENDED={deviceType:"Android",proto:"3.1",junk:"10,40,70",net:"wifi",endpointHost:"",i1Type:"quic",i1Custom:"",mtu:"1280",dnsPreset:"1.1.1.1, 1.0.0.1",dns:"1.1.1.1, 1.0.0.1",keepalive:"25",endpointPort:"2408",routes:"0.0.0.0/0, ::/0"};
+const RECOMMENDED={deviceType:"Android",proto:"3.1",junk:"10,40,70",net:"wifi",endpointHost:"",i1Type:"quic",i1Custom:"",mtu:"1420",dnsPreset:"1.1.1.1, 1.0.0.1",dns:"1.1.1.1, 1.0.0.1",keepalive:"25",endpointPort:"2408",routes:"0.0.0.0/0"};
 const EXTRA=["proto","net","endpointHost","junk","i1Type","i1Custom"];
 const $=id=>document.getElementById(id);
 let configText="",fileName="NOVA-WARP.conf",busy=false,privateKeyVisible=false;
@@ -1378,8 +1378,10 @@ async function quicI1(sni){
 async function prepareQuic(){for(const host of ["www.google.com","ozon.ru","vk.com","yandex.ru"])quic[host]=await quicI1(host);}
 function buildI1(kind,custom){
  if(custom){
-  if(!/^(<(b 0x([0-9a-fA-F]{2})+|r \d+|rc \d+|rd \d+|t)>)+$/.test(custom))throw new Error("Свой I1: нужен формат вида <b 0x...><r 16>.");
-  return custom;
+  const compact=custom.replace(/\s+/g,"");
+  if(/^0x(?:[0-9a-fA-F]{2})+$/.test(compact))return "<b "+compact+">";
+  if(!/^(<(b 0x([0-9a-fA-F]{2})+|r \d+|rc \d+|rd \d+|t)>)+$/.test(compact))throw new Error("Свой I1: укажите hex в формате 0xAABB... или AWG-токены вида <b 0x...>.");
+  return compact;
  }
  if(kind==="quic")return quic["www.google.com"]||"";
  if(kind==="dns")return "<b 0x"+rnd(2)+"01000001000000000000037777770679616e6465780272750000010001>";
@@ -1451,6 +1453,59 @@ function applyPreset(){
  $("i1Custom").value="";
  afterSettingsChanged();
 }
+function normalizeAllowedIPs(value){
+ const tokens=String(value||"").split(",").map(part=>part.trim()).filter(Boolean);
+ if(!tokens.length)throw new Error("Укажите хотя бы одну подсеть AllowedIPs.");
+ if(tokens.length>80)throw new Error("Слишком много подсетей AllowedIPs (максимум 80).");
+ return tokens.map(token=>{
+  const parts=token.split("/");
+  if(parts.length>2)throw new Error("Некорректный CIDR: "+token);
+  const ip=parts[0];
+  const v4=validIPv4(ip),v6=!v4&&validIPv6(ip);
+  if(!v4&&!v6)throw new Error("Некорректный IP в AllowedIPs: "+ip);
+  const max=v4?32:128;
+  const prefix=parts.length===1?max:Number(parts[1]);
+  if(!Number.isInteger(prefix)||prefix<0||prefix>max)throw new Error("Некорректная маска CIDR: "+token);
+  return ip+"/"+prefix;
+ }).join(", ");
+}
+function ipv4ToBigInt(ip){return ip.split(".").reduce((value,part)=>(value<<8n)|BigInt(Number(part)),0n);}
+function bigIntToIPv4(value){return [24n,16n,8n,0n].map(shift=>Number((value>>shift)&255n)).join(".");}
+function ipv4RangeToCidrs(start,end){
+ let cursor=start;const result=[];
+ while(cursor<=end){
+  let size=cursor===0n?(1n<<32n):(cursor&(-cursor));
+  const remaining=end-cursor+1n;
+  while(size>remaining)size>>=1n;
+  const power=size.toString(2).length-1;
+  result.push(bigIntToIPv4(cursor)+"/"+(32-power));
+  cursor+=size;
+ }
+ return result;
+}
+function allowedIPsWithoutPrivateLAN(){
+ const max=(1n<<32n)-1n;
+ const ranges=[
+  [0n,ipv4ToBigInt("9.255.255.255")],
+  [ipv4ToBigInt("11.0.0.0"),ipv4ToBigInt("172.15.255.255")],
+  [ipv4ToBigInt("172.32.0.0"),ipv4ToBigInt("192.167.255.255")],
+  [ipv4ToBigInt("192.169.0.0"),max]
+ ];
+ return ranges.flatMap(([start,end])=>ipv4RangeToCidrs(start,end));
+}
+function getAllowedIPs(){
+ const custom=$("routesCustom").value.trim();
+ const selected=$("routes").value;
+ let tokens=custom?normalizeAllowedIPs(custom).split(",").map(x=>x.trim()):(selected==="lan-bypass"?["0.0.0.0/0"]:selected.split(",").map(x=>x.trim()).filter(Boolean));
+ if($("lanBypass").checked||selected==="lan-bypass"){
+  const hasFullIPv4=tokens.includes("0.0.0.0/0");
+  if(hasFullIPv4){
+   tokens=tokens.filter(value=>value!=="0.0.0.0/0").concat(allowedIPsWithoutPrivateLAN());
+  }
+ }
+ if(!tokens.length)throw new Error("Пустой список AllowedIPs.");
+ return normalizeAllowedIPs(tokens.join(", "));
+}
 function buildConfig(key,registration,port,variant){
  const addresses=registration.addresses||{},peer=registration.peer||{},info=endpointParts(registration.endpoint);
  if(!validBase64Key(peer.publicKey))throw new Error("Cloudflare вернул некорректный публичный ключ сервера.");
@@ -1471,7 +1526,7 @@ function buildConfig(key,registration,port,variant){
   "",
   "[Peer]",
   "PublicKey = "+peer.publicKey,
-  "AllowedIPs = "+$("routes").value,
+  "AllowedIPs = "+getAllowedIPs(),
   "Endpoint = "+endpoint
  ];
  const level=$("proto").value==="wg"?0:Number($("proto").value);
