@@ -407,7 +407,6 @@ footer::after{
 .winter-bottom-center{position:relative;z-index:1;align-self:center;text-align:center;color:#e5f6ff;text-shadow:0 2px 15px #06111d}
 .winter-bottom-center strong{display:block;font-family:Georgia,serif;font-size:clamp(18px,3vw,29px);font-weight:600;letter-spacing:.06em}
 .winter-bottom-center small{display:block;margin-top:5px;color:#c3d9e9;font-size:11px;letter-spacing:.16em}
-.winter-bottom-gifts{position:relative;z-index:1;font-size:clamp(30px,5vw,54px);line-height:1.2;filter:drop-shadow(0 6px 6px #020b1644)}
 .winter-bottom-snowbank{
  position:absolute;left:-3%;right:-3%;bottom:-16px;height:42px;border-radius:50% 50% 0 0;
  background:#f4faff;box-shadow:0 -8px 22px #d9f3ff66;
@@ -420,7 +419,6 @@ footer::after{
  .winter-mid-scene{min-height:58px;margin:0 auto 12px}
  .winter-bottom-scene{min-height:145px;padding:10px 12px 16px}
  .winter-bottom-tree{font-size:58px}
- .winter-bottom-gifts{font-size:28px}
  .winter-bottom-center small{font-size:9px;letter-spacing:.08em}
  .winter-floating{display:none}
 }
@@ -906,6 +904,150 @@ footer::after{
  .profile-card,.quick-preset,.history-item,.archive-entry{transition:none}
 }
 
+
+/* NOVA GLASS REFINEMENT — responsive desktop + Android */
+:root{--line:#91cfff2c;--panel:#0b1726;--muted:#a8bbd0;--blue:#8fe3ff;--orange:#ffad87;--green:#5df2b1;--glass-opacity:76%;--glass-blur:20px;--glass-saturation:170%}
+html{background:#030611;scroll-padding-top:86px}
+body{background:radial-gradient(ellipse 760px 520px at 12% -4%,#1f5d8540,transparent 72%),radial-gradient(ellipse 650px 440px at 91% 8%,#7742a833,transparent 72%),radial-gradient(ellipse 900px 620px at 53% 84%,#174f5930,transparent 70%),#030611!important;color:#eef6ff}
+body::before{content:"";position:fixed;inset:-22%;z-index:0;pointer-events:none;background:radial-gradient(35% 26% at 16% 20%,#32d6ac18,transparent 75%),radial-gradient(31% 29% at 82% 29%,#9a78ff1b,transparent 75%);animation:novaAmbient 24s ease-in-out infinite alternate;will-change:transform}
+@keyframes novaAmbient{to{transform:translate3d(2.5%,-1.5%,0) scale(1.05)}}
+.wrap{width:min(1320px,calc(100% - 40px))}
+.topbar{background:#050914d9!important;border-bottom:1px solid #9bdcff28!important;box-shadow:0 12px 32px #0006;backdrop-filter:blur(22px) saturate(170%)!important;-webkit-backdrop-filter:blur(22px) saturate(170%)!important}
+.topbar::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#6ad9c5aa,#9f91ffaa,#ffb18daa,#6ad9c5aa,transparent)}
+.topbar::after{opacity:.72;height:1px}.topbar-inner{height:74px;gap:22px}
+.brandmark{border-radius:15px;background:linear-gradient(140deg,#287f9f,#5e54a9 58%,#c36b78)!important;box-shadow:0 0 24px #7caeff38,inset 0 1px #fff8}
+.nav{justify-content:center;gap:7px}
+.nav a,.history-trigger{padding:9px 14px;border:1px solid transparent;border-radius:999px;transition:background .24s,border-color .24s,color .24s,transform .24s}
+.nav a.active{background:#9ce7ff18!important;border-color:#8fe3ff44!important;color:#c9f3ff!important}
+.nav a:hover,.history-trigger:hover{background:#ffffff0e!important;border-color:#b4dfff30!important;transform:translateY(-1px)}
+.header-tag{border-color:#b5d9ff27!important;background:#101a2b99!important;color:#b9c9dd!important;border-radius:999px}
+.github-link{transition:transform .25s,color .25s}.github-link:hover{color:#9beaff;transform:translateY(-2px)}
+.liquid-island{margin:16px auto 6px!important;border-color:#a4dfff44!important;background:linear-gradient(120deg,#0b1728dc,#12152bdb)!important;color:#d9efff!important;box-shadow:0 9px 34px #0007,inset 0 1px #fff3,0 0 25px #72cfff17!important}
+.island-orb{background:radial-gradient(circle at 32% 28%,#fff,#62e6c4 42%,#3664b4 78%)!important;box-shadow:0 0 14px #5df2b188!important}
+.hero{grid-template-columns:minmax(0,1.02fr) minmax(370px,.98fr)!important;gap:24px 36px!important;align-items:center!important;padding:36px 0 38px!important}
+.hero::before{display:none!important}.hero-copy{max-width:650px}
+.eyebrow{border-color:#9ee4ff45!important;border-radius:999px!important;background:linear-gradient(110deg,#102b3bdb,#15172cdb)!important;color:#c8efff!important;box-shadow:0 0 25px #6bd2ff16,inset 0 1px #fff2}
+.eyebrow-dot{box-shadow:0 0 13px #5df2b1!important}
+h1{font-size:clamp(34px,4.15vw,56px)!important;line-height:1.14!important;letter-spacing:-.045em!important}
+h1 .accent{background-image:linear-gradient(100deg,#ffad87,#ffd78e,#ff8c9f)!important}
+h1 .blue{background-image:linear-gradient(100deg,#8fe3ff,#b69bff,#5df2c1)!important}
+.hero-copy p{max-width:590px;color:#b6c6db!important;font-size:clamp(14px,1.3vw,17px)!important}
+.hero-point{padding:6px 12px 6px 6px;border:1px solid #b6dcff20;border-radius:999px;background:#091425b8;color:#c7d7e9!important}
+.hero-point svg{width:36px!important;height:36px!important;border-radius:50%!important;background:#88dfff16!important;border-color:#a4e4ff36!important;color:#9ceaff!important}
+.hero-art{width:100%;max-width:560px;justify-self:center;filter:drop-shadow(0 20px 42px #050c1f88)!important;animation:novaGlobeFloat 7.5s ease-in-out infinite alternate!important;transform-origin:50% 55%}
+.hero-art svg{width:100%;max-width:560px;overflow:visible;filter:drop-shadow(0 0 25px #5baeff25)}
+@keyframes novaGlobeFloat{from{transform:translate3d(0,2px,0) rotate(-.5deg)}to{transform:translate3d(0,-8px,0) rotate(.5deg)}}
+.chip{animation:novaChipFloat 5s cubic-bezier(.45,0,.25,1) infinite alternate!important}
+@keyframes novaChipFloat{to{transform:translate3d(0,-5px,0)}}
+.status-card{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px!important;padding:18px!important;border:1px solid #9bdcff31!important;border-radius:24px!important;background:linear-gradient(135deg,#0a1829e8,#101329dc)!important;box-shadow:0 24px 60px #0006,inset 0 1px #fff2!important}
+.status-head,.status-bottom,.privacy-zero{grid-column:1/-1}.status-head strong{font-size:16px!important}
+.status-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0;padding:12px 13px!important;border:1px solid #9dc9ef20!important;border-radius:15px;background:#ffffff08!important}
+.status-label{min-width:0;font-size:12px}.status-value{white-space:nowrap;font-size:11px!important}
+.status-check{width:20px;height:20px;font-size:12px;box-shadow:0 0 14px #5df2b144!important}
+.status-bottom{margin-top:2px;padding-top:10px;border-top:1px solid #a8d9ff1b}.privacy-zero{justify-content:center;letter-spacing:.12em}
+.how-it-works{grid-column:1/-1!important;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,3vw,28px);padding:4px 0 0}
+.how-step{gap:2px}.how-step i{color:#a7a0ff!important;letter-spacing:.12em}.how-step b{font-size:13px}
+.generator-panel{margin-bottom:24px!important;padding:clamp(20px,2.5vw,34px)!important;border:1px solid #9bdcff30!important;border-radius:26px!important;background:linear-gradient(140deg,#0b1729e8,#090d19e8)!important;box-shadow:0 22px 62px #0007,inset 0 1px #ffffff18!important}
+.generator-panel::before{display:none!important}.generator-panel::after{color:#a8deff12!important}
+.step-number{border-radius:15px!important;background:linear-gradient(140deg,#8fe3ff,#8c8be9)!important;color:#07101a!important;box-shadow:0 8px 24px #6fcaff25!important;transform:none!important}
+.profile-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+.profile-card{min-height:172px;padding:17px!important;border-radius:20px!important;border-color:#9fd9ff27!important;background:linear-gradient(145deg,#101e31e8,#0a111fe8)!important;box-shadow:inset 0 1px #ffffff12,0 9px 24px #0002;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .35s,background .35s!important}
+.profile-card:hover{transform:translateY(-4px)!important;box-shadow:0 16px 34px #0005,0 0 22px color-mix(in srgb,var(--a) 15%,transparent)!important}
+.profile-card.on{background:linear-gradient(145deg,#152c40,#10152a)!important;box-shadow:0 0 0 1px var(--a),0 12px 34px color-mix(in srgb,var(--a) 18%,transparent)!important}
+.profile-icon{border-radius:13px!important;background:color-mix(in srgb,var(--a) 15%,#101827)!important}.profile-tag{border-radius:999px!important}
+.settings-summary{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important;gap:9px!important;padding:14px!important;border-radius:19px!important}
+.summary-item{border:1px solid #9bd7ff1e!important;border-radius:14px!important;background:#ffffff07!important;padding:11px 13px!important}
+.glass-control{border-color:#9bdcff2d!important;border-radius:20px!important;background:linear-gradient(120deg,#0c1b2cdd,#17142bdd)!important}
+.quick-presets-track{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;gap:10px!important}
+.quick-preset{border-radius:17px!important;border-color:#9bdcff25!important;background:#0b1727e8!important;padding:14px!important}
+.quick-preset.active{border-color:#a7eaff!important;background:linear-gradient(125deg,#17425a,#252044)!important;box-shadow:0 0 22px #69c9ff1b!important}
+.settings-details{border-color:#9bdcff35!important;border-radius:20px!important;background:#071222ee!important}
+.settings-details>summary{border-radius:20px;color:#9ee9ff!important}.settings-inner{padding-top:8px}
+.field select,.field input:not([type=checkbox]),.archive-tools input,.archive-tools select{min-height:48px!important;border-color:#9fc9ef2e!important;border-radius:13px!important;background:#050d1b!important;transition:border-color .24s,box-shadow .24s,background .24s!important}
+.field select:focus,.field input:focus,.archive-tools input:focus,.archive-tools select:focus{border-color:#83dfff!important;box-shadow:0 0 0 3px #83dfff1f!important;background:#081528!important}
+.btn,.help-link{min-height:42px;border-radius:13px!important;border-color:#a9d9ff2b!important;background:linear-gradient(135deg,#111f32,#0b1424)!important;transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s,box-shadow .24s,background .24s!important}
+.btn:hover,.help-link:hover{transform:translateY(-2px)!important;border-color:#8fe3ff88!important;box-shadow:0 8px 22px #0004,0 0 16px #7ddfff18!important}
+.btn:active,.help-link:active{transform:translateY(0) scale(.98)!important}
+.primary{min-height:60px!important;border-radius:17px!important;background:linear-gradient(110deg,#b84d69,#ed8b75 28%,#edc77e 50%,#9b87d2 74%,#b84d69)!important;background-size:240% 100%!important;color:#07101a!important;text-shadow:none!important;box-shadow:0 13px 34px #b96a6d36,inset 0 1px #fff8!important;animation:novaButtonFlow 12s ease-in-out infinite!important;transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .25s!important}
+.primary:hover{transform:translateY(-2px)!important;filter:saturate(1.12) brightness(1.04);box-shadow:0 17px 42px #b96a6d48,inset 0 1px #fff9!important}.primary:active{transform:scale(.985)!important}
+@keyframes novaButtonFlow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.msg,.result,.connect-feedback{border-radius:16px!important}.result{border-color:#5df2b14c!important;background:linear-gradient(145deg,#0b2b2a,#10172a 76%)!important}
+.security-notice{border-radius:15px!important}.import-box{border-radius:16px!important}.import-tab{border-radius:11px!important;transition:background .2s,color .2s}
+.import-tab.active{background:#8fe3ff!important;color:#04101a!important}.conf-highlight{border:1px solid #9bdcff22!important;border-radius:15px!important;background:#020711!important}
+.history-item,.archive-entry{border-radius:16px!important;background:#0b1727!important;transition:transform .24s,border-color .24s,background .24s!important}
+.history-item:hover,.archive-entry:hover{border-color:#8fe3ff5c!important;background:#12243a!important}
+.faq-item{border-color:#9bdcff22!important;border-radius:15px!important}.faq-item[open]{border-color:#8fe3ff55!important;background:#8fe3ff0a!important}
+.nova-modal-card{border-color:#8fdfff55!important;border-radius:22px!important;background:#071222f7!important;box-shadow:0 25px 90px #000c!important}
+.winter-mid-scene{min-height:180px!important;margin:8px auto 22px!important;padding:12px!important;border:1px solid #9bdcff25!important;border-radius:22px!important;background:linear-gradient(135deg,#081629e8,#10152ae8)!important;box-shadow:0 16px 42px #0005,inset 0 1px #ffffff12!important}
+.winter-mid-art{max-height:138px!important}.winter-scene-heading{color:#b8d5ff!important}.winter-scene-caption strong{color:#e1f1ff!important}.winter-scene-caption span{color:#7edec4!important}
+.winter-bottom-scene{border-color:#9bdcff26!important;border-radius:22px 22px 0 0!important;background:#040916!important}
+.winter-bottom-title{color:#c4d8ff!important}.winter-bottom-title strong{letter-spacing:.13em!important}
+footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
+@media(max-width:1080px){
+ .wrap{width:min(calc(100% - 32px),980px)}.topbar-inner{gap:14px}.nav{gap:3px}.nav a,.history-trigger{padding:8px 10px;font-size:13px}
+ .hero{grid-template-columns:minmax(0,1fr) minmax(310px,.9fr)!important;gap:20px!important}
+ .status-card{grid-template-columns:repeat(2,minmax(0,1fr))!important}.profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 20px)!important}.topbar{position:sticky!important;top:0!important}
+ .topbar-inner{min-height:60px;height:auto!important;flex-wrap:wrap;gap:8px;padding:8px 0!important}
+ .brand{flex:1;min-width:0}.brandmark{width:40px;height:40px}.brand-copy strong{font-size:14px}
+ .nav{order:3;flex:1 1 100%;justify-content:flex-start;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:3px 0 5px}
+ .nav::-webkit-scrollbar{display:none}.nav a,.history-trigger{flex:none;min-height:34px;padding:6px 11px;font-size:12px;white-space:nowrap}
+ .header-right{gap:6px}.header-tag:not(.winter-control){display:none}.winter-control{padding:4px 8px;font-size:10px}.winter-control select{font-size:11px}.github-link svg{width:24px;height:24px}
+ .winter-garland{height:37px!important;overflow:hidden}.winter-wire,.winter-pine-rope{height:38px!important}.winter-floating{display:none!important}
+ .hero{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:18px 0 22px!important;text-align:center}
+ .hero-copy{max-width:none}.eyebrow{font-size:11px;padding:7px 11px}
+ h1{font-size:clamp(28px,7vw,38px)!important;margin:14px 0 10px!important}
+ .hero-copy p{margin:0 auto;max-width:570px;font-size:14px!important}
+ .hero-points{justify-content:center;gap:7px;margin-top:14px}.hero-point{font-size:11px;padding-right:9px}.hero-point svg{width:31px!important;height:31px!important}
+ .hero-art{width:min(100%,390px);max-width:390px;margin:0 auto;animation-duration:9s!important}.hero-art svg{width:100%;max-height:330px}
+ .status-card{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:12px!important;border-radius:19px!important}
+ .status-head,.status-bottom,.privacy-zero{grid-column:1/-1!important}.status-head strong{font-size:14px!important}
+ .status-row{padding:10px 9px!important;border-radius:12px!important;flex-wrap:wrap!important;align-items:flex-start!important}
+ .status-label{font-size:11px}.status-value{margin-left:28px;font-size:10px!important}.status-check{width:18px;height:18px}.privacy-zero{font-size:8px;letter-spacing:.06em}
+ .how-it-works{gap:7px 10px;padding:6px 2px 0}.how-step{max-width:28%;text-align:center}
+ .how-step b{font-size:10px;line-height:1.3}.how-step small{font-size:9px}.how-arrow{font-size:12px}
+ .generator-panel{padding:18px 12px!important;border-radius:21px!important;margin-bottom:15px!important}
+ .section-head{align-items:flex-start;gap:9px;margin:2px 0 14px}.step-title{gap:10px}.step-number{width:39px;height:39px;border-radius:13px!important;font-size:15px}
+ h2{font-size:17px!important}.step-title p{font-size:11px}.head-actions{width:100%;gap:6px}.head-actions>*{flex:1;min-width:0;padding:9px 8px;font-size:11px}
+ .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .profile-card{min-height:132px;padding:13px 8px!important;border-radius:16px!important;text-align:center!important;align-items:center}
+ .profile-name{flex-direction:column;gap:6px;font-size:11px;padding:0!important}.profile-title{flex-basis:auto}
+ .profile-icon{width:42px;height:42px;margin:0!important;border-radius:13px!important}.profile-icon svg{width:27px;height:27px}
+ .profile-desc{display:block;font-size:10px;line-height:1.35;margin-top:7px}.profile-tag{font-size:8px}
+ .radio{top:8px;right:8px;width:19px;height:19px;font-size:10px;line-height:17px}.profile-dynamic-badge{font-size:10px}
+ .settings-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;padding:9px!important}
+ .summary-item{min-width:0;padding:9px!important;border-radius:12px!important}.summary-top{font-size:9px}.summary-value{font-size:11px}
+ .glass-control{grid-template-columns:1fr!important;padding:13px!important;border-radius:16px!important}.glass-slider-wrap{max-width:none;min-width:0}
+ .quick-presets-track{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:8px!important;padding:4px 2px 10px}
+ .quick-presets-track::-webkit-scrollbar{display:none}.quick-preset{flex:0 0 min(78%,270px);scroll-snap-align:start;padding:12px!important;border-radius:15px!important}
+ .quick-preset strong{font-size:12px}.quick-preset small{font-size:10px}
+ .settings-details{border-radius:16px!important}.settings-details>summary{padding:13px!important;font-size:13px}.settings-inner{padding:0 10px 13px!important}
+ .grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}.field label{font-size:11px}
+ .field select,.field input:not([type=checkbox]),.archive-tools input,.archive-tools select{min-height:47px!important;font-size:16px!important;border-radius:12px!important}
+ .android-app-bypass{padding:12px!important;border-radius:15px!important}.excluded-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .actions{gap:7px}.actions .btn{flex:1 1 46%;font-size:11px;padding:9px 10px}
+ .generate-step{margin-top:19px;padding-top:17px}.primary{min-height:57px!important;border-radius:15px!important;font-size:15px!important}
+ .result{padding:14px!important;border-radius:18px!important}.import-tabs{gap:4px;padding:6px}.import-tab{padding:8px 10px;font-size:11px}
+ .conf-highlight{font-size:10px;max-height:250px}
+ .winter-mid-scene{min-height:142px!important;margin:4px auto 14px!important;padding:7px!important}.winter-mid-art{max-height:94px!important}
+ .winter-scene-heading{font-size:8px;letter-spacing:.15em}.winter-scene-caption strong{font-size:13px}.winter-scene-caption span{font-size:8px}
+ .winter-bottom-scene{min-height:160px!important;margin-top:15px!important}.winter-bottom-title strong{font-size:17px;letter-spacing:.08em!important}.winter-bottom-title small{font-size:8px}
+ .nova-modal{padding:0}.nova-modal-card{width:100%;max-height:90dvh;border-radius:22px 22px 0 0!important;padding:18px 14px calc(20px + env(safe-area-inset-bottom))!important}
+ .archive-tools{flex-direction:column}
+}
+@media(max-width:390px){
+ .header-right .winter-control{display:none}.hero-art{width:min(100%,340px)}.status-card{gap:6px!important}.status-row{padding:8px 7px!important}
+ .status-label{font-size:10px}.profile-card{min-height:126px}.profile-desc{font-size:9px}.how-it-works{gap:5px}.how-step b{font-size:9px}
+}
+@media(hover:hover) and (pointer:fine){.profile-card:hover,.quick-preset:hover,.history-item:hover,.archive-entry:hover{--liquid-glow:1}}
+@media(prefers-reduced-motion:reduce){
+ body::before,.hero-art,.chip,.primary,.status-check,.winter-bulb,.winter-bauble{animation:none!important}
+ .reveal{opacity:1!important;transform:none!important}.profile-card,.quick-preset,.btn,.help-link{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -925,11 +1067,7 @@ footer::after{
 </header>
 <canvas id="holidaySnow" aria-hidden="true"></canvas>
 <div class="winter-garland" aria-hidden="true"><svg class="winter-wire" viewBox="0 0 1600 40" preserveAspectRatio="none"><path d="M53 10 L121 16 L190 21 L258 22 L326 19 L395 14 L463 7 L532 2 L600 -2 L668 -1 L737 2 L805 9 L873 15 L942 20 L1010 22 L1078 20 L1147 15 L1215 9 L1284 3 L1352 -1 L1420 -2 L1489 1 L1557 7"/></svg><svg class="winter-pine-rope" viewBox="0 0 1600 58" preserveAspectRatio="none"><path d="M0 24 Q70 7 140 23 T280 23 T420 23 T560 23 T700 23 T840 23 T980 23 T1120 23 T1260 23 T1400 23 T1600 23" fill="none" stroke="#1d704d" stroke-width="10" stroke-linecap="round"/><path d="M28 22l-18-12m18 12L8 34m70-11L58 9m20 14L59 36m70-13-18-12m18 12-20 14m70-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13m72-14-18-13m18 13-19 13" fill="none" stroke="#319567" stroke-width="4" stroke-linecap="round"/></svg><div class="winter-bulbs" id="winterBulbs"></div></div>
-<div class="winter-floating" aria-hidden="true"><div class="winter-sock" style="--left:6px;--top:60px;--swing:5.2s">
-  <svg viewBox="0 0 64 86"><defs><linearGradient id="sockRed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9a9f"/><stop offset=".48" stop-color="#e83e64"/><stop offset="1" stop-color="#8f183e"/></linearGradient></defs><path d="M17 15h30v36c0 8 4 12 11 17 8 8 3 18-8 18-8 0-14-7-21-10-8-4-12-8-12-17V15Z" fill="url(#sockRed)" stroke="#ffc6d0" stroke-opacity=".6"/><path d="M14 9h36v17H14z" rx="5" fill="#f7f4ea"/><path d="M14 20h36" stroke="#d7e7ff" stroke-width="3"/><path d="M32 34c2 7 5 10 12 12-7 2-10 5-12 12-2-7-5-10-12-12 7-2 10-5 12-12Z" fill="#fff1c7"/><path d="M22 65q12 8 25 0" stroke="#ffd0d9" stroke-width="2" fill="none" opacity=".65"/></svg>
- </div><div class="winter-sock" style="--left:calc(100% - 66px);--top:80px;--swing:6.1s">
-  <svg viewBox="0 0 64 86"><defs><linearGradient id="sockGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#74f1cc"/><stop offset=".48" stop-color="#159c83"/><stop offset="1" stop-color="#075b62"/></linearGradient></defs><path d="M17 15h30v36c0 8 4 12 11 17 8 8 3 18-8 18-8 0-14-7-21-10-8-4-12-8-12-17V15Z" fill="url(#sockGreen)" stroke="#b4ffe7" stroke-opacity=".6"/><path d="M14 9h36v17H14z" fill="#f4f5f4"/><path d="M14 20h36" stroke="#d7e7ff" stroke-width="3"/><path d="M32 34c2 7 5 10 12 12-7 2-10 5-12 12-2-7-5-10-12-12 7-2 10-5 12-12Z" fill="#fff1c7"/><path d="M22 65q12 8 25 0" stroke="#b6ffe8" stroke-width="2" fill="none" opacity=".65"/></svg>
- </div><div class="winter-bauble" style="--left:20px;--top:190px;--orb:#ff5f7e"></div><div class="winter-bauble" style="--left:10px;--top:330px;--orb:#ffc45c"></div><div class="winter-bauble" style="--left:calc(100% - 44px);--top:230px;--orb:#57c5ff"></div><div class="winter-bauble" style="--left:calc(100% - 58px);--top:360px;--orb:#b08cff"></div></div>
+<div class="winter-floating" aria-hidden="true"><div class="winter-bauble" style="--left:20px;--top:190px;--orb:#ff5f7e"></div><div class="winter-bauble" style="--left:10px;--top:330px;--orb:#ffc45c"></div><div class="winter-bauble" style="--left:calc(100% - 44px);--top:230px;--orb:#57c5ff"></div><div class="winter-bauble" style="--left:calc(100% - 58px);--top:360px;--orb:#b08cff"></div></div>
 <div class="wrap">
  <div class="liquid-island" aria-label="NOVA Liquid Glass">
   <span class="island-orb"></span><span class="island-title">NOVA · LIQUID GLASS</span>
@@ -947,7 +1085,72 @@ footer::after{
     <span class="hero-point"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4 4 0 0 1 6 0m-3 4h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>ПК и телефоны</span>
    </div>
   </div>
-  <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 430 340" fill="none"><defs><radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop stop-color="#63adff"/><stop offset=".45" stop-color="#1a3c96"/><stop offset="1" stop-color="#040916"/></radialGradient></defs><circle cx="215" cy="180" r="94" stroke="#4d8dff" opacity="0"><animate attributeName="r" values="94;158" dur="3s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="3s" begin="0s" repeatCount="indefinite"/></circle><circle cx="215" cy="180" r="94" stroke="#4d8dff" opacity="0"><animate attributeName="r" values="94;158" dur="3s" begin="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="3s" begin="1.5s" repeatCount="indefinite"/></circle><path d="M215 0v54" stroke="#8fa6c4"/><circle cx="215" cy="66" r="11" stroke="#ffd27a" stroke-width="4"/><rect x="192" y="74" width="46" height="22" rx="5" fill="#ffd27a"/><circle cx="215" cy="180" r="94" fill="url(#ball)" stroke="#6fd4ff" stroke-width="2"/><g stroke="#8fd0ff" stroke-opacity=".45" stroke-width="1.5"><ellipse cx="215" cy="180" rx="94" ry="94"><animate attributeName="rx" values="94;0;94" dur="6s" begin="-0s" repeatCount="indefinite"/></ellipse><ellipse cx="215" cy="180" rx="94" ry="94"><animate attributeName="rx" values="94;0;94" dur="6s" begin="-2s" repeatCount="indefinite"/></ellipse><ellipse cx="215" cy="180" rx="94" ry="94"><animate attributeName="rx" values="94;0;94" dur="6s" begin="-4s" repeatCount="indefinite"/></ellipse><ellipse cx="215" cy="180" rx="94" ry="32"/></g><text x="215" y="193" font-size="36" font-weight="900" letter-spacing="2" fill="#fff" text-anchor="middle">WARP</text><g transform="rotate(-18 215 180)"><path id="o1" d="M40 180a175 50 0 1 0 350 0a175 50 0 1 0-350 0" stroke="#ff7a1a" stroke-opacity=".6" stroke-dasharray="4 8"><animate attributeName="stroke-dashoffset" values="48;0" dur="1.6s" repeatCount="indefinite"/></path><circle r="7" fill="#ff7a1a"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#o1"/></animateMotion></circle><circle r="3.5" fill="#fff"><animateMotion dur="5s" begin="-2.5s" repeatCount="indefinite"><mpath href="#o1"/></animateMotion></circle></g><g transform="rotate(24 215 180)"><path id="o2" d="M40 180a175 50 0 1 0 350 0a175 50 0 1 0-350 0" stroke="#6fd4ff" stroke-opacity=".6" stroke-dasharray="4 8"><animate attributeName="stroke-dashoffset" values="48;0" dur="1.6s" repeatCount="indefinite"/></path><circle r="7" fill="#6fd4ff"><animateMotion dur="3.8s" repeatCount="indefinite"><mpath href="#o2"/></animateMotion></circle><circle r="3.5" fill="#fff"><animateMotion dur="3.8s" begin="-1.9s" repeatCount="indefinite"><mpath href="#o2"/></animateMotion></circle></g><g class="chip" style="animation-delay:-0s"><rect x="6" y="66" width="96" height="30" rx="15" fill="#0d1119" stroke="#ffffff30"/><circle cx="24" cy="81" r="5" fill="#22c55e"/><text x="37" y="85" fill="#e5f0ff" font-size="11" font-weight="700">CONFIG</text></g><g class="chip" style="animation-delay:-1s"><rect x="326" y="58" width="96" height="30" rx="15" fill="#0d1119" stroke="#ffffff30"/><circle cx="344" cy="73" r="5" fill="#22c55e"/><text x="357" y="77" fill="#e5f0ff" font-size="11" font-weight="700">ROUTES</text></g><g class="chip" style="animation-delay:-2s"><rect x="10" y="286" width="96" height="30" rx="15" fill="#0d1119" stroke="#ffffff30"/><circle cx="28" cy="301" r="5" fill="#22c55e"/><text x="41" y="305" fill="#e5f0ff" font-size="11" font-weight="700">DNS</text></g><g class="chip" style="animation-delay:-3s"><rect x="320" y="292" width="96" height="30" rx="15" fill="#0d1119" stroke="#ffffff30"/><circle cx="338" cy="307" r="5" fill="#22c55e"/><text x="351" y="311" fill="#e5f0ff" font-size="11" font-weight="700">ENDPOINT</text></g></svg></div>
+  <div class="hero-art" aria-hidden="true">
+<svg class="nova-globe" viewBox="0 0 430 370" fill="none">
+ <defs>
+  <radialGradient id="novaAura" cx=".5" cy=".48" r=".54"><stop stop-color="#79d8ff" stop-opacity=".3"/><stop offset=".72" stop-color="#8d74ff" stop-opacity=".11"/><stop offset="1" stop-color="#8d74ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="novaSphere" cx=".34" cy=".24" r=".82"><stop stop-color="#5e9bcb"/><stop offset=".34" stop-color="#1d477b"/><stop offset=".72" stop-color="#102342"/><stop offset="1" stop-color="#050b18"/></radialGradient>
+  <linearGradient id="novaSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#102a4a"/><stop offset=".52" stop-color="#183f63"/><stop offset="1" stop-color="#8cbfd0"/></linearGradient>
+  <linearGradient id="novaSnow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e5f5ff"/><stop offset="1" stop-color="#9fc9df"/></linearGradient>
+  <linearGradient id="novaGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#76501d"/><stop offset=".22" stop-color="#fff0b6"/><stop offset=".48" stop-color="#d5a64b"/><stop offset=".72" stop-color="#fff0bd"/><stop offset="1" stop-color="#78531f"/></linearGradient>
+  <linearGradient id="novaBase" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e65a69"/><stop offset=".28" stop-color="#9e293e"/><stop offset=".72" stop-color="#501426"/><stop offset="1" stop-color="#1b0b19"/></linearGradient>
+  <radialGradient id="novaGlass" cx=".25" cy=".18" r=".9"><stop stop-color="#fff" stop-opacity=".35"/><stop offset=".24" stop-color="#c8efff" stop-opacity=".08"/><stop offset=".76" stop-color="#5ab8ea" stop-opacity=".02"/><stop offset="1" stop-color="#9be2ff" stop-opacity=".18"/></radialGradient>
+  <clipPath id="novaGlobeClip"><circle cx="215" cy="151" r="111"/></clipPath>
+  <filter id="novaSoftGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+ </defs>
+ <circle cx="215" cy="156" r="166" fill="url(#novaAura)"/>
+ <circle cx="215" cy="151" r="125" fill="#53bfff" opacity=".08" filter="url(#novaSoftGlow)"/>
+ <path d="M215 8v30" stroke="url(#novaGold)" stroke-width="3" stroke-linecap="round"/>
+ <path d="M202 34h26l6 14h-38z" fill="url(#novaGold)" stroke="#fff0c1" stroke-opacity=".55"/>
+ <circle cx="215" cy="151" r="112" fill="url(#novaSphere)" stroke="#b8e8ff" stroke-opacity=".82" stroke-width="3"/>
+ <g clip-path="url(#novaGlobeClip)">
+  <rect x="100" y="38" width="230" height="230" fill="url(#novaSky)"/>
+  <path d="M92 104Q143 33 190 75T292 70T347 56" stroke="#5ff0c0" stroke-width="15" stroke-linecap="round" stroke-opacity=".19"/>
+  <path d="M98 116Q160 56 205 92T331 75" stroke="#9aafff" stroke-width="6" stroke-linecap="round" stroke-opacity=".17"/>
+  <circle cx="284" cy="88" r="17" fill="#fff2cb"/><circle cx="291" cy="82" r="16" fill="#1a3d62"/>
+  <g fill="#fff" opacity=".88"><circle cx="137" cy="75" r="1.8"/><circle cx="171" cy="105" r="1.4"/><circle cx="230" cy="58" r="2"/><circle cx="314" cy="116" r="1.7"/><circle cx="257" cy="126" r="1.2"/><circle cx="120" cy="143" r="1.4"/><circle cx="190" cy="87" r="1.3"/><circle cx="301" cy="57" r="1.2"/></g>
+  <g fill="#124e3d" stroke="#2b805c" stroke-width="1.5"><path d="M119 211 147 135l28 76Z"/><path d="M105 219 147 168l42 51Z"/><path d="M275 220 302 141l27 79Z"/><path d="M260 224 302 172l43 52Z"/><path d="M163 218 184 163l21 55Z"/></g>
+  <g fill="#e7f8f5"><path d="m147 135 8 25-8-6-8 6Z"/><path d="m302 141 8 25-8-6-8 6Z"/><path d="m184 163 7 21-7-5-7 5Z"/></g>
+  <g transform="translate(214 165)">
+   <path d="M-34 43V-2L0-27 34-2V43Z" fill="#76513e" stroke="#e4bc91" stroke-width="2"/>
+   <path d="M-42 1 0-33 42 1 35 7 0-19-35 7Z" fill="#7f2b37" stroke="#f1c59c" stroke-width="2"/>
+   <path d="M-11 43V14Q0 0 11 14V43Z" fill="#2b1a20"/>
+   <rect x="-27" y="8" width="12" height="14" rx="1.5" fill="#ffd78b"/><rect x="15" y="8" width="12" height="14" rx="1.5" fill="#ffd78b"/>
+   <path d="M-21 8v14M-27 15h12M21 8v14M15 15h12" stroke="#77442e" stroke-width="1.5"/>
+   <path d="M-42 1 0-33 42 1" stroke="#f8fbff" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <path d="M92 218Q143 185 188 211T278 207T341 208V276H92Z" fill="#d4ecf7"/>
+  <path d="M91 236Q142 213 200 235T306 228T346 233V278H91Z" fill="url(#novaSnow)"/>
+  <path d="M98 247Q160 230 216 248T337 243" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#fff" opacity=".9"><circle cx="117" cy="122" r="2.2"/><circle cx="157" cy="151" r="1.8"/><circle cx="199" cy="119" r="2.1"/><circle cx="251" cy="108" r="1.7"/><circle cx="294" cy="143" r="2.2"/><circle cx="326" cy="181" r="1.8"/><circle cx="137" cy="191" r="1.6"/><circle cx="232" cy="210" r="2"/><circle cx="278" cy="193" r="1.5"/></g>
+  <g fill="#fff" opacity=".8"><circle cx="132" cy="58" r="2"/><circle cx="198" cy="70" r="1.4"/><circle cx="316" cy="91" r="1.6"/><circle cx="166" cy="118" r="1.6"/><circle cx="273" cy="77" r="1.8"/><animateTransform attributeName="transform" type="translate" values="0 -30;0 210" dur="11s" repeatCount="indefinite"/></g>
+ </g>
+ <circle cx="215" cy="151" r="112" fill="url(#novaGlass)"/>
+ <path d="M133 96Q151 54 195 48" stroke="#fff" stroke-opacity=".52" stroke-width="9" stroke-linecap="round"/>
+ <path d="M124 119Q129 94 143 78" stroke="#c7ecff" stroke-opacity=".44" stroke-width="5" stroke-linecap="round"/>
+ <path d="M286 219Q312 198 321 169" stroke="#8edaff" stroke-opacity=".24" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="215" cy="151" r="112" stroke="#e6f8ff" stroke-opacity=".68" stroke-width="2.2"/>
+ <text x="215" y="165" text-anchor="middle" font-size="35" font-weight="900" letter-spacing="4" fill="#fff" stroke="#173b63" stroke-opacity=".6" stroke-width="1.2" paint-order="stroke">WARP</text>
+ <g transform="rotate(-15 215 164)">
+  <path id="novaOrbitPath" d="M39 164a176 47 0 1 0 352 0a176 47 0 1 0-352 0" stroke="#ffd27a" stroke-opacity=".58" stroke-width="1.8" stroke-dasharray="3 8"/>
+  <circle r="6" fill="#ffe4a1"><animateMotion dur="8s" repeatCount="indefinite"><mpath href="#novaOrbitPath"/></animateMotion></circle>
+  <circle r="2.7" fill="#fff"><animateMotion dur="8s" begin="-4s" repeatCount="indefinite"><mpath href="#novaOrbitPath"/></animateMotion></circle>
+ </g>
+ <g transform="rotate(18 215 164)">
+  <path id="novaOrbitPath2" d="M44 164a171 55 0 1 0 342 0a171 55 0 1 0-342 0" stroke="#8fe3ff" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="2 11"/>
+  <circle r="4.5" fill="#8fe3ff"><animateMotion dur="10s" repeatCount="indefinite"><mpath href="#novaOrbitPath2"/></animateMotion></circle>
+ </g>
+ <path d="M119 251h192l17 56H102z" fill="url(#novaBase)" stroke="#e3a0a0" stroke-opacity=".55" stroke-width="1.5"/>
+ <path d="M113 253h204" stroke="url(#novaGold)" stroke-width="8" stroke-linecap="round"/>
+ <path d="M129 269h172" stroke="#ffb6a6" stroke-opacity=".26" stroke-width="2"/>
+ <text x="215" y="291" text-anchor="middle" font-size="18" font-weight="850" letter-spacing="7" fill="#ffe9bd">NOVA</text>
+ <path d="M102 307h226q12 0 12 11v2q0 8-12 8H102q-12 0-12-8v-2q0-11 12-11Z" fill="url(#novaGold)" stroke="#fff0bd" stroke-opacity=".7"/>
+ <path d="M112 312h206" stroke="#fff8d8" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+ <g class="chip" style="animation-delay:-.6s"><rect x="4" y="82" width="91" height="29" rx="14.5" fill="#071321" stroke="#9adfff66"/><circle cx="20" cy="96.5" r="4.5" fill="#5df2b1"/><text x="32" y="100" fill="#e8f6ff" font-size="10" font-weight="700">CONFIG</text></g>
+ <g class="chip" style="animation-delay:-1.7s"><rect x="333" y="91" width="93" height="29" rx="14.5" fill="#071321" stroke="#9adfff66"/><circle cx="349" cy="105.5" r="4.5" fill="#5df2b1"/><text x="361" y="109" fill="#e8f6ff" font-size="10" font-weight="700">ROUTES</text></g>
+ <g class="chip" style="animation-delay:-2.8s"><rect x="4" y="294" width="91" height="29" rx="14.5" fill="#071321" stroke="#9adfff66"/><circle cx="20" cy="308.5" r="4.5" fill="#5df2b1"/><text x="32" y="312" fill="#e8f6ff" font-size="10" font-weight="700">DNS</text></g>
+ <g class="chip" style="animation-delay:-3.9s"><rect x="333" y="300" width="93" height="29" rx="14.5" fill="#071321" stroke="#9adfff66"/><circle cx="349" cy="314.5" r="4.5" fill="#5df2b1"/><text x="361" y="318" fill="#e8f6ff" font-size="10" font-weight="700">API</text></g>
+</svg></div>
   <aside class="status-card" aria-label="Состояние системы">
    <div class="status-head"><strong>Состояние системы</strong><span class="status-all" id="systemOverall">Проверка</span></div>
    <div class="status-row" tabindex="0" role="note" title="Генерация ключей происходит в браузере через WebCrypto. Приватный ключ не отправляется на сервер."><span class="status-label"><i class="status-check">✓</i>Генерация ключей</span><span class="status-value" id="stKey">Проверяю…</span></div>
@@ -959,7 +1162,7 @@ footer::after{
  </section>
  <section class="winter-mid-scene" aria-label="Новогодняя зимняя сцена">
   <div class="winter-scene-heading"><span>✦</span> MERRY CHRISTMAS <span>✦</span></div>
-  <svg class="winter-mid-art" viewBox="0 0 1200 220" role="img" aria-label="Заснеженный лес, рождественская ёлка и подарки">
+  <svg class="winter-mid-art" viewBox="0 0 1200 220" role="img" aria-label="Заснеженный лес и рождественская ёлка">
    <defs>
     <linearGradient id="midTree" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#47b77b"/><stop offset="1" stop-color="#0d553b"/></linearGradient>
     <linearGradient id="midSnow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8ffff"/><stop offset="1" stop-color="#9bcde8"/></linearGradient>
@@ -992,8 +1195,8 @@ footer::after{
     <g fill="#ed6976" stroke="#ffe4c0" stroke-width="1.2"><circle cx="-16" cy="39" r="4"/><circle cx="17" cy="50" r="4"/><circle cx="-4" cy="68" r="4"/></g>
     <g fill="#ffe29a"><circle cx="9" cy="34" r="3"/><circle cx="-19" cy="58" r="3"/><circle cx="8" cy="77" r="3"/></g>
    </g>
-   <g transform="translate(470 148)"><rect x="-28" y="-25" width="56" height="44" rx="4" fill="#a83745"/><path d="M0 -25V19M-28 -7H28" stroke="#f4cf83" stroke-width="7"/><path d="M0 -25C-29 -50-39 -22-12 -14M0 -25C29 -50 39 -22 12 -14" fill="none" stroke="#f4cf83" stroke-width="6" stroke-linecap="round"/></g>
-   <g transform="translate(710 154)"><rect x="-34" y="-30" width="68" height="49" rx="4" fill="#176344"/><path d="M0 -30V19M-34 -9H34" stroke="#f4cf83" stroke-width="7"/><path d="M0 -30C-30 -57-44 -27-12 -18M0 -30C30 -57 44 -27 12 -18" fill="none" stroke="#f4cf83" stroke-width="6" stroke-linecap="round"/></g>
+   
+   
    <g fill="#fff" opacity=".85"><circle cx="260" cy="104" r="2"/><circle cx="340" cy="83" r="3"/><circle cx="415" cy="124" r="2"/><circle cx="815" cy="112" r="3"/><circle cx="890" cy="82" r="2"/><circle cx="990" cy="126" r="2"/><circle cx="182" cy="142" r="2"/><circle cx="742" cy="91" r="2"/></g>
   </svg>
   <div class="winter-scene-caption"><strong>Пусть зима будет волшебной</strong><span>❄ NOVA WARP · WINTER EDITION ❄</span></div>
@@ -1173,8 +1376,8 @@ footer::after{
   </g>
   <g fill="#f3d58e"><circle cx="280" cy="70" r="2"/><circle cx="388" cy="43" r="3"/><circle cx="765" cy="44" r="2"/><circle cx="865" cy="76" r="3"/><circle cx="1080" cy="34" r="2"/></g>
   <g fill="#fff" opacity=".9"><circle cx="180" cy="36" r="2"/><circle cx="315" cy="115" r="2"/><circle cx="455" cy="30" r="2"/><circle cx="730" cy="88" r="2"/><circle cx="940" cy="32" r="2"/></g>
-  <g transform="translate(340 179)"><rect x="-24" y="-24" width="48" height="37" rx="3" fill="#a83d4c"/><path d="M0-24V13M-24-8H24" stroke="#f5cf82" stroke-width="6"/></g>
-  <g transform="translate(850 184)"><rect x="-28" y="-27" width="56" height="40" rx="3" fill="#176347"/><path d="M0-27V13M-28-8H28" stroke="#f5cf82" stroke-width="6"/></g>
+  
+  
  </svg>
  <div class="winter-bottom-title"><span>✦</span><strong>WINTER WONDERLAND</strong><span>✦</span><small>С теплом и заботой · NOVA WARP CONFIG STUDIO</small></div>
 </section>
@@ -2365,7 +2568,7 @@ status();
    phase:random(0,Math.PI*2),drift:random(5, mobile?18:26),angle:random(0,Math.PI*2),
    spin:random(-.18,.18),alpha:random(.38,.88),color:colors[Math.floor(Math.random()*colors.length)]};
  }
- const particleCount=mobile?44:148;
+ const particleCount=mobile?28:92;
  let flakes=Array.from({length:particleCount},()=>makeFlake(true));
  function drawSparkle(f){
   const r=f.size/2;
@@ -2377,7 +2580,7 @@ status();
   ctx.lineWidth=Math.max(1,f.size*.13);
   ctx.lineCap="round";
   ctx.shadowColor=f.color;
-  ctx.shadowBlur=f.size*.7;
+  ctx.shadowBlur=f.size*.35;
   ctx.beginPath();
   for(let arm=0;arm<6;arm++){
    const a=arm*Math.PI/3;
@@ -2419,7 +2622,7 @@ status();
  }
  resize();
  window.addEventListener("resize",resize,{passive:true});
- document.addEventListener("visibilitychange",()=>{if(!document.hidden){last=performance.now();}});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSnow();}else{last=performance.now();startSnow();}});
  function startSnow(){
   if(animationAllowed()&&!frameId){last=performance.now();frameId=requestAnimationFrame(animate);}
  }
@@ -2441,29 +2644,53 @@ status();
 </script>
 <script>
 (()=>{
-const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(still){document.querySelector(".hero-art svg").pauseAnimations();return;}
-const liquidSelector=".profile-card,.quick-preset,.status-card,.history-item,.archive-entry,.settings-summary,.nova-modal-card";
-document.addEventListener("pointermove",e=>{
- const c=e.target.closest&&e.target.closest(liquidSelector);
- if(!c)return;
- const r=c.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),y=Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)));
- c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px");
- c.style.setProperty("--liquid-x",(x*100)+"%");c.style.setProperty("--liquid-y",(y*100)+"%");
- c.style.setProperty("--liquid-rotate-x",((.5-y)*5)+"deg");c.style.setProperty("--liquid-rotate-y",((x-.5)*5)+"deg");c.style.setProperty("--liquid-glow","1");
-},{passive:true});
-document.addEventListener("pointerout",e=>{
- const c=e.target.closest&&e.target.closest(liquidSelector);
- if(!c||c.contains(e.relatedTarget))return;
- c.style.setProperty("--liquid-rotate-x","0deg");c.style.setProperty("--liquid-rotate-y","0deg");c.style.setProperty("--liquid-glow","0");
-},{passive:true});
-document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(liquidSelector);if(c)c.style.setProperty("--liquid-scale",".982");},{passive:true});
-document.addEventListener("pointerup",e=>{const c=e.target.closest&&e.target.closest(liquidSelector);if(c)c.style.setProperty("--liquid-scale","1");},{passive:true});
-document.addEventListener("pointercancel",()=>document.querySelectorAll(liquidSelector).forEach(c=>c.style.setProperty("--liquid-scale","1")),{passive:true});
-if("IntersectionObserver" in window){const io=new IntersectionObserver(list=>list.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}}),{threshold:.02});document.querySelectorAll("main>.generator-panel").forEach(p=>{p.classList.add("reveal");io.observe(p);});}
-document.querySelectorAll(".summary-value").forEach(el=>{let prev=el.textContent;new MutationObserver(()=>{if(el.textContent===prev)return;prev=el.textContent;el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");}).observe(el,{childList:true,characterData:true,subtree:true});});
-const res=document.getElementById("result");let was=false;
-new MutationObserver(()=>{const now=res.classList.contains("show");if(now&&!was){const r=document.getElementById("generate").getBoundingClientRect();for(let i=0;i<40;i++){const p=document.createElement("i"),a=Math.random()*6.28,d=80+Math.random()*180;p.className="spark";p.style.cssText="left:"+(r.left+r.width*Math.random())+"px;top:"+(r.top+r.height/2)+"px;background:"+["#ff5f7e","#ffd27a","#6fd4ff","#79e8bd","#fff"][i%5]+";--dx:"+Math.cos(a)*d+"px;--dy:"+Math.sin(a)*d+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1100);}}was=now;}).observe(res,{attributes:true,attributeFilter:["class"]});
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const finePointer=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+ const globe=document.querySelector(".hero-art svg");
+ if(reduced&&globe&&typeof globe.pauseAnimations==="function")globe.pauseAnimations();
+ const selector=".profile-card,.quick-preset,.status-card,.history-item,.archive-entry,.settings-summary,.nova-modal-card";
+ if(finePointer&&!reduced){
+  let pending=null,frame=0,last=null;
+  document.addEventListener("pointermove",event=>{
+   const target=event.target.closest&&event.target.closest(selector);
+   if(!target){if(last){last.style.setProperty("--liquid-rotate-x","0deg");last.style.setProperty("--liquid-rotate-y","0deg");last.style.setProperty("--liquid-glow","0");last=null;}return;}
+   pending={target,x:event.clientX,y:event.clientY};
+   if(frame)return;
+   frame=requestAnimationFrame(()=>{
+    frame=0;if(!pending)return;
+    const {target:card,x,y}=pending;pending=null;
+    if(last&&last!==card){last.style.setProperty("--liquid-rotate-x","0deg");last.style.setProperty("--liquid-rotate-y","0deg");last.style.setProperty("--liquid-glow","0");}
+    const rect=card.getBoundingClientRect(),px=Math.max(0,Math.min(1,(x-rect.left)/Math.max(1,rect.width))),py=Math.max(0,Math.min(1,(y-rect.top)/Math.max(1,rect.height)));
+    card.style.setProperty("--liquid-x",(px*100)+"%");card.style.setProperty("--liquid-y",(py*100)+"%");
+    card.style.setProperty("--liquid-rotate-x",((.5-py)*2.4)+"deg");card.style.setProperty("--liquid-rotate-y",((px-.5)*2.4)+"deg");
+    card.style.setProperty("--liquid-glow","1");last=card;
+   });
+  },{passive:true});
+ }
+ document.addEventListener("pointerdown",event=>{const card=event.target.closest&&event.target.closest(selector);if(card)card.style.setProperty("--liquid-scale",".99");},{passive:true});
+ const release=()=>document.querySelectorAll(selector).forEach(card=>card.style.setProperty("--liquid-scale","1"));
+ document.addEventListener("pointerup",release,{passive:true});document.addEventListener("pointercancel",release,{passive:true});
+ if("IntersectionObserver" in window){
+  const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("in");io.unobserve(entry.target);}}),{threshold:.02});
+  document.querySelectorAll("main>.generator-panel").forEach(panel=>{panel.classList.add("reveal");io.observe(panel);});
+ }
+ document.querySelectorAll(".summary-value").forEach(element=>{
+  let previous=element.textContent;
+  new MutationObserver(()=>{if(element.textContent===previous)return;previous=element.textContent;element.classList.remove("flash");void element.offsetWidth;element.classList.add("flash");}).observe(element,{childList:true,characterData:true,subtree:true});
+ });
+ const result=document.getElementById("result");let wasVisible=false;
+ if(result)new MutationObserver(()=>{
+  const visible=result.classList.contains("show");
+  if(visible&&!wasVisible){
+   const rect=document.getElementById("generate").getBoundingClientRect();
+   for(let i=0;i<22;i++){
+    const particle=document.createElement("i"),angle=Math.random()*Math.PI*2,distance=55+Math.random()*100;
+    particle.className="spark";particle.style.cssText="left:"+(rect.left+rect.width*Math.random())+"px;top:"+(rect.top+rect.height/2)+"px;background:"+["#ff9d9f","#ffd27a","#8fe3ff","#5df2b1","#fff"][i%5]+";--dx:"+(Math.cos(angle)*distance)+"px;--dy:"+(Math.sin(angle)*distance)+"px";
+    document.body.appendChild(particle);setTimeout(()=>particle.remove(),950);
+   }
+  }
+  wasVisible=visible;
+ }).observe(result,{attributes:true,attributeFilter:["class"]});
 })();
 </script>
 
