@@ -1032,7 +1032,7 @@ const $=id=>document.getElementById(id);
 let configText="",fileName="NOVA-WARP.conf",busy=false,privateKeyVisible=false;
 // Последняя регистрация хранится только в памяти страницы.
 // По ней файл пересобирается без новой регистрации, когда меняется порт или параметры.
-let lastKey=null,lastRegistration=null,lastCreatedText="";
+let lastKey=null,lastRegistration=null,lastCreatedText="",lastCreatedIso="";
 
 function showMessage(message,type){const el=$("message");el.textContent=message;el.className="msg show "+type;}
 function setFlow(step){
@@ -1080,23 +1080,30 @@ function renderHistory(){
   list.appendChild(button);
  });
 }
-function saveHistory(){
+function saveHistory(force){
+ const previous=readHistory();
+ if(previous.length>=10&&!force){renderHistory();return false;}
  const dnsValue=$("dns").value;
  const match=Array.from($("dnsPreset").options).find(o=>o.value===dnsValue);
  const entry={
-  created:new Date().toISOString(),
+  created:lastCreatedIso||new Date().toISOString(),
   device:$("deviceType").value,
   mtu:Number($("mtu").value),
   dns:dnsValue,
   dnsName:match?match.textContent.trim():"Свой DNS",
   keepalive:Number($("keepalive").value),
   routes:$("routes").value,
-  port:currentPort()
+  routesCustom:$("routesCustom").value,
+  lanBypass:$("lanBypass").checked,
+  port:currentPort(),
+  quickPreset:activeQuickPreset
  };
  EXTRA.forEach(id=>{entry[id]=$(id).value;});
- const entries=[entry,...readHistory()].slice(0,10);
- try{localStorage.setItem(HISTORY_KEY,JSON.stringify(entries));}catch(_){}
+ const entries=[entry,...previous].slice(0,10);
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(entries));}catch(_){return false;}
  renderHistory();
+ if(!$("archiveModal").hidden)renderArchiveModal();
+ return true;
 }
 function escapeHtml(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -1126,6 +1133,172 @@ function renderImportInstruction(tab){
  document.querySelectorAll("[data-import-tab]").forEach(button=>button.classList.toggle("active",button.dataset.importTab===tab));
  $("importInstruction").textContent=instructions[tab]||instructions.awg;
 }
+
+function safeArchiveEntry(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+ const devices=["Android","iOS","Windows","macOS","Linux"];
+ const profile=["1.0","1.5","2.0","3.0","3.1","wg"];
+ const device=devices.includes(raw.device)?raw.device:"Android";
+ const proto=profile.includes(String(raw.proto))?String(raw.proto):"3.1";
+ const mtu=[1280,1320,1380,1400,1412,1420].includes(Number(raw.mtu))?Number(raw.mtu):1280;
+ const port=PORTS.includes(Number(raw.port))?Number(raw.port):DEFAULT_PORT;
+ const routes=typeof raw.routes==="string"&&raw.routes.length<1800?raw.routes:"0.0.0.0/0";
+ const dns=typeof raw.dns==="string"&&raw.dns.length<250?raw.dns:"1.1.1.1, 1.0.0.1";
+ try{normalizeDns(dns);}catch(_){return null;}
+ const junk=["10,40,70","120,23,911"].includes(String(raw.junk))?String(raw.junk):"10,40,70";
+ return {
+  created:typeof raw.created==="string"?raw.created:new Date().toISOString(),
+  device,proto,mtu,port,routes,dns,
+  dnsName:typeof raw.dnsName==="string"?raw.dnsName:"DNS",
+  keepalive:[15,25,30,40,45,0].includes(Number(raw.keepalive))?Number(raw.keepalive):25,
+  routesCustom:typeof raw.routesCustom==="string"?raw.routesCustom.slice(0,1500):"",
+  lanBypass:raw.lanBypass===true,
+  quickPreset:QUICK_PRESETS[raw.quickPreset]?raw.quickPreset:"balanced",
+  net:raw.net==="mobile"?"mobile":"wifi",
+  endpointHost:"",
+  junk,
+  i1Type:["quic","dns",""].includes(raw.i1Type)?raw.i1Type:"quic",
+  i1Custom:""
+ };
+}
+function restoreHistoryEntry(entry){
+ if(!entry)return;
+ const safe=safeArchiveEntry(entry);
+ if(!safe){showMessage("Запись архива содержит некорректные параметры.","error");return;}
+ $("deviceType").value=safe.device;
+ $("proto").value=safe.proto;
+ $("mtu").value=String(safe.mtu);
+ $("dns").value=safe.dns;
+ $("dnsPreset").value=Array.from($("dnsPreset").options).some(o=>o.value===safe.dns)?safe.dnsPreset||safe.dns:$("dnsPreset").value;
+ const dnsMatch=Array.from($("dnsPreset").options).find(o=>o.value===safe.dns);
+ if(dnsMatch)$("dnsPreset").value=dnsMatch.value;
+ $("keepalive").value=String(safe.keepalive);
+ $("routes").value=safe.routes;
+ $("routesCustom").value=safe.routesCustom;
+ $("lanBypass").checked=safe.lanBypass;
+ $("endpointPort").value=String(safe.port);
+ $("net").value=safe.net;
+ $("junk").value=safe.junk;
+ $("i1Type").value=safe.i1Type;
+ $("i1Custom").value="";
+ activeQuickPreset=safe.quickPreset;
+ $("presetDirty").hidden=true;$("resetQuickPreset").hidden=true;
+ showPreset();
+ if($("archiveModal"))closeNovaModal($("archiveModal"));
+ if($("settingsDetails"))$("settingsDetails").open=true;
+ showMessage("Параметры архива восстановлены. Приватный ключ не сохранялся — для нового файла потребуется новая регистрация.","info");
+ $("generate").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderArchiveModal(){
+ const entries=readHistory(),list=$("archiveList");
+ if(!list)return;
+ $("archiveModalCount").textContent=entries.length+" / 10";
+ $("historyCount").textContent=entries.length+" / 10";
+ const query=($("archiveSearch").value||"").trim().toLowerCase();
+ const deviceFilter=$("archiveDeviceFilter").value;
+ const filtered=entries.filter(entry=>{
+  const label=[entry.device,entry.proto,entry.dnsName,entry.created].join(" ").toLowerCase();
+  return (!query||label.includes(query))&&(!deviceFilter||entry.device===deviceFilter);
+ });
+ list.innerHTML="";
+ if(!filtered.length){
+  const empty=document.createElement("div");empty.className="archive-empty";
+  empty.textContent=entries.length?"По фильтру ничего не найдено.":"Архив пока пуст. После генерации здесь появятся параметры профиля.";
+  list.appendChild(empty);
+ }else filtered.forEach(entry=>{
+  const row=document.createElement("div");row.className="archive-entry";
+  const detail=document.createElement("div");
+  const title=document.createElement("b");
+  title.textContent=(entry.proto==="wg"?"WireGuard":"AWG "+(entry.proto||"3.1"))+" · "+(entry.device||"Устройство");
+  const sub=document.createElement("small");
+  sub.textContent=new Date(entry.created).toLocaleString("ru-RU")+" · порт "+(entry.port||DEFAULT_PORT)+" · MTU "+entry.mtu+" · "+(entry.dnsName||"DNS");
+  detail.append(title,sub);
+  const actions=document.createElement("div");actions.className="archive-entry-actions";
+  const restore=document.createElement("button");restore.type="button";restore.className="btn";restore.textContent="Восстановить";
+  restore.addEventListener("click",()=>restoreHistoryEntry(entry));
+  const remove=document.createElement("button");remove.type="button";remove.className="btn";remove.textContent="Удалить";
+  remove.addEventListener("click",()=>{
+   const remaining=readHistory().filter(item=>item.created!==entry.created);
+   try{localStorage.setItem(HISTORY_KEY,JSON.stringify(remaining.slice(0,10)));}catch(_){}
+   renderHistory();renderArchiveModal();
+  });
+  actions.append(restore,remove);row.append(detail,actions);list.appendChild(row);
+ });
+ $("archiveLimitNote").textContent=entries.length>=10
+  ?"Лимит архива достигнут (10/10). Удалите старую запись, чтобы сохранить новую. Архив хранит только параметры, не конфиги и не приватные ключи."
+  :"Архив хранится только в этом браузере. Скачать старый файл повторно нельзя: приватные ключи намеренно не сохраняются.";
+}
+function exportArchiveJson(){
+ const payload={format:"NOVA-WARP-settings",version:1,entries:readHistory().map(entry=>safeArchiveEntry(entry)).filter(Boolean)};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="nova-warp-settings.json";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function importArchiveJson(file){
+ if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  const source=Array.isArray(parsed)?parsed:parsed&&Array.isArray(parsed.entries)?parsed.entries:null;
+  if(!source)throw new Error("В JSON не найден список настроек NOVA.");
+  const incoming=source.map(safeArchiveEntry).filter(Boolean);
+  if(!incoming.length)throw new Error("В файле нет корректных записей настроек.");
+  const combined=[...incoming,...readHistory()];
+  const unique=[],seen=new Set();
+  for(const entry of combined){
+   const key=[entry.created,entry.device,entry.proto,entry.port,entry.mtu].join("|");
+   if(!seen.has(key)){seen.add(key);unique.push(entry);}
+   if(unique.length>=10)break;
+  }
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(unique));
+  renderHistory();renderArchiveModal();
+  showMessage("Импортировано записей: "+unique.length+". Приватные ключи не импортировались.","ok");
+ }catch(error){showMessage(error.message||"Не удалось импортировать JSON.","error");}
+}
+function shareSettingsWithoutKey(){
+ const url=new URL(location.href);
+ url.search="";
+ url.searchParams.set("profile",$("proto").value);
+ url.searchParams.set("device",$("deviceType").value);
+ url.searchParams.set("port",$("endpointPort").value);
+ url.searchParams.set("mtu",$("mtu").value);
+ url.searchParams.set("routes",getAllowedIPs());
+ url.searchParams.set("keepalive",$("keepalive").value);
+ url.searchParams.set("dns",$("dns").value);
+ const textValue=url.toString();
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(textValue).then(()=>showMessage("Ссылка на настройки скопирована. Приватного ключа в ней нет.","ok")).catch(()=>showMessage("Не удалось скопировать ссылку: "+textValue,"info"));
+ }else showMessage("Ссылка на настройки: "+textValue,"info");
+}
+function applySharedSettingsFromUrl(){
+ const params=new URLSearchParams(location.search);
+ const profile=params.get("profile"),device=params.get("device");
+ if(profile&&["1.0","1.5","2.0","3.0","3.1","wg"].includes(profile))$("proto").value=profile;
+ if(device&&["Android","iOS","Windows","macOS","Linux"].includes(device))$("deviceType").value=device;
+ const port=Number(params.get("port"));if(PORTS.includes(port))$("endpointPort").value=String(port);
+ const mtu=Number(params.get("mtu"));if([1280,1320,1380,1400,1412,1420].includes(mtu))$("mtu").value=String(mtu);
+ const keep=Number(params.get("keepalive"));if([0,15,25,30,40,45].includes(keep))$("keepalive").value=String(keep);
+ const dns=params.get("dns");if(dns){try{normalizeDns(dns);$("dns").value=dns;}catch(_){}}
+ const routes=params.get("routes");if(routes){try{$("routesCustom").value=normalizeAllowedIPs(routes);}catch(_){}}
+ showPreset();
+ if(params.has("profile")||params.has("device")||params.has("port"))showMessage("Настройки загружены из ссылки. Ключ не передавался.","info");
+}
+async function checkApiLatency(){
+ const button=$("checkEndpoint"),result=$("endpointCheckResult");
+ button.disabled=true;button.textContent="Проверяем…";result.textContent="Проверяем отклик NOVA API. Это не UDP-проверка.";
+ try{
+  const api=await findApi();
+  if(!api||api.state!=="ok")throw new Error(apiProblem(api||{state:"down"}));
+  const started=performance.now();
+  const response=await fetch(api.base+"/health",{cache:"no-store",credentials:"omit"});
+  const elapsed=Math.round(performance.now()-started);
+  const data=await response.json();
+  if(!response.ok||data.ok!==true||data.version!==EXPECTED_API_VERSION)throw new Error("Health check не пройден. Проверь опубликованную версию Worker.");
+  result.textContent="NOVA API доступен · отклик "+elapsed+" мс. Доступность UDP-порта этим тестом не проверяется.";
+ }catch(error){result.textContent="Проверка API не пройдена: "+(error.message||"неизвестная ошибка");}
+ finally{button.disabled=false;button.textContent="Проверить API и задержку";}
+}
+
 function renderConfigPreview(){
  const match=configText.match(/^PrivateKey\s*=\s*(.+)$/m);
  let preview=configText;
@@ -1693,6 +1866,7 @@ async function generate(){
   lastKey=key;
   lastRegistration=registration;
   lastCreatedText=now.toLocaleString("ru-RU");
+  lastCreatedIso=now.toISOString();
   configText=built;
   fileName="nova-"+now.toTimeString().slice(0,8).replace(/:/g,"")+".conf";
   privateKeyVisible=false;
@@ -1700,8 +1874,8 @@ async function generate(){
   $("resultMeta").textContent=modeName()+" · WARP Free · порт "+actualPort+" · "+lastCreatedText;
   $("result").classList.add("show");
   setFlow(3);
-  saveHistory();
-  showMessage("Конфиг готов. Нажми «Скачать конфиг», если хочешь сохранить файл.","ok");
+  const historySaved=saveHistory();
+  showMessage(historySaved?"Конфиг готов. Нажми «Скачать конфиг», если хочешь сохранить файл.":"Конфиг готов, но архив заполнен (10/10). Удали старую запись, чтобы сохранить новые параметры.","ok");
   $("result").scrollIntoView({behavior:window.matchMedia("(max-width:760px) and (pointer:coarse)").matches?"auto":"smooth",block:"nearest"});
  }catch(error){
   setFlow(2);
