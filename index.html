@@ -196,10 +196,11 @@ body:before{
 @keyframes buttonShine{0%,60%{left:-45%}90%,100%{left:140%}}
 .msg,.result{backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px)}
 .winter-garland{
- position:fixed;left:0;right:0;top:61px;height:94px;z-index:8;pointer-events:none;
+ position:absolute;left:0;right:0;top:61px;height:94px;z-index:8;pointer-events:none;
 }
 .winter-wire{position:absolute;left:-2%;top:0;width:104%;height:65px;overflow:visible}
 .winter-wire path{fill:none;stroke:rgba(204,226,255,.42);stroke-width:1.3;filter:drop-shadow(0 2px 4px rgba(93,151,255,.34))}
+.winter-bulbs{position:absolute;inset:0}
 .winter-bulb{
  position:absolute;top:var(--top);left:var(--left);width:8px;height:12px;border-radius:55% 55% 48% 48%;
  background:radial-gradient(circle at 35% 25%,#fff 0 12%,var(--bulb) 35%,color-mix(in srgb,var(--bulb),#081124 35%) 100%);
@@ -234,7 +235,7 @@ body:before{
 }
 @keyframes sparkleBreath{from{opacity:.25;transform:scale(.7) rotate(-12deg)}to{opacity:.95;transform:scale(1.1) rotate(12deg)}}
 #holidaySnow{position:fixed;inset:0;width:100%;height:100%;z-index:14;pointer-events:none}
-.winter-floating{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.winter-floating{position:absolute;left:0;right:0;top:0;height:360px;z-index:9;pointer-events:none;overflow:hidden}
 .winter-bauble.left{margin-left:0}
 .settings-summary{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:980px){.settings-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
