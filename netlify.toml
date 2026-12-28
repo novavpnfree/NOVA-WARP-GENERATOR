@@ -1,0 +1,16 @@
+[build]
+  command = "mkdir -p dist && cp index.html favicon.svg manifest.webmanifest .nojekyll 'Снимок экрана 2026-12-26 211703.png' dist/ && cp -R vendor dist/vendor"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/health"
+  status = 200
+
+[[redirects]]
+  from = "/api/register"
+  to = "/.netlify/functions/register"
+  status = 200
