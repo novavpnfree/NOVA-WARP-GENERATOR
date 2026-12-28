@@ -325,51 +325,82 @@ footer{position:relative;z-index:2}
 }
 
 
-/* Clear VPN prerequisite and restrained interface motion */
-.notice-wrap{padding-top:16px}
-.service-notice{position:relative;gap:14px;min-height:68px;padding:13px 16px;border:1px solid #9b633b;border-left:4px solid #f0a15f;border-radius:9px;background:linear-gradient(105deg,#302015 0%,#241b15 58%,#191b1e 100%);color:#f2d2b2;box-shadow:0 7px 24px #0004,inset 0 1px #ffffff09;overflow:hidden;animation:vpnNoticeEnter .58s cubic-bezier(.2,.75,.25,1) both}
-.service-notice::after{position:absolute;top:0;right:-34%;bottom:0;width:27%;background:linear-gradient(90deg,transparent,#ffd7ad18,transparent);content:"";transform:skewX(-20deg);animation:noticeSweep 6s ease-in-out infinite;pointer-events:none}
-.notice-icon,.vpn-reminder-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #c88750;border-radius:50%;background:#4a2d1c;color:#ffd2a6;font-size:20px;font-weight:800;line-height:1}
-.service-notice .notice-copy{min-width:0;flex:1}
-.service-notice .notice-copy strong{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:3px;color:#ffe0bf;font-size:13px;font-weight:800}
-.service-notice .notice-required{display:inline-flex!important;align-items:center;padding:2px 6px;border:1px solid #d28b50;border-radius:4px;background:#56351f;color:#ffd2a6!important;font-size:9px;font-weight:800;letter-spacing:.1em}
-.service-notice .notice-copy>span{display:block;color:#d2b69a;font-size:11px;line-height:1.5}
-.notice-arrow{flex:none;color:#edb47f;font-size:19px;opacity:.9}
-.vpn-reminder{display:flex;align-items:center;gap:10px;margin:13px 0 10px;padding:10px 12px;border:1px solid #755039;border-radius:7px;background:#1d1814}
-.vpn-reminder-icon{width:25px;height:25px;border-color:#9d704b;background:#332216;font-size:14px}
-.vpn-reminder strong{display:block;color:#f0c49d;font-size:11px;font-weight:750}
-.vpn-reminder span:not(.vpn-reminder-icon){display:block;margin-top:2px;color:#bda58e;font-size:10px;line-height:1.45}
-.status-card{animation:novaRise .58s .08s cubic-bezier(.2,.75,.25,1) both}
-main>.generator-panel{animation:novaRise .58s .14s cubic-bezier(.2,.75,.25,1) both}
-.profile-card,.quick-preset,.btn,.help-link{transition:transform .22s cubic-bezier(.2,.75,.25,1),border-color .2s,background .2s,box-shadow .2s}
-.profile-card:hover,.quick-preset:hover{transform:translateY(-3px)}
-.profile-card.on{box-shadow:inset 0 0 0 1px #e98a4530,0 5px 18px #0003}
-.primary{position:relative;isolation:isolate;overflow:hidden;box-shadow:0 3px 0 #8a4b24,0 7px 18px #d9824320}
-.primary::after{position:absolute;top:-60%;bottom:-60%;left:-35%;width:24%;background:linear-gradient(90deg,transparent,#ffffff55,transparent);content:"";transform:translateX(-180%) rotate(18deg);pointer-events:none}
-.primary:hover::after{animation:buttonShine .78s ease-out}
+/* NOVA motion system: layered light, clear focus and animated AWG edges */
+:root{--awg-glow:rgba(118,190,225,.42);--awg-edge:#a9d9f1;--motion-ease:cubic-bezier(.2,.75,.22,1)}
+.hero-copy{animation:heroReveal .8s var(--motion-ease) both}
+.status-card{position:relative;isolation:isolate;animation:panelReveal .75s .09s var(--motion-ease) both}
+.status-card::before{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(125deg,#8ac6e512,transparent 42%,#d99d6810);content:"";pointer-events:none}
+main>.generator-panel{position:relative;animation:panelReveal .78s .16s var(--motion-ease) both}
+.brandmark{box-shadow:0 0 0 1px #ffffff12,0 0 22px #d9854b44;animation:brandPulse 4.8s ease-in-out infinite}
+.nav a::after{transform:scaleX(0);transform-origin:left;transition:transform .28s var(--motion-ease)}
+.nav a:hover::after,.nav a.active::after{transform:scaleX(1)}
+.hero h1 .accent{background:linear-gradient(100deg,#e9a16a 0%,#f4cfac 30%,#b5deef 54%,#e9a16a 78%,#f4cfac 100%);background-size:240% 100%;color:transparent;-webkit-background-clip:text;background-clip:text;animation:titleLight 8s ease-in-out infinite;filter:drop-shadow(0 0 15px #e9a16a22)}
+.winter-garland span{box-shadow:0 0 7px color-mix(in srgb,var(--lamp) 70%,transparent),0 0 14px color-mix(in srgb,var(--lamp) 35%,transparent);animation:lampGlow 2.4s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.season-snow{display:inline-block;transform-origin:50% 50%;animation:snowIconTurn 5s ease-in-out infinite}
+.service-notice{animation:noticeReveal .7s var(--motion-ease) both}
+.service-notice::after{animation:noticeSweep 5s ease-in-out infinite}
+.vpn-reminder{transition:border-color .25s,box-shadow .25s,background .25s}
+.vpn-reminder:hover{border-color:#a67754;box-shadow:0 0 18px #d58b4c20;background:#241c16}
+.nova-profile-grid{isolation:isolate}
+.nova-profile-grid .profile-card{position:relative;isolation:isolate;overflow:visible;border-color:#35434e;background:linear-gradient(145deg,#151c23 0%,#12181e 68%,#151b22 100%);transition:transform .3s var(--motion-ease),border-color .28s,background .28s,box-shadow .28s}
+.nova-profile-grid .profile-card:not([data-proto="wg"])::before{position:absolute;inset:-2px;z-index:-1;border:1px solid #82b9d333;border-radius:9px;background:linear-gradient(130deg,#8fc9e50d,transparent 42%,#a6d9f40b);box-shadow:0 0 10px #70b9dd14,inset 0 0 14px #77b8d40a;content:"";opacity:.8;pointer-events:none;transition:opacity .3s,box-shadow .3s,border-color .3s}
+.nova-profile-grid .profile-card:not([data-proto="wg"])::after{position:absolute;top:0;bottom:0;left:-55%;z-index:0;width:42%;border-radius:inherit;background:linear-gradient(105deg,transparent,#c5edff14,transparent);content:"";opacity:0;pointer-events:none;transform:skewX(-17deg)}
+.nova-profile-grid .profile-card:not([data-proto="wg"]):hover{z-index:2;transform:translateY(-3px) scale(1.012);border-color:#8dbbd2;background:linear-gradient(145deg,#1b2933,#151d25 70%,#19232c);box-shadow:0 10px 28px #0005,0 0 17px #69b7de25}
+.nova-profile-grid .profile-card:not([data-proto="wg"]):hover::before{border-color:#9ad5f0aa;box-shadow:0 0 17px #70bce044,inset 0 0 18px #79c5e51b;opacity:1}
+.nova-profile-grid .profile-card:not([data-proto="wg"]):hover::after{opacity:1;animation:awgCardSweep 1.05s ease-out}
+.nova-profile-grid .profile-card:not([data-proto="wg"]).on{z-index:1;border-color:#a6d9f1;background:linear-gradient(145deg,#203542 0%,#192833 62%,#1c2c37 100%);box-shadow:inset 0 0 0 1px #bce8ff29,0 0 0 1px #76b9db55,0 0 20px #5aa9d83a,0 8px 25px #0004;animation:awgSelectedLift 4.2s ease-in-out infinite}
+.nova-profile-grid .profile-card:not([data-proto="wg"]).on::before{inset:-3px;border-color:#a6dff0;background:linear-gradient(135deg,#bcecff18,transparent 43%,#83d1f41a);box-shadow:0 0 10px #7bc7e94f,0 0 24px #63bce43a,inset 0 0 18px #8cd7f31b;opacity:.95;animation:awgEdgeBreath 2.6s ease-in-out infinite}
+.nova-profile-grid .profile-card:not([data-proto="wg"]).on::after{top:1px;bottom:1px;opacity:.72;animation:awgCardSweep 4.8s ease-in-out infinite}
+.nova-profile-grid .profile-card[data-proto="3.1"]::before{border-color:#91badb88;box-shadow:0 0 13px #7f9fe52b,inset 0 0 16px #7e9de511}
+.nova-profile-grid .profile-card[data-proto="3.1"].on{border-color:#c3c7ff;background:linear-gradient(145deg,#28334a 0%,#1c293b 60%,#252b45 100%);box-shadow:inset 0 0 0 1px #d5dcff34,0 0 0 1px #9faeff66,0 0 24px #8b9eff55,0 0 42px #6287cf26,0 8px 28px #0005}
+.nova-profile-grid .profile-card[data-proto="3.1"].on::before{border-color:#c2caff;background:linear-gradient(130deg,#d8e3ff22,transparent 40%,#9daaff20);box-shadow:0 0 13px #9caeff77,0 0 30px #819bff55,inset 0 0 20px #a6b6ff25}
+.nova-profile-grid .profile-card[data-proto="3.1"].on .profile-icon{border-color:#aebdff;background:#303d5c;color:#e0e5ff;box-shadow:0 0 13px #9aaeff66}
+.nova-profile-grid .profile-card.on .profile-title{color:#eff9ff;text-shadow:0 0 12px #9bdcff50}
+.nova-profile-grid .profile-card.on .profile-icon{border-color:#88bdd7;background:#233d4d;color:#d6f2ff;box-shadow:0 0 12px #6ab7dd42}
+.nova-profile-grid .profile-card .radio{transition:box-shadow .25s,border-color .25s,transform .25s}
+.nova-profile-grid .profile-card.on .radio{box-shadow:0 0 0 3px #8fd4f22a,0 0 12px #8fd4f288;transform:scale(1.08)}
+.nova-profile-grid .profile-card[data-proto="wg"]{transition:transform .25s var(--motion-ease),border-color .25s,background .25s,box-shadow .25s}
+.nova-profile-grid .profile-card[data-proto="wg"]:hover{transform:translateY(-2px);border-color:#7f9bad;box-shadow:0 8px 20px #0004}
+.nova-profile-grid .profile-card[data-proto="wg"].on{border-color:#a3b9c8;background:#202c35;box-shadow:inset 0 0 0 1px #c9e6f01a,0 0 14px #9cc8dc1b}
+.profile-icon{transition:transform .3s var(--motion-ease),background .25s,color .25s,box-shadow .25s}
+.profile-card:hover .profile-icon{transform:rotate(-5deg) scale(1.08)}
+.quick-preset{position:relative;overflow:hidden;transition:transform .25s var(--motion-ease),border-color .25s,background .25s,box-shadow .25s}
+.quick-preset:hover{transform:translateY(-2px);box-shadow:0 7px 18px #0004}
+.quick-preset.active{box-shadow:inset 0 0 0 1px #a7d8ef28,0 0 15px #79b9d526}
+.btn,.help-link{transition:transform .2s var(--motion-ease),background .2s,border-color .2s,box-shadow .2s}
+.btn:hover,.help-link:hover{transform:translateY(-1px);box-shadow:0 5px 15px #0004}
+.primary{position:relative;isolation:isolate;overflow:hidden;border-color:#e9a16a;background:linear-gradient(105deg,#d77d3d,#f0a15f 48%,#d77d3d);background-size:200% 100%;box-shadow:0 3px 0 #8a4b24,0 8px 24px #d9824330;animation:buttonBreath 4s ease-in-out infinite;transition:transform .22s var(--motion-ease),box-shadow .25s,filter .25s}
+.primary:hover{filter:brightness(1.1);box-shadow:0 3px 0 #8a4b24,0 0 0 1px #ffd0aa66,0 10px 30px #e98a4555}
+.primary:active{transform:translateY(2px) scale(.995)}
+.primary::after{position:absolute;top:-80%;bottom:-80%;left:-42%;z-index:0;width:28%;background:linear-gradient(90deg,transparent,#ffffff77,transparent);content:"";pointer-events:none;transform:translateX(-180%) rotate(18deg)}
+.primary:hover::after{animation:buttonShine .85s ease-out}
 #generateLabel{position:relative;z-index:1}
-.generation-progress-track i{background:linear-gradient(90deg,#e98a45,#ffd09e,#e98a45);background-size:220% 100%;animation:progressShimmer 1.5s linear infinite}
-.generation-step.is-active .generation-step-mark{animation:stepActive .9s ease-in-out infinite alternate}
-.season-snow{display:inline-block;animation:snowIconTwinkle 2.8s ease-in-out infinite}
-@keyframes novaRise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
-@keyframes vpnNoticeEnter{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes noticeSweep{0%,68%{transform:translateX(-180%) skewX(-20deg)}88%,100%{transform:translateX(500%) skewX(-20deg)}}
-@keyframes buttonShine{to{transform:translateX(700%) rotate(18deg)}}
-@keyframes progressShimmer{to{background-position:220% 0}}
-@keyframes stepActive{from{background:#202831;box-shadow:0 0 0 #e98a4500}to{background:#3b2b1e;box-shadow:0 0 12px #e98a4538}}
-@keyframes snowIconTwinkle{0%,100%{transform:rotate(0) scale(1);opacity:.8}50%{transform:rotate(18deg) scale(1.16);opacity:1}}
-@media(max-width:720px){
- .service-notice{gap:10px;padding:11px 12px}
- .service-notice .notice-copy strong{font-size:12px}
- .service-notice .notice-copy>span{font-size:10px}
- .notice-arrow{display:none}
- .vpn-reminder{align-items:flex-start}
-}
-@media(prefers-reduced-motion:reduce){
- .service-notice,.service-notice::after,.status-card,main>.generator-panel,.season-snow,.generation-progress-track i,.generation-step.is-active .generation-step-mark{animation:none!important}
- .primary:hover::after{animation:none!important}
- .profile-card:hover,.quick-preset:hover{transform:none}
-}
+.generation-progress{border-color:#405365;box-shadow:0 0 22px #70b9dd10}
+.generation-progress-track{position:relative;overflow:hidden;border-radius:99px}
+.generation-progress-track i{background:linear-gradient(90deg,#df8244,#ffcb94,#9ecde4,#df8244);background-size:240% 100%;animation:progressShimmer 1.15s linear infinite}
+.generation-step{transition:background .25s,border-color .25s,color .25s,transform .25s}
+.generation-step.is-active{transform:translateX(3px)}
+.generation-step.is-active .generation-step-mark{animation:stepActive .72s ease-in-out infinite alternate;box-shadow:0 0 13px #e98a4533}
+.generation-step.is-done .generation-step-mark{background:#1b382d;color:#9de4bd}
+.status-check{animation:checkGlow 3s ease-in-out infinite}
+.spinner{box-shadow:0 0 10px #e98a4560}
+.result{box-shadow:0 0 24px #57c58d12}
+@keyframes heroReveal{from{opacity:0;transform:translateY(17px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes panelReveal{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes noticeReveal{from{opacity:0;transform:translateY(-10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes brandPulse{0%,100%{box-shadow:0 0 0 1px #ffffff12,0 0 13px #d9854b32}50%{box-shadow:0 0 0 1px #ffffff20,0 0 25px #d9854b66}}
+@keyframes titleLight{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes snowIconTurn{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.08)}}
+@keyframes awgEdgeBreath{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes awgSelectedLift{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes awgCardSweep{0%,55%{transform:translateX(-120%) skewX(-17deg);opacity:0}68%{opacity:.8}100%{transform:translateX(420%) skewX(-17deg);opacity:0}}
+@keyframes buttonBreath{0%,100%{background-position:0% 50%;box-shadow:0 3px 0 #8a4b24,0 7px 18px #d9824320}50%{background-position:100% 50%;box-shadow:0 3px 0 #8a4b24,0 9px 27px #d9824350}}
+@keyframes buttonShine{to{transform:translateX(760%) rotate(18deg)}}
+@keyframes progressShimmer{to{background-position:240% 0}}
+@keyframes stepActive{from{background:#202831;box-shadow:0 0 0 #e98a4500}to{background:#46301f;box-shadow:0 0 13px #e98a4555}}
+@keyframes checkGlow{0%,100%{box-shadow:0 0 0 #57c58d00}50%{box-shadow:0 0 10px #57c58d45}}
+@media(max-width:720px){.nova-profile-grid .profile-card:not([data-proto="wg"]):hover{transform:none}.nova-profile-grid .profile-card:not([data-proto="wg"]).on{animation:none}.nova-profile-grid .profile-card[data-proto="3.1"].on{box-shadow:inset 0 0 0 1px #d5dcff34,0 0 0 1px #9faeff66,0 0 18px #8b9eff44,0 6px 20px #0005}.primary{min-height:51px}}
+@media(prefers-reduced-motion:reduce){.hero-copy,.status-card,main>.generator-panel,.service-notice,.brandmark,.season-snow,.hero h1 .accent,.winter-garland span,.primary,.generation-progress-track i,.generation-step.is-active .generation-step-mark,.status-check{animation:none!important}.nova-profile-grid .profile-card,.quick-preset,.btn,.help-link{transition:none!important}.nova-profile-grid .profile-card:hover,.quick-preset:hover,.btn:hover,.help-link:hover{transform:none}.nova-profile-grid .profile-card::after{display:none}}
 
 </style>
 </head>
@@ -1821,17 +1852,17 @@ status();
  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const mobile=window.matchMedia("(max-width:720px), (pointer:coarse)").matches;
  let width=0,height=0,dpr=1,frame=0,last=0;
- const count=mobile?13:30;
+ const count=mobile?22:48;
  const rand=(min,max)=>min+Math.random()*(max-min);
  const flakes=[];
  const createFlake=(initial=false)=>({
   x:rand(0,width),
   y:initial?rand(0,height):rand(-28,-8),
-  size:rand(3.5,7.5),
-  speed:rand(12,24),
-  drift:rand(4,13),
+  size:rand(4.2,8.8),
+  speed:rand(15,29),
+  drift:rand(7,18),
   phase:rand(0,Math.PI*2),
-  alpha:rand(.3,.7),
+  alpha:rand(.38,.78),
   spin:rand(-.18,.18),
   angle:rand(0,Math.PI*2),
   kind:Math.random()>.68?"star":"flake"
