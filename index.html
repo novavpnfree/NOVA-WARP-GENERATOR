@@ -469,7 +469,7 @@ html[data-festive="off"] :is(.g-bulb,.g-item){animation:none!important}
 <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
 <div class="field"><label for="net">Тип сети</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильная сеть</option></select></div>
 <div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный</option><option value="500">500</option><option value="1701">1701</option><option value="4500">4500</option><option value="854">854</option></select></div>
-<div class="field"><label for="endpointHost">Endpoint</label><select id="endpointHost"><option value="" selected>Автоматически · Cloudflare</option><option value="162.159.195.1">162.159.195.1 · вручную</option><option value="162.159.192.1">162.159.192.1 · вручную</option><option value="162.159.193.1">162.159.193.1 · вручную</option><option value="188.114.96.1">188.114.96.1 · вручную</option><option value="188.114.97.1">188.114.97.1 · вручную</option></select><button class="btn endpoint-check-btn" type="button" id="checkEndpoint">Проверить API и задержку</button><span id="endpointCheckResult" aria-live="polite"></span><p class="tip">Браузер не может открыть произвольный UDP-сокет: здесь измеряется только HTTPS-отклик API.</p></div>
+<div class="field"><label for="endpointHost">Endpoint</label><select id="endpointHost" disabled title="Используется endpoint, назначенный Cloudflare при регистрации"><option value="" selected>Автоматически · Cloudflare</option></select><button class="btn endpoint-check-btn" type="button" id="checkEndpoint">Проверить API и задержку</button><span id="endpointCheckResult" aria-live="polite"></span><p class="tip">Браузер не может открыть произвольный UDP-сокет: здесь измеряется только HTTPS-отклик API.</p></div>
 <div class="field"><label for="dnsPreset">DNS preset</label><select id="dnsPreset">
 <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option><option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option><option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option><option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option><option value="9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10">Quad9</option><option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard</option><option value="193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241">GeoHide</option><option value="83.220.169.155, 212.109.195.93">Comss</option>
 </select></div>
@@ -505,11 +505,11 @@ html[data-festive="off"] :is(.g-bulb,.g-item){animation:none!important}
 <div class="field route-warning" id="ipv6Warning" hidden><p class="tip">IPv6 может конфликтовать с частью провайдеров. Если соединение не устанавливается — отключи IPv6.</p></div>
 <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильная сеть</option><option value="1412">1412 · PPPoE</option><option value="1420">1420 · Ethernet / Wi-Fi</option><option value="1320">1320 · запасной</option><option value="1380">1380 · игровой</option></select></div>
 <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="40">40 секунд</option><option value="45">45 секунд</option><option value="0">Выключен</option></select></div>
-<div class="field"><label for="junk">Мусорные пакеты · Jc / Jmin / Jmax</label><select id="junk"><option value="10,40,70">10 пакетов · 40–70 байт</option><option value="120,23,911">120 пакетов · 23–911 байт</option></select><p class="tip">Jc — количество пакетов; Jmin/Jmax — диапазон их размера.</p></div>
+<div class="field"><label for="junk">Мусорные пакеты · Jc / Jmin / Jmax</label><select id="junk"><option value="0,0,0" selected>Выключены · чистое рукопожатие</option><option value="10,40,70">10 пакетов · 40–70 байт</option><option value="120,23,911">120 пакетов · 23–911 байт</option></select><p class="tip">Jc — количество пакетов; Jmin/Jmax — диапазон их размера.</p></div>
 <div class="field"><label for="i1Type">Тип I1</label><select id="i1Type"><option value="quic">QUIC</option><option value="dns">DNS</option><option value="">Без I1</option></select></div>
 <div class="field"><label for="i1Custom">Свой I1</label><input id="i1Custom" type="text" spellcheck="false" autocomplete="off" placeholder="&lt;b 0x...&gt;"><p class="tip">Используй только если знаешь формат I1 своего клиента; иначе оставь QUIC/авто.</p></div>
 </div>
-<p class="tip">Cloudflare выдаёт стандартный WireGuard peer. Дополнительные поля AWG могут быть несовместимы с серверной стороной.</p>
+<p class="tip">Для первого теста оставь Jc выключенным и I1 = «Без I1». AWG остаётся доступен: Jc и I1 можно включить вручную. Значения H1–H4 и S1–S4 оставлены в режиме совместимости с обычным WireGuard — Cloudflare не использует AWG-серверные заголовки.</p>
 <div class="actions"><button class="btn" type="button" id="useRecommended">Вернуть настройки устройства</button></div></div>
 </details>
 <p class="preset-info" id="presetInfo"></p>
@@ -1363,11 +1363,11 @@ function modeName(){const p=$("proto").value;return p==="wg"?"WireGuard для C
 
 /* ---------- Пресеты устройства и статуса ---------- */
 const PRESETS={
-Android:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"Android: AWG 3.1, MTU 1280, Keepalive 25, Jc 10."},
-iOS:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"iPhone / iPad: AWG 3.1, MTU 1280, Keepalive 25, Jc 10."},
-Windows:{proto:"3.1",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"Windows: AWG 3.1, MTU 1420, Keepalive 25, Jc 10."},
-macOS:{proto:"3.1",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"macOS: AWG 3.1, MTU 1420, Keepalive 25, Jc 10."},
-Linux:{proto:"2.0",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"Linux: AWG 2.0, MTU 1420, Keepalive 25, Jc 10."}
+Android:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"0,0,0",junkMobile:"0,0,0",i1Type:"",hint:"Android: AWG 3.1, MTU 1280, Keepalive 25, Jc 0 (чистое рукопожатие)."},
+iOS:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"0,0,0",junkMobile:"0,0,0",i1Type:"",hint:"iPhone / iPad: AWG 3.1, MTU 1280, Keepalive 25, Jc 0 (чистое рукопожатие)."},
+Windows:{proto:"3.1",mtu:"1420",keepalive:"25",junkWifi:"0,0,0",junkMobile:"0,0,0",i1Type:"",hint:"Windows: AWG 3.1, MTU 1420, Keepalive 25, Jc 0 (чистое рукопожатие)."},
+macOS:{proto:"3.1",mtu:"1420",keepalive:"25",junkWifi:"0,0,0",junkMobile:"0,0,0",i1Type:"",hint:"macOS: AWG 3.1, MTU 1420, Keepalive 25, Jc 0 (чистое рукопожатие)."},
+Linux:{proto:"2.0",mtu:"1420",keepalive:"25",junkWifi:"0,0,0",junkMobile:"0,0,0",i1Type:"",hint:"Linux: AWG 2.0, MTU 1420, Keepalive 25, Jc 0 (чистое рукопожатие)."}
 };
 async function status(){
 const set=(id,ok,t)=>{const node=$(id);if(!node)return;node.textContent=t;node.style.color=ok?"var(--ok)":"var(--bad)";};
@@ -1407,12 +1407,12 @@ const warning=$("ipv6Warning");
 if(warning)warning.hidden=!(routes.includes("::/0")||$("routesCustom").value.includes("::/"));
 }
 const QUICK_PRESETS={
-balanced:{title:"Баланс / Рекомендуемый",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"Универсальный исходный профиль."},
-gaming:{title:"Игры / Низкий пинг",proto:"3.1",mtu:"1380",keepalive:"15",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"Умеренный MTU и короткий Keepalive."},
-mobile:{title:"Мобильный / Экономия батареи",proto:"3.1",mtu:"1280",keepalive:"40",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"MTU 1280 и редкие keepalive."},
-home:{title:"Домашняя сеть / Весь трафик",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"lan-bypass",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:true,note:"Сохраняет доступ к локальным устройствам."},
-awg:{title:"AWG / Совместимость",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"AWG-клиентские параметры Jc/I1 доступны; серверные заголовки остаются в режиме совместимости с WARP."},
-"ai-geohide":{title:"ИИ / GeoHide DNS",proto:"3.1",deviceMtu:true,mtu:"1280",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241",junk:"10,40,70",i1Type:"quic",lan:false,note:"GeoHide DNS меняет резолвер, но не IP-адрес."},
+balanced:{title:"Баланс / Рекомендуемый",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"0,0,0",i1Type:"",lan:false,note:"Универсальный исходный профиль."},
+gaming:{title:"Игры / Низкий пинг",proto:"3.1",mtu:"1380",keepalive:"15",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"0,0,0",i1Type:"",lan:false,note:"Умеренный MTU и короткий Keepalive."},
+mobile:{title:"Мобильный / Экономия батареи",proto:"3.1",mtu:"1280",keepalive:"40",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"0,0,0",i1Type:"",lan:false,note:"MTU 1280 и редкие keepalive."},
+home:{title:"Домашняя сеть / Весь трафик",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"lan-bypass",dns:"1.1.1.1, 1.0.0.1",junk:"0,0,0",i1Type:"",lan:true,note:"Сохраняет доступ к локальным устройствам."},
+awg:{title:"AWG / Совместимость",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"0,0,0",i1Type:"",lan:false,note:"AWG 1.0–3.1 доступны; Jc и I1 можно включить отдельно после проверки базового рукопожатия."},
+"ai-geohide":{title:"ИИ / GeoHide DNS",proto:"3.1",deviceMtu:true,mtu:"1280",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241",junk:"0,0,0",i1Type:"",lan:false,note:"GeoHide DNS меняет резолвер, но не IP-адрес."},
 };
 function applyQuickPreset(id,initial){
 const preset=QUICK_PRESETS[id];if(!preset)return;
