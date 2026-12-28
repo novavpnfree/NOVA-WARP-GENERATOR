@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://nova-warp-generator-api.ivanbabov14.workers.dev https://*.deno.net; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#090b0e">
+<meta name="theme-color" content="#07090e">
 <meta name="description" content="NOVA WARP CONFIG STUDIO — настрой параметры и создай конфигурацию Cloudflare WARP.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NOVA WARP GENERATOR">
@@ -25,6 +25,7 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>NOVA WARP CONFIG STUDIO</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap">
 <style>
 :root{
   color-scheme:dark;
@@ -325,82 +326,93 @@ footer{position:relative;z-index:2}
 }
 
 
-/* NOVA motion system: layered light, clear focus and animated AWG edges */
-:root{--awg-glow:rgba(118,190,225,.42);--awg-edge:#a9d9f1;--motion-ease:cubic-bezier(.2,.75,.22,1)}
-.hero-copy{animation:heroReveal .8s var(--motion-ease) both}
-.status-card{position:relative;isolation:isolate;animation:panelReveal .75s .09s var(--motion-ease) both}
-.status-card::before{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(125deg,#8ac6e512,transparent 42%,#d99d6810);content:"";pointer-events:none}
-main>.generator-panel{position:relative;animation:panelReveal .78s .16s var(--motion-ease) both}
-.brandmark{box-shadow:0 0 0 1px #ffffff12,0 0 22px #d9854b44;animation:brandPulse 4.8s ease-in-out infinite}
-.nav a::after{transform:scaleX(0);transform-origin:left;transition:transform .28s var(--motion-ease)}
-.nav a:hover::after,.nav a.active::after{transform:scaleX(1)}
-.hero h1 .accent{background:linear-gradient(100deg,#e9a16a 0%,#f4cfac 30%,#b5deef 54%,#e9a16a 78%,#f4cfac 100%);background-size:240% 100%;color:transparent;-webkit-background-clip:text;background-clip:text;animation:titleLight 8s ease-in-out infinite;filter:drop-shadow(0 0 15px #e9a16a22)}
-.winter-garland span{box-shadow:0 0 7px color-mix(in srgb,var(--lamp) 70%,transparent),0 0 14px color-mix(in srgb,var(--lamp) 35%,transparent);animation:lampGlow 2.4s ease-in-out infinite alternate;animation-delay:var(--delay)}
-.season-snow{display:inline-block;transform-origin:50% 50%;animation:snowIconTurn 5s ease-in-out infinite}
-.service-notice{animation:noticeReveal .7s var(--motion-ease) both}
-.service-notice::after{animation:noticeSweep 5s ease-in-out infinite}
-.vpn-reminder{transition:border-color .25s,box-shadow .25s,background .25s}
-.vpn-reminder:hover{border-color:#a67754;box-shadow:0 0 18px #d58b4c20;background:#241c16}
-.nova-profile-grid{isolation:isolate}
-.nova-profile-grid .profile-card{position:relative;isolation:isolate;overflow:visible;border-color:#35434e;background:linear-gradient(145deg,#151c23 0%,#12181e 68%,#151b22 100%);transition:transform .3s var(--motion-ease),border-color .28s,background .28s,box-shadow .28s}
-.nova-profile-grid .profile-card:not([data-proto="wg"])::before{position:absolute;inset:-2px;z-index:-1;border:1px solid #82b9d333;border-radius:9px;background:linear-gradient(130deg,#8fc9e50d,transparent 42%,#a6d9f40b);box-shadow:0 0 10px #70b9dd14,inset 0 0 14px #77b8d40a;content:"";opacity:.8;pointer-events:none;transition:opacity .3s,box-shadow .3s,border-color .3s}
-.nova-profile-grid .profile-card:not([data-proto="wg"])::after{position:absolute;top:0;bottom:0;left:-55%;z-index:0;width:42%;border-radius:inherit;background:linear-gradient(105deg,transparent,#c5edff14,transparent);content:"";opacity:0;pointer-events:none;transform:skewX(-17deg)}
-.nova-profile-grid .profile-card:not([data-proto="wg"]):hover{z-index:2;transform:translateY(-3px) scale(1.012);border-color:#8dbbd2;background:linear-gradient(145deg,#1b2933,#151d25 70%,#19232c);box-shadow:0 10px 28px #0005,0 0 17px #69b7de25}
-.nova-profile-grid .profile-card:not([data-proto="wg"]):hover::before{border-color:#9ad5f0aa;box-shadow:0 0 17px #70bce044,inset 0 0 18px #79c5e51b;opacity:1}
-.nova-profile-grid .profile-card:not([data-proto="wg"]):hover::after{opacity:1;animation:awgCardSweep 1.05s ease-out}
-.nova-profile-grid .profile-card:not([data-proto="wg"]).on{z-index:1;border-color:#a6d9f1;background:linear-gradient(145deg,#203542 0%,#192833 62%,#1c2c37 100%);box-shadow:inset 0 0 0 1px #bce8ff29,0 0 0 1px #76b9db55,0 0 20px #5aa9d83a,0 8px 25px #0004;animation:awgSelectedLift 4.2s ease-in-out infinite}
-.nova-profile-grid .profile-card:not([data-proto="wg"]).on::before{inset:-3px;border-color:#a6dff0;background:linear-gradient(135deg,#bcecff18,transparent 43%,#83d1f41a);box-shadow:0 0 10px #7bc7e94f,0 0 24px #63bce43a,inset 0 0 18px #8cd7f31b;opacity:.95;animation:awgEdgeBreath 2.6s ease-in-out infinite}
-.nova-profile-grid .profile-card:not([data-proto="wg"]).on::after{top:1px;bottom:1px;opacity:.72;animation:awgCardSweep 4.8s ease-in-out infinite}
-.nova-profile-grid .profile-card[data-proto="3.1"]::before{border-color:#91badb88;box-shadow:0 0 13px #7f9fe52b,inset 0 0 16px #7e9de511}
-.nova-profile-grid .profile-card[data-proto="3.1"].on{border-color:#c3c7ff;background:linear-gradient(145deg,#28334a 0%,#1c293b 60%,#252b45 100%);box-shadow:inset 0 0 0 1px #d5dcff34,0 0 0 1px #9faeff66,0 0 24px #8b9eff55,0 0 42px #6287cf26,0 8px 28px #0005}
-.nova-profile-grid .profile-card[data-proto="3.1"].on::before{border-color:#c2caff;background:linear-gradient(130deg,#d8e3ff22,transparent 40%,#9daaff20);box-shadow:0 0 13px #9caeff77,0 0 30px #819bff55,inset 0 0 20px #a6b6ff25}
-.nova-profile-grid .profile-card[data-proto="3.1"].on .profile-icon{border-color:#aebdff;background:#303d5c;color:#e0e5ff;box-shadow:0 0 13px #9aaeff66}
-.nova-profile-grid .profile-card.on .profile-title{color:#eff9ff;text-shadow:0 0 12px #9bdcff50}
-.nova-profile-grid .profile-card.on .profile-icon{border-color:#88bdd7;background:#233d4d;color:#d6f2ff;box-shadow:0 0 12px #6ab7dd42}
-.nova-profile-grid .profile-card .radio{transition:box-shadow .25s,border-color .25s,transform .25s}
-.nova-profile-grid .profile-card.on .radio{box-shadow:0 0 0 3px #8fd4f22a,0 0 12px #8fd4f288;transform:scale(1.08)}
-.nova-profile-grid .profile-card[data-proto="wg"]{transition:transform .25s var(--motion-ease),border-color .25s,background .25s,box-shadow .25s}
-.nova-profile-grid .profile-card[data-proto="wg"]:hover{transform:translateY(-2px);border-color:#7f9bad;box-shadow:0 8px 20px #0004}
-.nova-profile-grid .profile-card[data-proto="wg"].on{border-color:#a3b9c8;background:#202c35;box-shadow:inset 0 0 0 1px #c9e6f01a,0 0 14px #9cc8dc1b}
-.profile-icon{transition:transform .3s var(--motion-ease),background .25s,color .25s,box-shadow .25s}
-.profile-card:hover .profile-icon{transform:rotate(-5deg) scale(1.08)}
-.quick-preset{position:relative;overflow:hidden;transition:transform .25s var(--motion-ease),border-color .25s,background .25s,box-shadow .25s}
-.quick-preset:hover{transform:translateY(-2px);box-shadow:0 7px 18px #0004}
-.quick-preset.active{box-shadow:inset 0 0 0 1px #a7d8ef28,0 0 15px #79b9d526}
-.btn,.help-link{transition:transform .2s var(--motion-ease),background .2s,border-color .2s,box-shadow .2s}
-.btn:hover,.help-link:hover{transform:translateY(-1px);box-shadow:0 5px 15px #0004}
-.primary{position:relative;isolation:isolate;overflow:hidden;border-color:#e9a16a;background:linear-gradient(105deg,#d77d3d,#f0a15f 48%,#d77d3d);background-size:200% 100%;box-shadow:0 3px 0 #8a4b24,0 8px 24px #d9824330;animation:buttonBreath 4s ease-in-out infinite;transition:transform .22s var(--motion-ease),box-shadow .25s,filter .25s}
-.primary:hover{filter:brightness(1.1);box-shadow:0 3px 0 #8a4b24,0 0 0 1px #ffd0aa66,0 10px 30px #e98a4555}
-.primary:active{transform:translateY(2px) scale(.995)}
-.primary::after{position:absolute;top:-80%;bottom:-80%;left:-42%;z-index:0;width:28%;background:linear-gradient(90deg,transparent,#ffffff77,transparent);content:"";pointer-events:none;transform:translateX(-180%) rotate(18deg)}
-.primary:hover::after{animation:buttonShine .85s ease-out}
-#generateLabel{position:relative;z-index:1}
-.generation-progress{border-color:#405365;box-shadow:0 0 22px #70b9dd10}
-.generation-progress-track{position:relative;overflow:hidden;border-radius:99px}
-.generation-progress-track i{background:linear-gradient(90deg,#df8244,#ffcb94,#9ecde4,#df8244);background-size:240% 100%;animation:progressShimmer 1.15s linear infinite}
-.generation-step{transition:background .25s,border-color .25s,color .25s,transform .25s}
-.generation-step.is-active{transform:translateX(3px)}
-.generation-step.is-active .generation-step-mark{animation:stepActive .72s ease-in-out infinite alternate;box-shadow:0 0 13px #e98a4533}
-.generation-step.is-done .generation-step-mark{background:#1b382d;color:#9de4bd}
-.status-check{animation:checkGlow 3s ease-in-out infinite}
-.spinner{box-shadow:0 0 10px #e98a4560}
-.result{box-shadow:0 0 24px #57c58d12}
-@keyframes heroReveal{from{opacity:0;transform:translateY(17px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-@keyframes panelReveal{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes noticeReveal{from{opacity:0;transform:translateY(-10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes brandPulse{0%,100%{box-shadow:0 0 0 1px #ffffff12,0 0 13px #d9854b32}50%{box-shadow:0 0 0 1px #ffffff20,0 0 25px #d9854b66}}
-@keyframes titleLight{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-@keyframes snowIconTurn{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.08)}}
-@keyframes awgEdgeBreath{0%,100%{opacity:.65}50%{opacity:1}}
-@keyframes awgSelectedLift{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
-@keyframes awgCardSweep{0%,55%{transform:translateX(-120%) skewX(-17deg);opacity:0}68%{opacity:.8}100%{transform:translateX(420%) skewX(-17deg);opacity:0}}
-@keyframes buttonBreath{0%,100%{background-position:0% 50%;box-shadow:0 3px 0 #8a4b24,0 7px 18px #d9824320}50%{background-position:100% 50%;box-shadow:0 3px 0 #8a4b24,0 9px 27px #d9824350}}
-@keyframes buttonShine{to{transform:translateX(760%) rotate(18deg)}}
-@keyframes progressShimmer{to{background-position:240% 0}}
-@keyframes stepActive{from{background:#202831;box-shadow:0 0 0 #e98a4500}to{background:#46301f;box-shadow:0 0 13px #e98a4555}}
-@keyframes checkGlow{0%,100%{box-shadow:0 0 0 #57c58d00}50%{box-shadow:0 0 10px #57c58d45}}
-@media(max-width:720px){.nova-profile-grid .profile-card:not([data-proto="wg"]):hover{transform:none}.nova-profile-grid .profile-card:not([data-proto="wg"]).on{animation:none}.nova-profile-grid .profile-card[data-proto="3.1"].on{box-shadow:inset 0 0 0 1px #d5dcff34,0 0 0 1px #9faeff66,0 0 18px #8b9eff44,0 6px 20px #0005}.primary{min-height:51px}}
-@media(prefers-reduced-motion:reduce){.hero-copy,.status-card,main>.generator-panel,.service-notice,.brandmark,.season-snow,.hero h1 .accent,.winter-garland span,.primary,.generation-progress-track i,.generation-step.is-active .generation-step-mark,.status-check{animation:none!important}.nova-profile-grid .profile-card,.quick-preset,.btn,.help-link{transition:none!important}.nova-profile-grid .profile-card:hover,.quick-preset:hover,.btn:hover,.help-link:hover{transform:none}.nova-profile-grid .profile-card::after{display:none}}
+/* NOVA · Liquid Glass visual system */
+:root{--bg:#07090e;--panel:#121923;--line:rgba(188,211,231,.15);--muted:#9baabd;--accent:#f58236;--blue:#7fbae0;--glass-opacity:68%;--glass-blur:20px;--motion:cubic-bezier(.2,.75,.22,1)}
+body{background:radial-gradient(850px 520px at 85% -12%,rgba(35,69,111,.27),transparent 72%),radial-gradient(780px 440px at -10% 45%,rgba(36,67,87,.17),transparent 70%),#07090e;font-family:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1200px,calc(100% - 32px))}html{scroll-padding-top:100px}
+.topbar{background:rgba(4,7,12,.82);border-bottom:1px solid rgba(190,218,239,.12);box-shadow:0 8px 32px rgba(0,0,0,.22);backdrop-filter:blur(24px) saturate(1.45);-webkit-backdrop-filter:blur(24px) saturate(1.45)}
+.topbar-inner{min-height:72px;gap:30px}.brandmark{width:40px;height:40px;border:1px solid rgba(255,255,255,.17);border-radius:12px;background:linear-gradient(145deg,#f59b5c,#c65d24);box-shadow:0 6px 20px rgba(211,112,53,.25)}
+.brand-copy strong{font-size:16px;letter-spacing:.045em}.brand-copy small{display:block;color:#8798aa;font-size:9px}
+.nav{gap:25px}.nav a,.history-trigger{font-size:12px;transition:color .2s,background .2s}.nav a.active{color:#f6a66e}.nav a.active::after{height:2px;background:linear-gradient(90deg,#f58236,#a8d2ed)}
+.header-right{gap:12px}
+.vpn-alert-mini{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid rgba(237,159,103,.35);border-radius:11px;background:linear-gradient(115deg,rgba(99,53,30,.32),rgba(47,37,32,.35));color:#f3c49f;box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 18px rgba(0,0,0,.15);white-space:nowrap}
+.vpn-alert-mini svg{width:19px;height:19px;flex:none;color:#f3a56d}.vpn-alert-mini b{display:block;font-size:10px;font-weight:750;line-height:1.2}.vpn-alert-mini small{display:block;margin-top:1px;color:#bda58f;font-size:9px;line-height:1.2}
+.winter-control{display:flex;align-items:center;gap:6px;color:#91a2b4;font-size:10px}.winter-control select{padding:5px 7px;border:1px solid rgba(187,211,233,.16);border-radius:8px;background:rgba(24,34,46,.78);color:#c6d7e5;font-size:10px}
+.github-link{opacity:.85;transition:opacity .2s,transform .2s}.github-link:hover{opacity:1;transform:translateY(-1px)}
+.season-bar{position:relative;z-index:3;border-bottom:1px solid rgba(180,211,236,.11);background:rgba(16,25,36,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.season-inner{min-height:32px;gap:9px}.season-title{font-size:9px;letter-spacing:.13em}.season-year{border-radius:6px;border-color:rgba(154,199,229,.27);background:rgba(102,151,185,.08)}.season-countdown{font-size:10px}
+.winter-garland{width:min(900px,80vw);margin-bottom:5px}.winter-garland::before{border-bottom-color:#40515f}.winter-garland span{box-shadow:0 0 7px color-mix(in srgb,var(--lamp) 70%,transparent),0 0 15px color-mix(in srgb,var(--lamp) 38%,transparent);animation:lampGlow 2.8s ease-in-out infinite alternate;animation-delay:var(--delay)}
+#holidaySnow{opacity:.44}
+.hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(210px,.72fr) minmax(300px,.94fr);gap:24px;align-items:center;padding:34px 0 30px}
+.hero-copy{max-width:580px;animation:heroLift .7s var(--motion) both}.eyebrow{border-color:rgba(158,194,221,.2);border-radius:8px;background:rgba(102,144,177,.08);color:#a8bed0;font-size:9px;letter-spacing:.12em}
+.hero h1{font-size:clamp(32px,3.8vw,48px);font-weight:800;letter-spacing:-.045em}
+.hero h1 .accent{background:linear-gradient(100deg,#f2a16b 0%,#f6d4ba 38%,#a9d7f2 72%,#f2a16b 100%);background-size:220% 100%;color:transparent;-webkit-background-clip:text;background-clip:text;animation:titleFlow 9s ease-in-out infinite;filter:drop-shadow(0 0 15px rgba(131,187,221,.16))}
+.hero-copy>p{font-size:13px;color:#a2b0bf;line-height:1.75}.hero-points{gap:10px 16px;margin-top:16px}.hero-point{font-size:10px;color:#b7c5d2}.hero-point::before{width:5px;height:5px;border-radius:50%;background:#8cc5e8;box-shadow:0 0 8px rgba(140,197,232,.45);content:"";flex:none}
+.hero-art{display:grid;place-items:center;min-width:0;animation:orbitEntrance .9s .1s var(--motion) both}.hero-art svg{display:block;width:min(100%,340px);height:auto;overflow:visible;filter:drop-shadow(0 18px 35px rgba(34,90,128,.15))}.hero-art ellipse{animation:orbitDrift 15s linear infinite;transform-origin:180px 125px}
+.status-card{display:block;padding:18px 19px;border:1px solid rgba(191,216,237,.16);border-radius:18px;background:linear-gradient(145deg,rgba(30,43,58,var(--glass-opacity)),rgba(14,21,31,.84));box-shadow:0 18px 48px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(var(--glass-blur)) saturate(1.35);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.35);animation:heroLift .75s .16s var(--motion) both}
+.status-head strong{font-size:15px}.status-row{justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(187,211,232,.1)}.status-label{display:flex;align-items:center;gap:8px;color:#c8d5e1;font-size:11px}.status-check{display:grid;place-items:center;width:18px;height:18px;border:1px solid rgba(92,200,150,.22);border-radius:50%;background:rgba(57,151,108,.15);color:#72d7a9;font-style:normal;font-size:10px}.status-value,.status-all{font-size:10px}.status-bottom{padding-top:12px;color:#8596a8;font-size:10px}.status-bottom button{color:#e5a16b}
+.generator-panel{margin-bottom:18px;padding:28px;border:1px solid rgba(188,213,235,.14);border-radius:19px;background:linear-gradient(145deg,rgba(23,33,46,var(--glass-opacity)),rgba(12,18,27,.88));box-shadow:0 18px 45px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.055);backdrop-filter:blur(var(--glass-blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.3);animation:panelLift .65s .12s var(--motion) both}
+.section-head{margin-bottom:17px}.step-number{width:32px;height:32px;border:1px solid rgba(127,186,224,.28);border-radius:11px;background:linear-gradient(145deg,rgba(84,143,182,.22),rgba(41,73,101,.15));color:#acd8f2;font-weight:700;box-shadow:0 5px 15px rgba(0,0,0,.14)}
+h2{font-size:20px;font-weight:700}.step-title p,.tip,.profile-note,.profile-recommendation,.preset-info,.quick-presets-head p,.preset-toast,.modal-note,.modal-head p,.profile-dynamic-badge{font-size:11px;color:#91a2b3;line-height:1.55}
+.btn,.help-link{border:1px solid rgba(183,208,229,.16);border-radius:10px;background:rgba(34,46,60,.72);color:#c7d5e2;transition:transform .22s var(--motion),border-color .22s,background .22s,box-shadow .22s}
+.btn:hover,.help-link:hover{border-color:rgba(148,198,229,.42);background:rgba(54,75,97,.78);color:#eff7fc;transform:translateY(-1px);box-shadow:0 7px 18px rgba(0,0,0,.18)}
+.profile-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.nova-profile-grid .profile-card{position:relative;isolation:isolate;overflow:hidden;min-height:125px;padding:15px;border:1px solid rgba(179,207,231,.15);border-radius:15px;background:linear-gradient(145deg,rgba(34,49,66,var(--glass-opacity)),rgba(17,25,36,.86));box-shadow:inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(var(--glass-blur)) saturate(1.25);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.25);text-align:left;transition:transform .26s var(--motion),border-color .26s,background .26s,box-shadow .26s}
+.nova-profile-grid .profile-card::before{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(130deg,rgba(179,225,249,.08),transparent 45%,rgba(160,164,255,.04));content:"";pointer-events:none;opacity:.7;transition:opacity .25s}
+.nova-profile-grid .profile-card:not([data-proto="wg"]):hover{transform:translateY(-3px);border-color:rgba(146,207,240,.5);box-shadow:0 12px 26px rgba(0,0,0,.28),0 0 18px rgba(95,172,216,.14)}
+.nova-profile-grid .profile-card:not([data-proto="wg"]):hover::before{opacity:1}
+.nova-profile-grid .profile-card:not([data-proto="wg"]).on{border-color:rgba(160,218,247,.72);background:linear-gradient(145deg,rgba(43,75,99,.9),rgba(19,36,52,.94));box-shadow:inset 0 1px rgba(255,255,255,.16),0 0 0 1px rgba(106,181,221,.18),0 0 23px rgba(82,174,224,.2),0 12px 25px rgba(0,0,0,.25)}
+.nova-profile-grid .profile-card[data-proto="3.1"].on{border-color:rgba(196,193,255,.78);background:linear-gradient(145deg,rgba(53,61,105,.88),rgba(23,31,59,.94));box-shadow:inset 0 1px rgba(255,255,255,.18),0 0 0 1px rgba(176,177,255,.22),0 0 24px rgba(131,139,255,.27),0 12px 28px rgba(0,0,0,.28)}
+.nova-profile-grid .profile-card[data-proto="wg"].on{border-color:rgba(186,212,232,.55);background:rgba(36,54,72,.9);box-shadow:0 0 16px rgba(145,192,219,.12)}
+.nova-profile-grid .profile-card .profile-name{align-items:center;gap:9px;padding-right:23px}.profile-icon{width:34px;height:34px;border:1px solid rgba(170,206,230,.16);border-radius:10px;background:rgba(112,158,191,.12);color:#badcf0}.profile-icon svg{width:20px;height:20px}
+.nova-profile-grid .profile-title{font-size:13px;font-weight:750}.nova-profile-grid .profile-tag{display:inline-flex!important;align-items:center;padding:3px 7px;border:1px solid rgba(168,202,226,.15);border-radius:6px;background:rgba(143,184,211,.08);color:#9ebbd0;font-size:8px;font-weight:750;letter-spacing:.08em}
+.nova-profile-grid .profile-card[data-proto="3.1"] .profile-tag{border-color:rgba(175,179,255,.24);background:rgba(139,145,229,.12);color:#c4c5ff}.nova-profile-grid .profile-desc{margin-top:3px;color:#9cabb9;font-size:10px;line-height:1.5}
+.nova-profile-grid .radio{width:15px;height:15px;border:1px solid rgba(180,209,231,.48);border-radius:50%;background:rgba(6,12,20,.45);transition:box-shadow .2s,background .2s}.nova-profile-grid .profile-card.on .radio{border:4px solid #a9dff7;box-shadow:0 0 0 4px rgba(131,198,233,.12),0 0 12px rgba(142,209,241,.35)}.nova-profile-grid .profile-card[data-proto="3.1"].on .radio{border-color:#c7c7ff;box-shadow:0 0 0 4px rgba(171,174,255,.13),0 0 13px rgba(171,174,255,.4)}
+.profile-note{margin-top:12px;padding:10px 12px;border:1px solid rgba(186,211,232,.12);border-left:3px solid rgba(114,167,202,.6);border-radius:9px;background:rgba(17,27,39,.53)}.profile-recommendation{margin-top:8px}
+.settings-summary{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:15px;border:1px solid rgba(182,209,231,.12);border-radius:14px;background:rgba(13,22,33,.48);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
+.summary-item{min-width:0}.summary-top{font-size:9px;color:#8194a7}.summary-value{font-size:11px;color:#e0eaf3}
+.glass-control{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:13px 0 18px;padding:12px 14px;border:1px solid rgba(183,210,231,.12);border-radius:13px;background:rgba(19,29,42,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.glass-control-copy strong{display:block;font-size:11px;color:#d5e4ef}.glass-control-copy span{display:block;margin-top:2px;font-size:9px;color:#879aac}
+.glass-slider-wrap{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.glass-slider-wrap label{font-size:9px;color:#9eb0c1}.glass-slider-wrap input{width:116px;accent-color:#8cc8e9}.glass-slider-wrap output{min-width:34px;color:#d7eaf7;font-size:10px;font-variant-numeric:tabular-nums}
+.quick-presets{margin:20px 0}.quick-presets-head h3{font-size:13px}.quick-presets-track{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.quick-preset{min-width:0;padding:12px;border:1px solid rgba(182,210,233,.13);border-radius:12px;background:rgba(23,34,48,var(--glass-opacity));backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));text-align:left;transition:transform .22s var(--motion),border-color .22s,background .22s,box-shadow .22s}
+.quick-preset:hover{transform:translateY(-2px);border-color:rgba(147,198,228,.4);box-shadow:0 8px 18px rgba(0,0,0,.2)}.quick-preset.active{border-color:rgba(153,207,239,.55);background:rgba(43,68,89,.78);box-shadow:inset 0 1px rgba(255,255,255,.08),0 0 17px rgba(90,171,216,.12)}
+.quick-preset strong{font-size:10px;color:#dce9f3}.quick-preset small{font-size:9px;color:#91a4b6}
+.settings-details{overflow:hidden;border:1px solid rgba(182,208,230,.15);border-radius:13px;background:rgba(13,21,31,.62);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}.settings-details>summary{padding:13px 15px}.settings-inner{padding:3px 15px 16px}
+.grid{gap:13px}.field label{font-size:10px;color:#a7b6c5}.field select,.field input:not([type=checkbox]),.archive-tools input,.archive-tools select,#customExcludedApps{border:1px solid rgba(170,199,222,.16);border-radius:9px;background:rgba(7,12,19,.78);color:#e0eaf3}
+.field select:focus,.field input:focus{border-color:rgba(140,200,235,.65);box-shadow:0 0 0 3px rgba(106,171,210,.12)}
+.generate-step{margin-top:24px;padding-top:18px;border-top:1px solid rgba(181,207,227,.12)}.terms-label{font-size:10px;color:#aebdca}
+.primary{min-height:54px;border:1px solid rgba(255,215,187,.55);border-radius:13px;background:linear-gradient(110deg,#df7d3c,#f3a266 48%,#d97535);color:#1b1009;box-shadow:0 4px 0 #8b4e28,0 9px 24px rgba(221,125,61,.22),inset 0 1px rgba(255,255,255,.23);transition:transform .22s var(--motion),box-shadow .22s,filter .22s}
+.primary:hover{filter:brightness(1.08);box-shadow:0 4px 0 #8b4e28,0 13px 30px rgba(221,125,61,.32)}.primary:active{transform:translateY(2px) scale(.997)}.primary:disabled{filter:saturate(.65)}
+.generation-progress{border:1px solid rgba(162,204,233,.17);border-radius:15px;background:rgba(17,29,42,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.generation-progress-track{height:5px;overflow:hidden;border-radius:99px;background:rgba(174,206,230,.13)}.generation-progress-track i{background:linear-gradient(90deg,#e78b50,#f5c59d,#95cde9,#b0b6ff);background-size:220% 100%;animation:progressFlow 1.5s linear infinite}
+.generation-step{transition:background .22s,border-color .22s,color .22s,transform .22s}.generation-step.is-active{transform:translateX(3px)}.generation-step.is-active .generation-step-mark{background:rgba(103,69,44,.55);box-shadow:0 0 14px rgba(233,138,69,.23);animation:stepPulse .9s ease-in-out infinite alternate}
+.generation-step.is-done .generation-step-mark{background:rgba(52,132,98,.25);color:#a4e8c1}.msg,.result,.connect-feedback{border-radius:10px}
+.result{border:1px solid rgba(110,196,151,.2);background:rgba(17,34,27,.76);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nova-modal-card{border-color:rgba(181,209,232,.22);border-radius:17px;background:rgba(14,22,32,.94);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+footer{color:#75879a}
+@keyframes heroLift{from{opacity:0;transform:translateY(15px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes panelLift{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes titleFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes orbitEntrance{from{opacity:0;transform:scale(.88) rotate(-5deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes orbitDrift{from{rotate:0deg}to{rotate:360deg}}
+@keyframes progressFlow{to{background-position:220% 0}}@keyframes stepPulse{from{filter:brightness(.88)}to{filter:brightness(1.35)}}@keyframes lampGlow{from{opacity:.55}to{opacity:1}}
+@media(max-width:1050px){.hero{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr)}.hero-art{display:none}.settings-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 24px)}.topbar{position:relative}.topbar-inner{min-height:0;flex-wrap:wrap;gap:10px;padding:10px 0}.brand{flex:1}
+ .nav{order:3;flex-basis:100%;gap:17px;min-height:30px;overflow-x:auto}.header-right{gap:7px}.vpn-alert-mini{padding:6px 8px;border-radius:9px}.vpn-alert-mini svg{width:16px;height:16px}.vpn-alert-mini b{font-size:9px}.vpn-alert-mini small{display:none}
+ .winter-control>span{display:none}.winter-control select{max-width:59px;padding:5px 3px}
+ .season-inner{min-height:29px}.season-title{font-size:8px}.season-countdown{font-size:9px}.winter-garland{width:88vw}
+ .hero{grid-template-columns:1fr;gap:15px;padding:22px 0 18px}.hero-art{display:none}.hero h1{font-size:35px}.status-card{padding:13px}
+ .generator-panel{padding:18px 13px;margin-bottom:12px}.section-head{align-items:flex-start;flex-direction:column}.head-actions{width:100%}
+ .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nova-profile-grid .profile-card{min-height:118px;padding:12px 10px}.nova-profile-grid .profile-card .profile-name{gap:6px}.nova-profile-grid .profile-title{font-size:11px}.nova-profile-grid .profile-tag{font-size:7px}.nova-profile-grid .profile-desc{font-size:9px}
+ .settings-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}.quick-presets-track{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .glass-control{align-items:flex-start;flex-direction:column;gap:10px}.glass-slider-wrap{width:100%}.glass-slider-wrap input{flex:1;min-width:100px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.excluded-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){.profile-grid,.grid{grid-template-columns:1fr}.hero h1{font-size:31px}.vpn-alert-mini{gap:5px}.vpn-alert-mini b{font-size:8px}.winter-control select{max-width:54px;font-size:9px}.quick-presets-track{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.hero-art ellipse{animation:none!important}}
+html[data-winter-mode="off"] .season-bar,html[data-winter-mode="off"] .winter-garland,html[data-winter-mode="off"] #holidaySnow{display:none!important}
 
 </style>
 </head>
@@ -413,6 +425,11 @@ main>.generator-panel{position:relative;animation:panelReveal .78s .16s var(--mo
   </a>
   <nav class="nav" aria-label="Основная навигация"><a class="active" href="#gen">Генератор</a><a href="#settings">Настройки</a><a href="#faq">FAQ</a><button type="button" id="historyOpen" class="history-trigger" aria-label="Открыть архив">История <span id="historyCount">0</span></button></nav>
   <div class="header-right">
+   <span class="vpn-alert-mini" role="note" aria-label="Перед генерацией включи VPN">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5.5c0 4.8-2.8 7.7-7 9.5-4.2-1.8-7-4.7-7-9.5V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 12.2h7M12 8.8v6.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span><b>Включи VPN</b><small>перед генерацией</small></span>
+   </span>
+   <label class="winter-control" for="winterMode"><span>Зима</span><select id="winterMode" aria-label="Зимнее оформление"><option value="auto">Авто</option><option value="on">Вкл</option><option value="off">Выкл</option></select></label>
    <a class="github-link" href="https://github.com/novavpnfree/NOVA-WARP-GENERATOR" target="_blank" rel="noopener" aria-label="GitHub">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.2 3.23.92.1-.72.39-1.2.7-1.48-2.47-.28-5.07-1.24-5.07-5.5 0-1.21.44-2.2 1.15-2.98-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.53.23 2.67.12 2.95.71.78 1.14 1.77 1.14 2.98 0 4.27-2.61 5.21-5.1 5.49.4.34.75 1.02.75 2.05v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
    </a>
@@ -430,7 +447,6 @@ main>.generator-panel{position:relative;animation:panelReveal .78s .16s var(--mo
 </div>
 <div class="winter-garland" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <canvas id="holidaySnow" aria-hidden="true"></canvas>
-<div class="wrap notice-wrap"><div class="service-notice" role="note" aria-label="Важно: включите VPN перед генерацией"><span class="notice-icon" aria-hidden="true">!</span><div class="notice-copy"><strong><span class="notice-required">ВАЖНО</span> Перед генерацией включи VPN</strong><span>Без VPN запрос к серверу регистрации WARP может не пройти. Сначала подключи VPN, затем нажми «Создать конфиг».</span></div><span class="notice-arrow" aria-hidden="true">↗</span></div></div>
 <div class="wrap">
  
  <section class="hero">
@@ -444,7 +460,32 @@ main>.generator-panel{position:relative;animation:panelReveal .78s .16s var(--mo
     <span class="hero-point">Экспорт файла .conf</span>
    </div>
   </div>
-  
+
+  <div class="hero-art" aria-hidden="true">
+   <svg viewBox="0 0 360 250" fill="none">
+    <defs>
+     <radialGradient id="novaCore" cx="0" cy="0" r="1" gradientTransform="matrix(0 92 -92 0 180 125)" gradientUnits="userSpaceOnUse"><stop stop-color="#8CCBF0" stop-opacity=".23"/><stop offset="1" stop-color="#8CCBF0" stop-opacity="0"/></radialGradient>
+     <linearGradient id="novaRing" x1="47" y1="40" x2="314" y2="214" gradientUnits="userSpaceOnUse"><stop stop-color="#9EDCF8" stop-opacity=".78"/><stop offset=".5" stop-color="#6E9DCE" stop-opacity=".24"/><stop offset="1" stop-color="#E89B64" stop-opacity=".72"/></linearGradient>
+     <filter id="novaGlow" x="70" y="18" width="220" height="214" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+    <circle cx="180" cy="125" r="105" fill="url(#novaCore)"/>
+    <ellipse cx="180" cy="125" rx="126" ry="49" transform="rotate(-24 180 125)" stroke="url(#novaRing)" stroke-width="1.4" stroke-dasharray="3 8"/>
+    <ellipse cx="180" cy="125" rx="99" ry="75" transform="rotate(34 180 125)" stroke="#9CCDE8" stroke-opacity=".35"/>
+    <ellipse cx="180" cy="125" rx="72" ry="72" stroke="#8EBDE0" stroke-opacity=".26" stroke-dasharray="2 7"/>
+    <circle cx="180" cy="125" r="50" fill="#0E1723" stroke="#8BBFDF" stroke-opacity=".55"/>
+    <circle cx="180" cy="125" r="39" fill="#162638" stroke="#D2EAF8" stroke-opacity=".14"/>
+    <circle cx="180" cy="125" r="47" stroke="#86C9EB" stroke-opacity=".48" filter="url(#novaGlow)"/>
+    <path d="M180 95v60M150 125h60" stroke="#93C9E8" stroke-opacity=".22"/>
+    <path d="M165 136 180 103l15 33h-30Z" fill="#ECA06B" fill-opacity=".13" stroke="#F0B17F" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M180 111v27" stroke="#F3C29D" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="180" cy="144" r="2.5" fill="#A7DFF7"/>
+    <circle cx="68" cy="88" r="5" fill="#99D5F1"/><circle cx="68" cy="88" r="11" stroke="#99D5F1" stroke-opacity=".2"/>
+    <circle cx="292" cy="161" r="4.5" fill="#E9A16A"/><circle cx="292" cy="161" r="10" stroke="#E9A16A" stroke-opacity=".22"/>
+    <circle cx="250" cy="47" r="3" fill="#AEB6FF"/><circle cx="250" cy="47" r="8" stroke="#AEB6FF" stroke-opacity=".23"/>
+    <path d="M72 88 112 68M245 51l-22 28M289 156l-32-17" stroke="#9FCBE5" stroke-opacity=".28" stroke-dasharray="3 5"/>
+    <text x="180" y="174" text-anchor="middle" fill="#92B8D1" font-size="8" font-family="system-ui" letter-spacing="3">NOVA NETWORK</text>
+   </svg>
+  </div>  
   <aside class="status-card" aria-label="Состояние системы">
    <div class="status-head"><strong>Состояние системы</strong><span class="status-all" id="systemOverall">Проверка</span></div>
    <div class="status-row" tabindex="0" role="note" title="Генерация ключей происходит в браузере через WebCrypto. Приватный ключ не отправляется на сервер."><span class="status-label"><i class="status-check">✓</i>Генерация ключей</span><span class="status-value" id="stKey">Проверяю…</span></div>
@@ -461,32 +502,32 @@ main>.generator-panel{position:relative;animation:panelReveal .78s .16s var(--mo
    <div class="profile-grid nova-profile-grid">
     <button class="profile-card" type="button" data-proto="1.0" title="AWG 1.0: базовый legacy-профиль. Используйте только с клиентом, который явно поддерживает этот формат.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-orbit"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="23" r="7" stroke="currentColor" stroke-width="2"/><path d="M11 17c7-6 19-7 26 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="35" cy="15" r="2.5" fill="currentColor"/></svg></i><span class="profile-title">AWG 1.0</span><span class="profile-tag tag-legacy">CLASSIC</span></span>
-     <span class="profile-desc">Исходная линия NOVA. Для клиентов старого поколения.</span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-orbit"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="23" r="7" stroke="currentColor" stroke-width="2"/><path d="M11 17c7-6 19-7 26 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="35" cy="15" r="2.5" fill="currentColor"/></svg></i><span class="profile-title">Классика</span><span class="profile-tag tag-legacy">AWG 1.0</span></span>
+     <span class="profile-desc">Для старых сборок, где указана поддержка этого формата.</span>
      <span class="profile-index">01 <i></i> ORBIT</span>
     </button>
     <button class="profile-card" type="button" data-proto="1.5" title="Legacy 1.5: переходный формат. Поддержка зависит от конкретной версии клиента AmneziaWG.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-signal"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 23c3-5 6-7 10-7s7 2 10 7M17 27c2-3 4-4 7-4s5 1 7 4M22 31c.6-1 1.2-1.5 2-1.5s1.4.5 2 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i><span class="profile-title">Legacy 1.5</span><span class="profile-tag tag-legacy">CLASSIC+</span></span>
-     <span class="profile-desc">Переходный формат для совместимых ранних клиентов.</span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-signal"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 23c3-5 6-7 10-7s7 2 10 7M17 27c2-3 4-4 7-4s5 1 7 4M22 31c.6-1 1.2-1.5 2-1.5s1.4.5 2 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i><span class="profile-title">Переходный</span><span class="profile-tag tag-legacy">AWG 1.5</span></span>
+     <span class="profile-desc">Переходный вариант для совместимых версий клиента.</span>
      <span class="profile-index">02 <i></i> SIGNAL</span>
     </button>
     <button class="profile-card" type="button" data-proto="2.0" title="AWG 2.0: выбирайте только при подтверждённой поддержке версии 2.0 вашим клиентом.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-wave"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m15 24 6 6 12-13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 14h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".65"/></svg></i><span class="profile-title">AWG 2.0</span><span class="profile-tag tag-recommended">CORE</span></span>
-     <span class="profile-desc">Сбалансированный профиль для актуальных клиентов.</span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-wave"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m15 24 6 6 12-13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 14h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".65"/></svg></i><span class="profile-title">Универсальный</span><span class="profile-tag tag-recommended">AWG 2.0</span></span>
+     <span class="profile-desc">Универсальный вариант для клиента с поддержкой AWG 2.0.</span>
      <span class="profile-index">03 <i></i> FLUX</span>
     </button>
     <button class="profile-card" type="button" data-proto="3.0" title="AWG 3.0: выбирайте только при подтверждённой поддержке версии 3.0 вашим клиентом.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-prism"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m24 13 9 10-9 12-9-12 9-10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m15 23 9 4 9-4M24 13v14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></i><span class="profile-title">AWG 3.0</span><span class="profile-tag tag-generation">VECTOR</span></span>
-     <span class="profile-desc">Многослойная структура для нового поколения клиентов.</span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-prism"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m24 13 9 10-9 12-9-12 9-10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m15 23 9 4 9-4M24 13v14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></i><span class="profile-title">Новое поколение</span><span class="profile-tag tag-generation">AWG 3.0</span></span>
+     <span class="profile-desc">Новое поколение параметров. Проверь совместимость клиента.</span>
      <span class="profile-index">04 <i></i> PRISM</span>
     </button>
     <button class="profile-card" type="button" data-proto="3.1" title="AWG 3.1: нужен клиент с поддержкой AWG 3.1. Не является стандартным профилем Cloudflare WARP.">
      <i class="radio"></i>
-     <span class="profile-name"><i class="profile-icon nova-symbol nova-star"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m24 13 3.2 6.6 7.3 1-5.3 5.1 1.3 7.2-6.5-3.4-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1L24 13Z" fill="currentColor"/></svg></i><span class="profile-title">AWG 3.1</span><span class="profile-tag tag-newest">NOVA X</span></span>
-     <span class="profile-desc">Самый новый вариант в линейке. Нужен совместимый клиент AWG 3.1.</span>
+     <span class="profile-name"><i class="profile-icon nova-symbol nova-star"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4 40 10v12c0 10-6.8 17.1-16 22C14.8 39.1 8 32 8 22V10L24 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m24 13 3.2 6.6 7.3 1-5.3 5.1 1.3 7.2-6.5-3.4-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1L24 13Z" fill="currentColor"/></svg></i><span class="profile-title">Новейший</span><span class="profile-tag tag-newest">NOVA 3.1</span></span>
+     <span class="profile-desc">Новейший профиль NOVA. Требуется совместимый клиент AWG 3.1.</span>
      <span class="profile-index">05 <i></i> SUPERNOVA</span>
     </button>
     <button class="profile-card" type="button" data-proto="wg" title="WireGuard: стандартный профиль для официального клиента WireGuard и совместимых роутеров.">
@@ -512,6 +553,10 @@ main>.generator-panel{position:relative;animation:panelReveal .78s .16s var(--mo
     <div class="summary-item"><span class="summary-top">◷ Keepalive</span><b class="summary-value" id="summaryKeepalive">25 сек</b></div>
     <div class="summary-item"><span class="summary-top">❄ Пакеты</span><b class="summary-value" id="summaryJunk">4 · 40–70</b></div>
     <div class="summary-item"><span class="summary-top">✦ I1</span><b class="summary-value" id="summaryI1">QUIC</b></div>
+   </div>
+   <div class="glass-control" id="glassControl">
+    <div class="glass-control-copy"><strong>Эффект стекла</strong><span>Настрой прозрачность карточек под себя.</span></div>
+    <div class="glass-slider-wrap"><label for="glassTransparency">Прозрачность</label><input id="glassTransparency" type="range" min="28" max="88" step="1" value="68"><output id="glassTransparencyValue" for="glassTransparency">68%</output></div>
    </div>
    
    <section class="quick-presets" aria-label="Быстрые пресеты">
@@ -578,7 +623,6 @@ main>.generator-panel{position:relative;animation:panelReveal .78s .16s var(--mo
    <div class="generate-step">
     <div class="step-title"><span class="step-number">3</span><div><h2>Создать конфигурацию</h2><p>Ключ создаётся в браузере; Worker получает только публичный ключ.</p></div></div>
     <label class="terms-label"><input type="checkbox" id="terms"> <span>Принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия Cloudflare</a>.</span></label><details class="inline-privacy"><summary>Что отправляется в Cloudflare?</summary><p>Worker получает публичный ключ, тип устройства, выбранный порт и подтверждение условий. Как обычный веб-сервер, он также получает стандартные сетевые метаданные запроса (например, IP и Origin) для обработки и ограничения частоты. Приватный ключ создаётся и остаётся в этом браузере.</p></details>
-    <div class="vpn-reminder" role="note"><span class="vpn-reminder-icon" aria-hidden="true">!</span><div><strong>Проверь подключение VPN</strong><span>Включи VPN до нажатия кнопки. Иначе регистрация WARP может завершиться ошибкой.</span></div></div>
     <button class="primary" type="button" id="generate"><span id="generateLabel">Создать конфиг&nbsp; →</span></button>
     <section class="generation-progress" id="generationProgress" aria-label="Процесс создания конфигурации" aria-live="polite" hidden>
      <div class="generation-progress-head">
@@ -1851,7 +1895,7 @@ status();
  if(!ctx)return;
  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const mobile=window.matchMedia("(max-width:720px), (pointer:coarse)").matches;
- let width=0,height=0,dpr=1,frame=0,last=0;
+ let width=0,height=0,dpr=1,frame=0,last=0,winterMode=document.documentElement.dataset.winterMode||"on";
  const count=mobile?22:48;
  const rand=(min,max)=>min+Math.random()*(max-min);
  const flakes=[];
@@ -1911,6 +1955,7 @@ status();
   for(const f of flakes)drawFlake(f);
  }
  function animate(now){
+  if(winterMode==="off"){ctx.clearRect(0,0,width,height);frame=0;return;}
   if(document.hidden){last=now;frame=requestAnimationFrame(animate);return;}
   const dt=Math.min(.05,Math.max(.001,(now-last||16)/1000));
   last=now;
@@ -1927,17 +1972,63 @@ status();
   frame=requestAnimationFrame(animate);
  }
  function start(){
-  if(reduced){draw();return;}
+  if(reduced||winterMode==="off"){draw();return;}
   if(!frame){last=performance.now();frame=requestAnimationFrame(animate);}
  }
  function stop(){
   if(frame)cancelAnimationFrame(frame);
   frame=0;
+  ctx.clearRect(0,0,width,height);
  }
+ window.addEventListener("nova-winter-mode",event=>{
+  winterMode=event.detail==="off"?"off":"on";
+  if(winterMode==="off")stop();else start();
+ });
  resize();
  window.addEventListener("resize",resize,{passive:true});
  document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
  if(!reduced)start();
+})();
+</script>
+<script>
+(()=>{
+ const root=document.documentElement;
+ const winter=document.getElementById("winterMode");
+ const slider=document.getElementById("glassTransparency");
+ const readout=document.getElementById("glassTransparencyValue");
+ const effectiveWinter=mode=>{
+  if(mode!=="auto")return mode;
+  const month=new Date().getMonth();
+  return [10,11,0,1,2].includes(month)?"on":"off";
+ };
+ let mode="auto";
+ try{mode=localStorage.getItem("nova_winter_mode_2026")||"auto";}catch(_){}
+ if(!["auto","on","off"].includes(mode))mode="auto";
+ const applyWinter=value=>{
+  mode=value;
+  const active=effectiveWinter(value);
+  root.dataset.winterMode=active;
+  if(winter)winter.value=value;
+  window.dispatchEvent(new CustomEvent("nova-winter-mode",{detail:active}));
+ };
+ if(winter)winter.addEventListener("change",()=>{
+  try{localStorage.setItem("nova_winter_mode_2026",winter.value);}catch(_){}
+  applyWinter(winter.value);
+ });
+ applyWinter(mode);
+ if(slider&&readout){
+  let opacity=68;
+  try{const saved=Number(localStorage.getItem("nova_liquid_glass_opacity"));if(Number.isFinite(saved)&&saved>=28&&saved<=88)opacity=saved;}catch(_){}
+  const applyGlass=value=>{
+   const n=Math.max(28,Math.min(88,Math.round(Number(value)||68)));
+   root.style.setProperty("--glass-opacity",n+"%");
+   root.style.setProperty("--glass-blur",(14+n*.15).toFixed(1)+"px");
+   slider.value=String(n);readout.textContent=n+"%";
+  };
+  applyGlass(opacity);
+  slider.addEventListener("input",()=>applyGlass(slider.value),{passive:true});
+  slider.addEventListener("change",()=>{try{localStorage.setItem("nova_liquid_glass_opacity",slider.value);}catch(_){}});
+ }
 })();
 </script>
 </body>
