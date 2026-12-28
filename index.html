@@ -25,9 +25,6 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
 <title>NOVA WARP CONFIG STUDIO</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
@@ -1645,22 +1642,6 @@ function wireNovaExtensions(){
   catch(error){showMessage(error.message,"error");}
  });
  $("routesCustom").addEventListener("input",updateSettingsSummary);
-
- // Winter theme preferences: always respect the OS reduced-motion preference.
- const winterControls=[$("winterMode"),$("winterModeMobile")].filter(Boolean);
- let winterMode="on";
- try{winterMode=localStorage.getItem("nova_winter_mode_2026")||"on";}catch(_){}
- winterControls.forEach(select=>{
-  select.value=winterMode;
-  select.addEventListener("change",()=>{
-   winterMode=select.value;
-   try{localStorage.setItem("nova_winter_mode_2026",winterMode);}catch(_){}
-   winterControls.forEach(other=>{other.value=winterMode;});
-   document.documentElement.dataset.winterMode=winterMode;
-   window.dispatchEvent(new CustomEvent("nova-winter-mode",{detail:winterMode}));
-  });
- });
- document.documentElement.dataset.winterMode=winterMode;
 
  // Small explanations for the profile reset action.
  $("useRecommended").title="Вернёт версию профиля, MTU, Keepalive, пакеты и I1 для выбранного устройства. DNS, маршруты и Endpoint останутся без изменений.";
