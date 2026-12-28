@@ -261,6 +261,68 @@ footer{padding:22px 0 35px;border-top:1px solid #252d35;color:#7f8b95;text-align
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Winter details: restrained snowfall and a small New Year marker */
+:root{--winter-blue:#b9d8ec;--winter-ice:#78aeca}
+body{background:radial-gradient(ellipse 700px 260px at 50% -190px,#253e5055,transparent 72%),var(--bg)}
+.wrap{position:relative;z-index:2}
+.season-bar{position:relative;z-index:3;border-bottom:1px solid #26333d;background:#101820}
+.season-inner{display:flex;align-items:center;min-height:31px;gap:9px}
+.season-snow{color:#b8d6e8;font-size:14px;line-height:1}
+.season-title{color:#d1dce5;font-size:9px;font-weight:650;letter-spacing:.12em}
+.season-year{padding:1px 5px;border:1px solid #425466;border-radius:3px;color:#a9cce2;font-size:9px}
+.season-spacer{flex:1}
+.season-countdown{color:#9eb2c0;font-size:10px;font-variant-numeric:tabular-nums}
+.winter-garland{position:relative;z-index:2;width:min(780px,72vw);height:13px;margin:0 auto 3px;pointer-events:none}
+.winter-garland::before{position:absolute;top:-8px;right:0;left:0;height:18px;border-bottom:1px solid #43535c;border-radius:0 0 50% 50%;content:""}
+.winter-garland span{position:absolute;top:7px;left:calc((var(--n) - 1)*12.5%);width:5px;height:6px;border-radius:50% 50% 45% 45%;background:var(--lamp);box-shadow:0 0 5px color-mix(in srgb,var(--lamp) 55%,transparent);animation:lampGlow 3.6s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.winter-garland span:nth-child(1){--n:1;--lamp:#e8c98d;--delay:-.3s}
+.winter-garland span:nth-child(2){--n:2;--lamp:#b4d7e8;--delay:-1.1s}
+.winter-garland span:nth-child(3){--n:3;--lamp:#e8c98d;--delay:-2s}
+.winter-garland span:nth-child(4){--n:4;--lamp:#b4d7e8;--delay:-.7s}
+.winter-garland span:nth-child(5){--n:5;--lamp:#e8c98d;--delay:-2.7s}
+.winter-garland span:nth-child(6){--n:6;--lamp:#b4d7e8;--delay:-1.5s}
+.winter-garland span:nth-child(7){--n:7;--lamp:#e8c98d;--delay:-3.1s}
+.winter-garland span:nth-child(8){--n:8;--lamp:#b4d7e8;--delay:-.9s}
+.winter-garland span:nth-child(9){--n:9;--lamp:#e8c98d;--delay:-2.3s}
+@keyframes lampGlow{from{opacity:.58}to{opacity:1}}
+#holidaySnow{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:.52}
+.hero{grid-template-columns:minmax(0,1fr) 340px;padding-top:28px;padding-bottom:25px;gap:34px}
+.hero h1{margin:11px 0 9px;font-size:clamp(32px,4vw,40px);letter-spacing:-.035em}
+.hero h1 .accent{color:#e9a16a}
+.hero h1 .blue{color:#b9d2e2}
+.hero-copy>p{max-width:56ch;font-size:12px}
+.eyebrow{letter-spacing:.07em}
+.eyebrow-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#84b3ca}
+.hero-points{gap:10px 16px;margin-top:13px}
+.hero-point{font-size:10px}
+.hero-point svg{color:#a7c8db}
+main>.generator-panel{background:#12171d;border-color:#303943}
+.profile-card.on{border-color:#91b8d0;background:#19252e;box-shadow:inset 0 0 0 1px #91b8d025}
+.profile-card:hover{border-color:#667b89}
+.primary{border-color:#d78b53;background:#d78b53}
+.primary:hover{border-color:#efad78;background:#e99a62}
+.btn:hover,.help-link:hover{border-color:#8aa9bc;background:#1c252c;color:#e7f1f7}
+.quick-preset.active{border-color:#87abc2;background:#1a252d}
+.quick-preset:hover{border-color:#637d8e}
+.import-tab.active{border-color:#7798ad;background:#1b2932;color:#e5f2f9}
+.profile-dynamic-badge{color:#b1c7d6}
+.status-all,.status-value{color:#8ac5a5}
+footer{position:relative;z-index:2}
+@media(max-width:720px){
+ .season-inner{min-height:29px}
+ .season-title{font-size:8px}
+ .season-countdown{font-size:9px}
+ .winter-garland{width:82vw;height:10px;margin-bottom:2px}
+ .winter-garland span{top:5px;width:4px;height:5px}
+ #holidaySnow{opacity:.38}
+ .hero{padding-top:20px;padding-bottom:18px}
+ .hero h1{font-size:34px}
+}
+@media(prefers-reduced-motion:reduce){
+ .winter-garland span{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -278,14 +340,25 @@ footer{padding:22px 0 35px;border-top:1px solid #252d35;color:#7f8b95;text-align
   </div>
  </div>
 </header>
+<div class="season-bar">
+ <div class="wrap season-inner">
+  <span class="season-snow" aria-hidden="true">❄</span>
+  <span class="season-title">НОВОГОДНИЙ ВЫПУСК</span>
+  <span class="season-year">2027</span>
+  <span class="season-spacer"></span>
+  <span id="countdown" class="season-countdown">До Нового года: 3 дня</span>
+ </div>
+</div>
+<div class="winter-garland" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<canvas id="holidaySnow" aria-hidden="true"></canvas>
 <div class="wrap notice-wrap"><div class="service-notice" role="note"><span class="notice-dot" aria-hidden="true"></span><div><strong>Перед генерацией подключите VPN</strong><span>Сейчас сеть может не пропускать адрес сервиса регистрации WARP.</span></div></div></div>
 <div class="wrap">
  
  <section class="hero">
   <div class="hero-copy">
-   <span class="eyebrow"><i class="eyebrow-dot"></i><span>ГЕНЕРАТОР КОНФИГУРАЦИЙ</span></span>
-   <h1><span class="accent">NOVA WARP</span><br>Генератор конфигураций<br>для <span class="blue">Cloudflare WARP</span></h1>
-   <p>Создайте конфигурацию WARP, настройте DNS и маршруты, затем импортируйте файл в совместимый клиент.</p>
+   <span class="eyebrow"><i class="eyebrow-dot"></i><span>ГЕНЕРАТОР WARP</span></span>
+   <h1><span class="accent">NOVA WARP</span></h1>
+   <p>Генератор конфигураций Cloudflare WARP. Настройте DNS и маршруты, выберите WireGuard или AmneziaWG и скачайте готовый файл.</p>
    <div class="hero-points">
     <span class="hero-point"><svg viewBox="0 0 24 24" fill="none"><path d="m13 2-8 12h6l-1 8 9-13h-6l0-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Бесплатно</span>
     <span class="hero-point"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.5-3 7.6-7 10-4-2.4-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Ключ создаётся локально</span>
@@ -1669,5 +1742,119 @@ status();
 
 
 
+<script>
+(()=>{
+ const label=document.getElementById("countdown");
+ const canvas=document.getElementById("holidaySnow");
+ if(label){
+  const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
+  const update=()=>{
+   const now=new Date();
+   const year=now.getFullYear();
+   if(now.getMonth()===0&&now.getDate()<15){
+    label.textContent="С Новым "+year+" годом!";
+    return;
+   }
+   const next=new Date(year+1,0,1,0,0,0,0);
+   const days=Math.max(0,Math.floor((next-now)/86400000));
+   label.textContent="До Нового года: "+days+" "+plural(days,"день","дня","дней");
+  };
+  update();
+  setInterval(update,60000);
+ }
+ if(!canvas)return;
+ const ctx=canvas.getContext("2d",{alpha:true});
+ if(!ctx)return;
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const mobile=window.matchMedia("(max-width:720px), (pointer:coarse)").matches;
+ let width=0,height=0,dpr=1,frame=0,last=0;
+ const count=mobile?13:30;
+ const rand=(min,max)=>min+Math.random()*(max-min);
+ const flakes=[];
+ const createFlake=(initial=false)=>({
+  x:rand(0,width),
+  y:initial?rand(0,height):rand(-28,-8),
+  size:rand(3.5,7.5),
+  speed:rand(12,24),
+  drift:rand(4,13),
+  phase:rand(0,Math.PI*2),
+  alpha:rand(.3,.7),
+  spin:rand(-.18,.18),
+  angle:rand(0,Math.PI*2),
+  kind:Math.random()>.68?"star":"flake"
+ });
+ function resize(){
+  width=window.innerWidth;height=window.innerHeight;
+  dpr=Math.min(window.devicePixelRatio||1,1.5);
+  canvas.width=Math.round(width*dpr);
+  canvas.height=Math.round(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  flakes.length=0;
+  for(let i=0;i<count;i++)flakes.push(createFlake(true));
+  draw();
+ }
+ function drawFlake(f){
+  ctx.save();
+  ctx.translate(f.x,f.y);
+  ctx.rotate(f.angle);
+  ctx.globalAlpha=f.alpha;
+  ctx.strokeStyle="#d8e9f3";
+  ctx.fillStyle="#d8e9f3";
+  ctx.lineWidth=.85;
+  ctx.lineCap="round";
+  if(f.kind==="star"){
+   ctx.beginPath();ctx.arc(0,0,f.size*.32,0,Math.PI*2);ctx.fill();
+  }else{
+   const radius=f.size*.55;
+   ctx.beginPath();
+   for(let arm=0;arm<6;arm++){
+    const a=arm*Math.PI/3;
+    const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
+    ctx.moveTo(0,0);ctx.lineTo(x,y);
+    const bx=Math.cos(a)*radius*.62,by=Math.sin(a)*radius*.62;
+    for(const side of [-1,1]){
+     const branch=a+side*.72;
+     ctx.moveTo(bx,by);
+     ctx.lineTo(bx-Math.cos(branch)*radius*.24,by-Math.sin(branch)*radius*.24);
+    }
+   }
+   ctx.stroke();
+  }
+  ctx.restore();
+ }
+ function draw(){
+  ctx.clearRect(0,0,width,height);
+  for(const f of flakes)drawFlake(f);
+ }
+ function animate(now){
+  if(document.hidden){last=now;frame=requestAnimationFrame(animate);return;}
+  const dt=Math.min(.05,Math.max(.001,(now-last||16)/1000));
+  last=now;
+  ctx.clearRect(0,0,width,height);
+  for(let i=0;i<flakes.length;i++){
+   const f=flakes[i];
+   f.y+=f.speed*dt;
+   f.phase+=dt*.45;
+   f.x+=Math.sin(f.phase)*f.drift*dt*.12;
+   f.angle+=f.spin*dt;
+   if(f.y>height+14)flakes[i]=createFlake();
+   drawFlake(flakes[i]);
+  }
+  frame=requestAnimationFrame(animate);
+ }
+ function start(){
+  if(reduced){draw();return;}
+  if(!frame){last=performance.now();frame=requestAnimationFrame(animate);}
+ }
+ function stop(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;
+ }
+ resize();
+ window.addEventListener("resize",resize,{passive:true});
+ document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
+ if(!reduced)start();
+})();
+</script>
 </body>
 </html>
