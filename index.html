@@ -276,15 +276,15 @@ body{background:radial-gradient(ellipse 700px 260px at 50% -190px,#253e5055,tran
 .winter-garland{position:relative;z-index:2;width:min(780px,72vw);height:13px;margin:0 auto 3px;pointer-events:none}
 .winter-garland::before{position:absolute;top:-8px;right:0;left:0;height:18px;border-bottom:1px solid #43535c;border-radius:0 0 50% 50%;content:""}
 .winter-garland span{position:absolute;top:7px;left:calc((var(--n) - 1)*12.5%);width:5px;height:6px;border-radius:50% 50% 45% 45%;background:var(--lamp);box-shadow:0 0 5px color-mix(in srgb,var(--lamp) 55%,transparent);animation:lampGlow 3.6s ease-in-out infinite alternate;animation-delay:var(--delay)}
-.winter-garland span:nth-child(1){--n:1;--lamp:#e8c98d;--delay:-.3s}
-.winter-garland span:nth-child(2){--n:2;--lamp:#b4d7e8;--delay:-1.1s}
-.winter-garland span:nth-child(3){--n:3;--lamp:#e8c98d;--delay:-2s}
-.winter-garland span:nth-child(4){--n:4;--lamp:#b4d7e8;--delay:-.7s}
-.winter-garland span:nth-child(5){--n:5;--lamp:#e8c98d;--delay:-2.7s}
-.winter-garland span:nth-child(6){--n:6;--lamp:#b4d7e8;--delay:-1.5s}
-.winter-garland span:nth-child(7){--n:7;--lamp:#e8c98d;--delay:-3.1s}
-.winter-garland span:nth-child(8){--n:8;--lamp:#b4d7e8;--delay:-.9s}
-.winter-garland span:nth-child(9){--n:9;--lamp:#e8c98d;--delay:-2.3s}
+.winter-garland span:nth-child(1){left:0%;--lamp:#e8c98d;--delay:-.3s}
+.winter-garland span:nth-child(2){left:12.5%;--lamp:#b4d7e8;--delay:-1.1s}
+.winter-garland span:nth-child(3){left:25%;--lamp:#e8c98d;--delay:-2s}
+.winter-garland span:nth-child(4){left:37.5%;--lamp:#b4d7e8;--delay:-.7s}
+.winter-garland span:nth-child(5){left:50%;--lamp:#e8c98d;--delay:-2.7s}
+.winter-garland span:nth-child(6){left:62.5%;--lamp:#b4d7e8;--delay:-1.5s}
+.winter-garland span:nth-child(7){left:75%;--lamp:#e8c98d;--delay:-3.1s}
+.winter-garland span:nth-child(8){left:87.5%;--lamp:#b4d7e8;--delay:-.9s}
+.winter-garland span:nth-child(9){left:100%;--lamp:#e8c98d;--delay:-2.3s}
 @keyframes lampGlow{from{opacity:.58}to{opacity:1}}
 #holidaySnow{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:.52}
 .hero{grid-template-columns:minmax(0,1fr) 340px;padding-top:28px;padding-bottom:25px;gap:34px}
@@ -294,9 +294,10 @@ body{background:radial-gradient(ellipse 700px 260px at 50% -190px,#253e5055,tran
 .hero-copy>p{max-width:56ch;font-size:12px}
 .eyebrow{letter-spacing:.07em}
 .eyebrow-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#84b3ca}
-.hero-points{gap:10px 16px;margin-top:13px}
-.hero-point{font-size:10px}
-.hero-point svg{color:#a7c8db}
+.hero-points{gap:8px 16px;margin-top:13px}
+.hero-point{font-size:10px;color:#aebac5}
+.hero-point::before{width:4px;height:4px;border-radius:50%;background:#8eb8cf;content:"";flex:none}
+.hero-point svg{display:none}
 main>.generator-panel{background:#12171d;border-color:#303943}
 .profile-card.on{border-color:#91b8d0;background:#19252e;box-shadow:inset 0 0 0 1px #91b8d025}
 .profile-card:hover{border-color:#667b89}
@@ -344,7 +345,7 @@ footer{position:relative;z-index:2}
  <div class="wrap season-inner">
   <span class="season-snow" aria-hidden="true">❄</span>
   <span class="season-title">НОВОГОДНИЙ ВЫПУСК</span>
-  <span class="season-year">2027</span>
+  <span class="season-year" id="seasonYear">2027</span>
   <span class="season-spacer"></span>
   <span id="countdown" class="season-countdown">До Нового года: 3 дня</span>
  </div>
@@ -359,10 +360,10 @@ footer{position:relative;z-index:2}
    <span class="eyebrow"><i class="eyebrow-dot"></i><span>ГЕНЕРАТОР WARP</span></span>
    <h1><span class="accent">NOVA WARP</span></h1>
    <p>Генератор конфигураций Cloudflare WARP. Настройте DNS и маршруты, выберите WireGuard или AmneziaWG и скачайте готовый файл.</p>
-   <div class="hero-points">
-    <span class="hero-point"><svg viewBox="0 0 24 24" fill="none"><path d="m13 2-8 12h6l-1 8 9-13h-6l0-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Бесплатно</span>
-    <span class="hero-point"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.5-3 7.6-7 10-4-2.4-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Ключ создаётся локально</span>
-    <span class="hero-point"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4 4 0 0 1 6 0m-3 4h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>ПК и телефоны</span>
+   <div class="hero-points" aria-label="Возможности генератора">
+    <span class="hero-point">Ключ создаётся на устройстве</span>
+    <span class="hero-point">WireGuard и AmneziaWG</span>
+    <span class="hero-point">Экспорт файла .conf</span>
    </div>
   </div>
   
@@ -1745,6 +1746,7 @@ status();
 <script>
 (()=>{
  const label=document.getElementById("countdown");
+ const yearLabel=document.getElementById("seasonYear");
  const canvas=document.getElementById("holidaySnow");
  if(label){
   const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
@@ -1752,10 +1754,13 @@ status();
    const now=new Date();
    const year=now.getFullYear();
    if(now.getMonth()===0&&now.getDate()<15){
+    if(yearLabel)yearLabel.textContent=String(year);
     label.textContent="С Новым "+year+" годом!";
     return;
    }
-   const next=new Date(year+1,0,1,0,0,0,0);
+   const targetYear=year+1;
+   if(yearLabel)yearLabel.textContent=String(targetYear);
+   const next=new Date(targetYear,0,1,0,0,0,0);
    const days=Math.max(0,Math.floor((next-now)/86400000));
    label.textContent="До Нового года: "+days+" "+plural(days,"день","дня","дней");
   };
