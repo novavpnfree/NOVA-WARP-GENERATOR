@@ -324,6 +324,53 @@ footer{position:relative;z-index:2}
  .winter-garland span{animation:none!important}
 }
 
+
+/* Clear VPN prerequisite and restrained interface motion */
+.notice-wrap{padding-top:16px}
+.service-notice{position:relative;gap:14px;min-height:68px;padding:13px 16px;border:1px solid #9b633b;border-left:4px solid #f0a15f;border-radius:9px;background:linear-gradient(105deg,#302015 0%,#241b15 58%,#191b1e 100%);color:#f2d2b2;box-shadow:0 7px 24px #0004,inset 0 1px #ffffff09;overflow:hidden;animation:vpnNoticeEnter .58s cubic-bezier(.2,.75,.25,1) both}
+.service-notice::after{position:absolute;top:0;right:-34%;bottom:0;width:27%;background:linear-gradient(90deg,transparent,#ffd7ad18,transparent);content:"";transform:skewX(-20deg);animation:noticeSweep 6s ease-in-out infinite;pointer-events:none}
+.notice-icon,.vpn-reminder-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #c88750;border-radius:50%;background:#4a2d1c;color:#ffd2a6;font-size:20px;font-weight:800;line-height:1}
+.service-notice .notice-copy{min-width:0;flex:1}
+.service-notice .notice-copy strong{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:3px;color:#ffe0bf;font-size:13px;font-weight:800}
+.service-notice .notice-required{display:inline-flex!important;align-items:center;padding:2px 6px;border:1px solid #d28b50;border-radius:4px;background:#56351f;color:#ffd2a6!important;font-size:9px;font-weight:800;letter-spacing:.1em}
+.service-notice .notice-copy>span{display:block;color:#d2b69a;font-size:11px;line-height:1.5}
+.notice-arrow{flex:none;color:#edb47f;font-size:19px;opacity:.9}
+.vpn-reminder{display:flex;align-items:center;gap:10px;margin:13px 0 10px;padding:10px 12px;border:1px solid #755039;border-radius:7px;background:#1d1814}
+.vpn-reminder-icon{width:25px;height:25px;border-color:#9d704b;background:#332216;font-size:14px}
+.vpn-reminder strong{display:block;color:#f0c49d;font-size:11px;font-weight:750}
+.vpn-reminder span:not(.vpn-reminder-icon){display:block;margin-top:2px;color:#bda58e;font-size:10px;line-height:1.45}
+.status-card{animation:novaRise .58s .08s cubic-bezier(.2,.75,.25,1) both}
+main>.generator-panel{animation:novaRise .58s .14s cubic-bezier(.2,.75,.25,1) both}
+.profile-card,.quick-preset,.btn,.help-link{transition:transform .22s cubic-bezier(.2,.75,.25,1),border-color .2s,background .2s,box-shadow .2s}
+.profile-card:hover,.quick-preset:hover{transform:translateY(-3px)}
+.profile-card.on{box-shadow:inset 0 0 0 1px #e98a4530,0 5px 18px #0003}
+.primary{position:relative;isolation:isolate;overflow:hidden;box-shadow:0 3px 0 #8a4b24,0 7px 18px #d9824320}
+.primary::after{position:absolute;top:-60%;bottom:-60%;left:-35%;width:24%;background:linear-gradient(90deg,transparent,#ffffff55,transparent);content:"";transform:translateX(-180%) rotate(18deg);pointer-events:none}
+.primary:hover::after{animation:buttonShine .78s ease-out}
+#generateLabel{position:relative;z-index:1}
+.generation-progress-track i{background:linear-gradient(90deg,#e98a45,#ffd09e,#e98a45);background-size:220% 100%;animation:progressShimmer 1.5s linear infinite}
+.generation-step.is-active .generation-step-mark{animation:stepActive .9s ease-in-out infinite alternate}
+.season-snow{display:inline-block;animation:snowIconTwinkle 2.8s ease-in-out infinite}
+@keyframes novaRise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes vpnNoticeEnter{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes noticeSweep{0%,68%{transform:translateX(-180%) skewX(-20deg)}88%,100%{transform:translateX(500%) skewX(-20deg)}}
+@keyframes buttonShine{to{transform:translateX(700%) rotate(18deg)}}
+@keyframes progressShimmer{to{background-position:220% 0}}
+@keyframes stepActive{from{background:#202831;box-shadow:0 0 0 #e98a4500}to{background:#3b2b1e;box-shadow:0 0 12px #e98a4538}}
+@keyframes snowIconTwinkle{0%,100%{transform:rotate(0) scale(1);opacity:.8}50%{transform:rotate(18deg) scale(1.16);opacity:1}}
+@media(max-width:720px){
+ .service-notice{gap:10px;padding:11px 12px}
+ .service-notice .notice-copy strong{font-size:12px}
+ .service-notice .notice-copy>span{font-size:10px}
+ .notice-arrow{display:none}
+ .vpn-reminder{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+ .service-notice,.service-notice::after,.status-card,main>.generator-panel,.season-snow,.generation-progress-track i,.generation-step.is-active .generation-step-mark{animation:none!important}
+ .primary:hover::after{animation:none!important}
+ .profile-card:hover,.quick-preset:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -352,7 +399,7 @@ footer{position:relative;z-index:2}
 </div>
 <div class="winter-garland" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <canvas id="holidaySnow" aria-hidden="true"></canvas>
-<div class="wrap notice-wrap"><div class="service-notice" role="note"><span class="notice-dot" aria-hidden="true"></span><div><strong>Перед генерацией подключите VPN</strong><span>Сейчас сеть может не пропускать адрес сервиса регистрации WARP.</span></div></div></div>
+<div class="wrap notice-wrap"><div class="service-notice" role="note" aria-label="Важно: включите VPN перед генерацией"><span class="notice-icon" aria-hidden="true">!</span><div class="notice-copy"><strong><span class="notice-required">ВАЖНО</span> Перед генерацией включи VPN</strong><span>Без VPN запрос к серверу регистрации WARP может не пройти. Сначала подключи VPN, затем нажми «Создать конфиг».</span></div><span class="notice-arrow" aria-hidden="true">↗</span></div></div>
 <div class="wrap">
  
  <section class="hero">
@@ -500,6 +547,7 @@ footer{position:relative;z-index:2}
    <div class="generate-step">
     <div class="step-title"><span class="step-number">3</span><div><h2>Создать конфигурацию</h2><p>Ключ создаётся в браузере; Worker получает только публичный ключ.</p></div></div>
     <label class="terms-label"><input type="checkbox" id="terms"> <span>Принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия Cloudflare</a>.</span></label><details class="inline-privacy"><summary>Что отправляется в Cloudflare?</summary><p>Worker получает публичный ключ, тип устройства, выбранный порт и подтверждение условий. Как обычный веб-сервер, он также получает стандартные сетевые метаданные запроса (например, IP и Origin) для обработки и ограничения частоты. Приватный ключ создаётся и остаётся в этом браузере.</p></details>
+    <div class="vpn-reminder" role="note"><span class="vpn-reminder-icon" aria-hidden="true">!</span><div><strong>Проверь подключение VPN</strong><span>Включи VPN до нажатия кнопки. Иначе регистрация WARP может завершиться ошибкой.</span></div></div>
     <button class="primary" type="button" id="generate"><span id="generateLabel">Создать конфиг&nbsp; →</span></button>
     <section class="generation-progress" id="generationProgress" aria-label="Процесс создания конфигурации" aria-live="polite" hidden>
      <div class="generation-progress-head">
