@@ -149,7 +149,6 @@ h3{margin:0;font-size:16px;font-weight:600}
 .profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .profile-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:15px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel-2);text-align:left;transition:border-color .2s}
 .profile-card:hover{border-color:var(--line-2)}
-.profile-card:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.35);box-shadow:none}
 .profile-card.on{border-color:var(--gold);background:var(--panel-2)}
 .radio{position:absolute;top:13px;right:13px;width:15px;height:15px;border:1.5px solid var(--line-2);border-radius:50%;transition:border .15s}
 .on .radio{border:5px solid var(--gold)}
@@ -400,27 +399,27 @@ html[data-festive="off"] :is(.g-bulb,.g-item){animation:none!important}
 <section class="generator-panel" id="gen">
 <div class="section-head"><div class="step-title"><span class="step-number">[01]</span><div><h2>Выбери профиль</h2><p>Выбери формат, который поддерживает твой клиент.</p></div></div><div class="head-actions"><a class="help-link" href="#faq">Как выбрать?</a><button class="help-link" type="button" id="compareProfiles">Сравнить профили</button></div></div>
 <div class="profile-grid">
-<button class="profile-card" type="button" disabled aria-disabled="true" data-proto="1.0" style="--c:#c9d4e2" title="AWG 1.0: базовый legacy-профиль.">
+<button class="profile-card" type="button" data-proto="1.0" style="--c:#c9d4e2" title="AWG 1.0: базовый legacy-профиль.">
 <i class="radio" aria-hidden="true"></i>
 <span class="profile-name"><i class="profile-icon" aria-hidden="true"><svg viewBox="0 0 40 48"><circle cx="20" cy="3" r="2" fill="none" stroke="url(#capGold)" stroke-width="1.4"/><rect x="16" y="5" width="8" height="5.5" rx="1.8" fill="url(#capGold)"/><circle cx="20" cy="28" r="17" fill="url(#bSilver)"/><ellipse cx="13.5" cy="22" rx="4" ry="6" fill="#fff" opacity=".4" transform="rotate(-22 13.5 22)"/><path d="M20 20l6 2.5v4c0 3.4-2.4 5.6-6 6.8-3.6-1.2-6-3.4-6-6.8v-4L20 20z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></i><span class="profile-text"><span class="profile-title">AWG 1.0</span><span class="profile-tag">Классика</span></span></span>
 <span class="profile-desc">Для старых сборок AmneziaWG.</span>
 </button>
-<button class="profile-card" type="button" disabled aria-disabled="true" data-proto="1.5" style="--c:#7dd8ff" title="Legacy 1.5: переходный формат.">
+<button class="profile-card" type="button" data-proto="1.5" style="--c:#7dd8ff" title="Legacy 1.5: переходный формат.">
 <i class="radio" aria-hidden="true"></i>
 <span class="profile-name"><i class="profile-icon" aria-hidden="true"><svg viewBox="0 0 40 48"><circle cx="20" cy="3" r="2" fill="none" stroke="url(#capGold)" stroke-width="1.4"/><rect x="16" y="5" width="8" height="5.5" rx="1.8" fill="url(#capGold)"/><circle cx="20" cy="28" r="17" fill="url(#bIce)"/><ellipse cx="13.5" cy="22" rx="4" ry="6" fill="#fff" opacity=".4" transform="rotate(-22 13.5 22)"/><g fill="#fff"><circle cx="14" cy="28" r="1.6"/><circle cx="20" cy="28" r="1.6"/><circle cx="26" cy="28" r="1.6"/></g></svg></i><span class="profile-text"><span class="profile-title">Legacy 1.5</span><span class="profile-tag">Legacy</span></span></span>
 <span class="profile-desc">Переходный формат, зависит от версии клиента.</span>
 </button>
-<button class="profile-card" type="button" disabled aria-disabled="true" data-proto="2.0" style="--c:#3ddc97" title="AWG 2.0: выбирай только при подтверждённой поддержке.">
+<button class="profile-card" type="button" data-proto="2.0" style="--c:#3ddc97" title="AWG 2.0: выбирай только при подтверждённой поддержке.">
 <i class="radio" aria-hidden="true"></i>
 <span class="profile-name"><i class="profile-icon" aria-hidden="true"><svg viewBox="0 0 40 48"><circle cx="20" cy="3" r="2" fill="none" stroke="url(#capGold)" stroke-width="1.4"/><rect x="16" y="5" width="8" height="5.5" rx="1.8" fill="url(#capGold)"/><circle cx="20" cy="28" r="17" fill="url(#bGreen)"/><ellipse cx="13.5" cy="22" rx="4" ry="6" fill="#fff" opacity=".4" transform="rotate(-22 13.5 22)"/><path d="M15 28l3.5 3.5 6.5-7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="profile-text"><span class="profile-title">AWG 2.0</span><span class="profile-tag">Универсальный</span></span></span>
 <span class="profile-desc">Для клиентов с поддержкой AWG 2.0.</span>
 </button>
-<button class="profile-card" type="button" disabled aria-disabled="true" data-proto="3.0" style="--c:#ff4d6d" title="AWG 3.0: выбирай только при подтверждённой поддержке.">
+<button class="profile-card" type="button" data-proto="3.0" style="--c:#ff4d6d" title="AWG 3.0: выбирай только при подтверждённой поддержке.">
 <i class="radio" aria-hidden="true"></i>
 <span class="profile-name"><i class="profile-icon" aria-hidden="true"><svg viewBox="0 0 40 48"><circle cx="20" cy="3" r="2" fill="none" stroke="url(#capGold)" stroke-width="1.4"/><rect x="16" y="5" width="8" height="5.5" rx="1.8" fill="url(#capGold)"/><circle cx="20" cy="28" r="17" fill="url(#bRed)"/><ellipse cx="13.5" cy="22" rx="4" ry="6" fill="#fff" opacity=".4" transform="rotate(-22 13.5 22)"/><path d="M20 21.5l1.9 3.7 4.1.6-3 2.9.8 4-3.8-2.1-3.8 2.1.8-4-3-2.9 4.1-.6z" fill="#fff"/></svg></i><span class="profile-text"><span class="profile-title">AWG 3.0</span><span class="profile-tag">Новое поколение</span></span></span>
 <span class="profile-desc">Для клиентов с поддержкой AWG 3.0.</span>
 </button>
-<button class="profile-card" type="button" disabled aria-disabled="true" data-proto="3.1" style="--c:#ff8fb3" title="AWG 3.1: нужен клиент с поддержкой AWG 3.1.">
+<button class="profile-card" type="button" data-proto="3.1" style="--c:#ff8fb3" title="AWG 3.1: нужен клиент с поддержкой AWG 3.1.">
 <i class="radio" aria-hidden="true"></i>
 <span class="profile-name"><i class="profile-icon" aria-hidden="true"><svg viewBox="0 0 40 48"><circle cx="20" cy="3" r="2" fill="none" stroke="url(#capGold)" stroke-width="1.4"/><rect x="16" y="5" width="8" height="5.5" rx="1.8" fill="url(#capGold)"/><circle cx="20" cy="28" r="17" fill="url(#bPink)"/><ellipse cx="13.5" cy="22" rx="4" ry="6" fill="#fff" opacity=".4" transform="rotate(-22 13.5 22)"/><rect x="15.5" y="26.5" width="9" height="7" rx="1.6" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M17.8 26.5v-2a2.2 2.2 0 0 1 4.4 0v2" fill="none" stroke="#fff" stroke-width="1.7"/></svg></i><span class="profile-text"><span class="profile-title">AWG 3.1</span><span class="profile-tag">Новейший</span></span></span>
 <span class="profile-desc">Самая новая версия, нужен клиент с AWG 3.1.</span>
@@ -431,10 +430,10 @@ html[data-festive="off"] :is(.g-bulb,.g-item){animation:none!important}
 <span class="profile-desc">Для официального WireGuard и роутеров, без полей AWG.</span>
 </button>
 </div>
-<select hidden id="proto"><option value="3.1" disabled>AWG 3.1 · недоступен для WARP</option><option value="3.0" disabled>AWG 3.0 · недоступен для WARP</option><option value="2.0" disabled>AWG 2.0 · недоступен для WARP</option><option value="1.5" disabled>AWG 1.5 · недоступен для WARP</option><option value="1.0" disabled>AWG 1.0 · недоступен для WARP</option><option value="wg" selected>Обычный WireGuard</option></select>
+<select hidden id="proto"><option value="3.1">AWG 3.1</option><option value="3.0">AWG 3.0</option><option value="2.0">AWG 2.0</option><option value="1.5">AWG 1.5</option><option value="1.0">AWG 1.0</option><option value="wg">Обычный WireGuard</option></select>
 <div class="profile-dynamic-badge" id="profileDynamicBadge" aria-live="polite">Рекомендуемый формат для выбранного устройства</div>
-<p class="profile-note"><strong>Важно:</strong> Cloudflare WARP поддерживает обычный WireGuard. AmneziaWG 1.0–3.1, Jc/Jmin/Jmax, H1–H4 и I1 не поддерживаются сервером WARP и не создают рукопожатие. AWG-профили отключены, генератор выдаёт чистый WireGuard.</p>
-<p class="profile-recommendation" id="profileRecommendation">Cloudflare WARP использует только стандартный WireGuard. Дополнительные AWG-параметры сервером не поддерживаются.</p>
+<p class="profile-note">AWG-профили 1.0–3.1 и настройки Jc/I1 остаются доступны. Для совместимости с сервером Cloudflare WARP генератор сохраняет стандартные значения заголовков H1–H4 и отключённые префиксы S1–S4: эти параметры должны совпадать с сервером. Клиентские параметры Jc и I1 можно использовать отдельно.</p>
+<p class="profile-recommendation" id="profileRecommendation">Не уверен в выборе? Для актуальных клиентов выбирай профиль, который поддерживает установленная версия; для стандартного клиента — WireGuard.</p>
 
 <div class="section-head" id="settings" style="margin-top:22px"><div class="step-title"><span class="step-number">[02]</span><div><h2>Параметры подключения</h2><p>Сводка текущих параметров и настройки при необходимости.</p></div></div></div>
 <div class="settings-summary" id="settingsSummary">
@@ -470,7 +469,7 @@ html[data-festive="off"] :is(.g-bulb,.g-item){animation:none!important}
 <div class="field"><label for="deviceType">Устройство</label><select id="deviceType"><option value="Android" selected>Android</option><option value="Windows">Windows</option><option value="Linux">Linux</option><option value="macOS">macOS</option><option value="iOS">iPhone / iPad</option></select></div>
 <div class="field"><label for="net">Тип сети</label><select id="net"><option value="wifi">Wi-Fi / кабель</option><option value="mobile">Мобильная сеть</option></select></div>
 <div class="field"><label for="endpointPort">Порт WARP</label><select id="endpointPort"><option value="2408" selected>2408 · стандартный</option><option value="500">500</option><option value="1701">1701</option><option value="4500">4500</option><option value="854">854</option></select></div>
-<div class="field"><label for="endpointHost">Endpoint</label><select id="endpointHost" disabled title="Endpoint выбирается автоматически из ответа Cloudflare"><option value="" selected>Автоматически · Cloudflare</option></select><button class="btn endpoint-check-btn" type="button" id="checkEndpoint">Проверить API и задержку</button><span id="endpointCheckResult" aria-live="polite"></span><p class="tip">Браузер не может открыть произвольный UDP-сокет: здесь измеряется только HTTPS-отклик API.</p></div>
+<div class="field"><label for="endpointHost">Endpoint</label><select id="endpointHost"><option value="" selected>Автоматически · Cloudflare</option><option value="162.159.195.1">162.159.195.1 · вручную</option><option value="162.159.192.1">162.159.192.1 · вручную</option><option value="162.159.193.1">162.159.193.1 · вручную</option><option value="188.114.96.1">188.114.96.1 · вручную</option><option value="188.114.97.1">188.114.97.1 · вручную</option></select><button class="btn endpoint-check-btn" type="button" id="checkEndpoint">Проверить API и задержку</button><span id="endpointCheckResult" aria-live="polite"></span><p class="tip">Браузер не может открыть произвольный UDP-сокет: здесь измеряется только HTTPS-отклик API.</p></div>
 <div class="field"><label for="dnsPreset">DNS preset</label><select id="dnsPreset">
 <option value="77.88.8.8, 77.88.8.1">Яндекс DNS</option><option value="1.1.1.1, 1.0.0.1" selected>Cloudflare · IPv4</option><option value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">Cloudflare · IPv4 + IPv6</option><option value="8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844">Google Public DNS</option><option value="9.9.9.10, 149.112.112.10, 2620:fe::10, 2620:fe::fe:10">Quad9</option><option value="94.140.14.14, 94.140.15.15, 2a10:50c0::ad1:ff, 2a10:50c0::ad2:ff">AdGuard</option><option value="193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241">GeoHide</option><option value="83.220.169.155, 212.109.195.93">Comss</option>
 </select></div>
@@ -506,9 +505,9 @@ html[data-festive="off"] :is(.g-bulb,.g-item){animation:none!important}
 <div class="field route-warning" id="ipv6Warning" hidden><p class="tip">IPv6 может конфликтовать с частью провайдеров. Если соединение не устанавливается — отключи IPv6.</p></div>
 <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280" selected>1280 · мобильная сеть</option><option value="1412">1412 · PPPoE</option><option value="1420">1420 · Ethernet / Wi-Fi</option><option value="1320">1320 · запасной</option><option value="1380">1380 · игровой</option></select></div>
 <div class="field"><label for="keepalive">Keepalive</label><select id="keepalive"><option value="25" selected>25 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option><option value="40">40 секунд</option><option value="45">45 секунд</option><option value="0">Выключен</option></select></div>
-<div class="field" hidden><label for="junk">Мусорные пакеты · Jc / Jmin / Jmax</label><select id="junk"><option value="10,40,70">10 пакетов · 40–70 байт</option><option value="120,23,911">120 пакетов · 23–911 байт</option></select><p class="tip">Jc — количество пакетов; Jmin/Jmax — диапазон их размера.</p></div>
-<div class="field" hidden><label for="i1Type">Тип I1</label><select id="i1Type"><option value="quic">QUIC</option><option value="dns">DNS</option><option value="">Без I1</option></select></div>
-<div class="field" hidden><label for="i1Custom">Свой I1</label><input id="i1Custom" type="text" spellcheck="false" autocomplete="off" placeholder="&lt;b 0x...&gt;"><p class="tip">Используй только если знаешь формат I1 своего клиента; иначе оставь QUIC/авто.</p></div>
+<div class="field"><label for="junk">Мусорные пакеты · Jc / Jmin / Jmax</label><select id="junk"><option value="10,40,70">10 пакетов · 40–70 байт</option><option value="120,23,911">120 пакетов · 23–911 байт</option></select><p class="tip">Jc — количество пакетов; Jmin/Jmax — диапазон их размера.</p></div>
+<div class="field"><label for="i1Type">Тип I1</label><select id="i1Type"><option value="quic">QUIC</option><option value="dns">DNS</option><option value="">Без I1</option></select></div>
+<div class="field"><label for="i1Custom">Свой I1</label><input id="i1Custom" type="text" spellcheck="false" autocomplete="off" placeholder="&lt;b 0x...&gt;"><p class="tip">Используй только если знаешь формат I1 своего клиента; иначе оставь QUIC/авто.</p></div>
 </div>
 <p class="tip">Cloudflare выдаёт стандартный WireGuard peer. Дополнительные поля AWG могут быть несовместимы с серверной стороной.</p>
 <div class="actions"><button class="btn" type="button" id="useRecommended">Вернуть настройки устройства</button></div></div>
@@ -884,7 +883,7 @@ if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
 const devices=["Android","iOS","Windows","macOS","Linux"];
 const profile=["1.0","1.5","2.0","3.0","3.1","wg"];
 const device=devices.includes(raw.device)?raw.device:"Android";
-const proto="wg";
+const proto=profile.includes(String(raw.proto))?String(raw.proto):"3.1";
 const mtu=[1280,1320,1380,1400,1412,1420].includes(Number(raw.mtu))?Number(raw.mtu):1280;
 const port=PORTS.includes(Number(raw.port))?Number(raw.port):DEFAULT_PORT;
 const routes=typeof raw.routes==="string"&&raw.routes.length<1800?raw.routes:"0.0.0.0/0";
@@ -1027,7 +1026,7 @@ navigator.clipboard.writeText(textValue).then(()=>showMessage("Ссылка на
 function applySharedSettingsFromUrl(){
 const params=new URLSearchParams(location.search);
 const profile=params.get("profile"),device=params.get("device");
-if(profile)$("proto").value="wg";
+if(profile&&["1.0","1.5","2.0","3.0","3.1","wg"].includes(profile))$("proto").value=profile;
 if(device&&["Android","iOS","Windows","macOS","Linux"].includes(device))$("deviceType").value=device;
 const port=Number(params.get("port"));if(PORTS.includes(port))$("endpointPort").value=String(port);
 const mtu=Number(params.get("mtu"));if([1280,1320,1380,1400,1412,1420].includes(mtu))$("mtu").value=String(mtu);
@@ -1364,11 +1363,11 @@ function modeName(){const p=$("proto").value;return p==="wg"?"WireGuard для C
 
 /* ---------- Пресеты устройства и статуса ---------- */
 const PRESETS={
-Android:{proto:"wg",mtu:"1280",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"",hint:"Android: WireGuard, MTU 1280, Keepalive 25."},
-iOS:{proto:"wg",mtu:"1280",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"",hint:"iPhone / iPad: WireGuard, MTU 1280, Keepalive 25."},
-Windows:{proto:"wg",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"",hint:"Windows: WireGuard, MTU 1420, Keepalive 25."},
-macOS:{proto:"wg",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"",hint:"macOS: WireGuard, MTU 1420, Keepalive 25."},
-Linux:{proto:"wg",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"",hint:"Linux: WireGuard, MTU 1420, Keepalive 25."}
+Android:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"Android: AWG 3.1, MTU 1280, Keepalive 25, Jc 10."},
+iOS:{proto:"3.1",mtu:"1280",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"iPhone / iPad: AWG 3.1, MTU 1280, Keepalive 25, Jc 10."},
+Windows:{proto:"3.1",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"Windows: AWG 3.1, MTU 1420, Keepalive 25, Jc 10."},
+macOS:{proto:"3.1",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"macOS: AWG 3.1, MTU 1420, Keepalive 25, Jc 10."},
+Linux:{proto:"2.0",mtu:"1420",keepalive:"25",junkWifi:"10,40,70",junkMobile:"10,40,70",i1Type:"quic",hint:"Linux: AWG 2.0, MTU 1420, Keepalive 25, Jc 10."}
 };
 async function status(){
 const set=(id,ok,t)=>{const node=$(id);if(!node)return;node.textContent=t;node.style.color=ok?"var(--ok)":"var(--bad)";};
@@ -1408,17 +1407,17 @@ const warning=$("ipv6Warning");
 if(warning)warning.hidden=!(routes.includes("::/0")||$("routesCustom").value.includes("::/"));
 }
 const QUICK_PRESETS={
-balanced:{title:"Баланс / Рекомендуемый",proto:"wg",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"",lan:false,note:"Универсальный исходный профиль."},
-gaming:{title:"Игры / Низкий пинг",proto:"wg",mtu:"1380",keepalive:"15",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"",lan:false,note:"Умеренный MTU и короткий Keepalive."},
-mobile:{title:"Мобильный / Экономия батареи",proto:"wg",mtu:"1280",keepalive:"40",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"",lan:false,note:"MTU 1280 и редкие keepalive."},
-home:{title:"Домашняя сеть / Весь трафик",proto:"wg",mtu:"1420",keepalive:"25",port:"2408",routes:"lan-bypass",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"",lan:true,note:"Сохраняет доступ к локальным устройствам."},
-awg:{title:"WireGuard / Совместимость",proto:"wg",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"",lan:false,note:"Стандартный WireGuard-профиль, совместимый с Cloudflare WARP."},
-"ai-geohide":{title:"ИИ / GeoHide DNS",proto:"wg",deviceMtu:true,mtu:"1280",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241",junk:"10,40,70",i1Type:"",lan:false,note:"GeoHide DNS меняет резолвер, но не IP-адрес."},
+balanced:{title:"Баланс / Рекомендуемый",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"Универсальный исходный профиль."},
+gaming:{title:"Игры / Низкий пинг",proto:"3.1",mtu:"1380",keepalive:"15",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"Умеренный MTU и короткий Keepalive."},
+mobile:{title:"Мобильный / Экономия батареи",proto:"3.1",mtu:"1280",keepalive:"40",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"MTU 1280 и редкие keepalive."},
+home:{title:"Домашняя сеть / Весь трафик",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"lan-bypass",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:true,note:"Сохраняет доступ к локальным устройствам."},
+awg:{title:"AWG / Совместимость",proto:"3.1",mtu:"1420",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"1.1.1.1, 1.0.0.1",junk:"10,40,70",i1Type:"quic",lan:false,note:"AWG-клиентские параметры Jc/I1 доступны; серверные заголовки остаются в режиме совместимости с WARP."},
+"ai-geohide":{title:"ИИ / GeoHide DNS",proto:"3.1",deviceMtu:true,mtu:"1280",keepalive:"25",port:"2408",routes:"0.0.0.0/0",dns:"193.233.112.67, 193.233.112.68, 5.175.161.3, 5.175.161.40, 192.255.159.240, 192.255.159.241",junk:"10,40,70",i1Type:"quic",lan:false,note:"GeoHide DNS меняет резолвер, но не IP-адрес."},
 };
 function applyQuickPreset(id,initial){
 const preset=QUICK_PRESETS[id];if(!preset)return;
 applyingQuickPreset=true;activeQuickPreset=id;
-$("proto").value="wg";
+$("proto").value=preset.proto;
 $("mtu").value=id==="balanced"?(PRESETS[$("deviceType").value]||PRESETS.Android).mtu:preset.deviceMtu?($("net").value==="mobile"?"1280":(PRESETS[$("deviceType").value]||PRESETS.Android).mtu):preset.mtu;
 $("keepalive").value=preset.keepalive;
 $("junk").value=preset.junk;$("dns").value=preset.dns;$("endpointPort").value=preset.port;
@@ -1429,7 +1428,7 @@ const available=Array.from($("endpointPort").options).find(option=>!option.disab
 if(available)$("endpointPort").value=available.value;
 }
 $("routes").value=preset.routes;$("routesCustom").value="";$("lanBypass").checked=!!preset.lan;
-$("i1Type").value="";$("i1Custom").value="";
+$("i1Type").value=preset.i1Type;$("i1Custom").value="";
 document.querySelectorAll("[data-quick-preset]").forEach(button=>button.classList.toggle("active",button.dataset.quickPreset===id));
 $("presetDirty").hidden=true;$("resetQuickPreset").hidden=true;
 applyingQuickPreset=false;
@@ -1474,11 +1473,11 @@ return $("net").value==="mobile"?preset.junkMobile:preset.junkWifi;
 }
 function applyPreset(){
 const preset=PRESETS[$("deviceType").value]||PRESETS.Android;
-$("proto").value="wg";
+$("proto").value=preset.proto;
 $("mtu").value=preset.mtu;
 $("keepalive").value=preset.keepalive;
 $("junk").value=recommendedJunk();
-$("i1Type").value="";
+$("i1Type").value=preset.i1Type;
 $("i1Custom").value="";
 afterSettingsChanged();
 }
@@ -1615,9 +1614,7 @@ const lines=[
 ];
 const excludedApps=getExcludedApplications();
 if(excludedApps.length)lines.splice(lines.indexOf(""),0,"ExcludedApplications = "+excludedApps.join(", "));
-$("proto").value="wg";
-/* Cloudflare WARP accepts standard WireGuard only. */
-const level=0;
+const level=$("proto").value==="wg"?0:Number($("proto").value);
 if(level){
 const [jc,jmin,jmax]=$("junk").value.split(",");
 const extra=["Jc = "+jc,"Jmin = "+jmin,"Jmax = "+jmax,"S1 = 0","S2 = 0"];
@@ -1625,7 +1622,7 @@ if(level>=2)extra.push("S3 = 0","S4 = 0");
 extra.push("H1 = 1","H2 = 2","H3 = 3","H4 = 4");
 const i1=level<1.5?"":buildI1($("i1Type").value,$("i1Custom").value.trim());
 if(i1)extra.push("I1 = "+i1);
-if(level>=3)extra.push("ContentPaddingAddition = 10-100","RekeyAfterTime = 100-120","RekeyTimeout = 5-7","KeepaliveTimeout = 8-12");
+if(level>=3)extra.push("ContentPaddingAddition = 0","RekeyAfterTime = 0","RekeyTimeout = 0","KeepaliveTimeout = 0");
 if(level>=3.1)extra.push("RandomTrailers = off","DisableCookies = off");
 lines.splice(lines.indexOf("[Peer]")-1,0,...extra);
 }
@@ -1883,12 +1880,10 @@ node.addEventListener("change",()=>{markPresetManual();updateSettingsSummary();}
 if(node.tagName==="INPUT"&&node.type!=="checkbox")node.addEventListener("input",()=>{markPresetManual();updateSettingsSummary();});
 });
 document.querySelectorAll("[data-proto]").forEach(button=>button.addEventListener("click",()=>{
-if(button.dataset.proto!=="wg"){
-$("proto").value="wg";showPreset();
-showMessage("Cloudflare WARP поддерживает только стандартный WireGuard. AWG-профили не создают рукопожатие с сервером WARP.","error");
-return;
-}
-$("proto").value="wg";markPresetManual();afterSettingsChanged();flash(button);
+$("proto").value=button.dataset.proto;
+markPresetManual();
+afterSettingsChanged();
+flash(button);
 }));
 $("routesCustom").addEventListener("change",()=>{
 try{if($("routesCustom").value.trim())normalizeAllowedIPs($("routesCustom").value);getAllowedIPs();afterSettingsChanged();}
@@ -1911,8 +1906,8 @@ applyPreset();
 applyQuickPreset("balanced",true);
 applySharedSettingsFromUrl();
 wireNovaExtensions();
-renderImportInstruction("wg");
-
+renderImportInstruction("awg");
+prepareQuic().catch(()=>{});
 renderHistory();
 status();
 })();
