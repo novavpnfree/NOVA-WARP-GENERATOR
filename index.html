@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://nova-warp-generator-api.ivanbabov14.workers.dev; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#070a10">
 <meta name="description" content="NOVA WARP CONFIG STUDIO — настрой параметры и создай конфигурацию Cloudflare WARP.">
@@ -1286,11 +1286,11 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
   <aside class="status-card" aria-label="Состояние системы">
    <div class="status-head"><strong>Состояние системы</strong><span class="status-all" id="systemOverall">Проверка</span></div>
    <div class="status-row" tabindex="0" role="note" title="Генерация ключей происходит в браузере через WebCrypto. Приватный ключ не отправляется на сервер."><span class="status-label"><i class="status-check">✓</i>Генерация ключей</span><span class="status-value" id="stKey">Проверяю…</span></div>
-   <div class="status-row" tabindex="0" role="note" title="Проверяется HTTPS health endpoint NOVA Worker и соответствие версии API. Проверка не сканирует UDP-порты."><span class="status-label"><i class="status-check">✓</i>Сервис генератора</span><span class="status-value" id="stApi">Проверяю…</span></div>
-   <div class="status-row" tabindex="0" role="note" title="Worker получает публичный ключ, тип устройства, выбранный порт и флаг принятия условий. Также видит стандартные сетевые метаданные запроса. Приватный ключ остаётся в браузере."><span class="status-label"><i class="status-check">✓</i>Регистрация WARP</span><span class="status-value">При создании</span></div>
+   <div class="status-row" tabindex="0" role="note" title="Проверяется HTTPS health endpoint NOVA API и соответствие версии API. Проверка не сканирует UDP-порты."><span class="status-label"><i class="status-check">✓</i>Сервис генератора</span><span class="status-value" id="stApi">Проверяю…</span></div>
+   <div class="status-row" tabindex="0" role="note" title="API регистрации получает публичный ключ, тип устройства, выбранный порт и флаг принятия условий. Также видит стандартные сетевые метаданные запроса. Приватный ключ остаётся в браузере."><span class="status-label"><i class="status-check">✓</i>Регистрация WARP</span><span class="status-value">При создании</span></div>
    <div class="status-row" tabindex="0" role="note" title="Архив параметров хранится локально в localStorage этого браузера. Приватные ключи не сохраняются."><span class="status-label"><i class="status-check">✓</i>Запасные конфиги в .zip</span><span class="status-value">12 шт.</span></div>
    <div class="status-bottom"><span id="statusChecked">Проверка при открытии</span><button type="button" id="refreshStatus">Обновить ↻</button></div><div class="privacy-zero">LOCAL-KEY FLOW · ПРИВАТНЫЙ КЛЮЧ НЕ ПОКИДАЕТ УСТРОЙСТВО</div>
-  </aside><div class="how-it-works"><div class="how-step"><i>01</i><b>Ключи создаются локально</b><small>WebCrypto в браузере</small></div><span class="how-arrow">→</span><div class="how-step"><i>02</i><b>Регистрируется публичный ключ</b><small>Через NOVA Worker</small></div><span class="how-arrow">→</span><div class="how-step"><i>03</i><b>Файл собирается у вас</b><small>Приватный ключ остаётся локально</small></div></div>
+  </aside><div class="how-it-works"><div class="how-step"><i>01</i><b>Ключи создаются локально</b><small>WebCrypto в браузере</small></div><span class="how-arrow">→</span><div class="how-step"><i>02</i><b>Регистрируется публичный ключ</b><small>Через серверную функцию NOVA</small></div><span class="how-arrow">→</span><div class="how-step"><i>03</i><b>Файл собирается у вас</b><small>Приватный ключ остаётся локально</small></div></div>
  </section>
  <section class="winter-mid-scene" aria-label="Новогодняя зимняя сцена">
   <div class="winter-scene-heading"><span>✦</span> MERRY CHRISTMAS <span>✦</span></div>
@@ -1464,8 +1464,8 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
    </details>
    <p class="preset-info" id="presetInfo"></p>
    <div class="generate-step">
-    <div class="step-title"><span class="step-number">3</span><div><h2>Создать конфигурацию</h2><p>Ключ создаётся в браузере; Worker получает только публичный ключ.</p></div></div>
-    <label class="terms-label"><input type="checkbox" id="terms"> <span>Принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия Cloudflare</a>.</span></label><details class="inline-privacy"><summary>Что отправляется в Cloudflare?</summary><p>Worker получает публичный ключ, тип устройства, выбранный порт и подтверждение условий. Как обычный веб-сервер, он также получает стандартные сетевые метаданные запроса (например, IP и Origin) для обработки и ограничения частоты. Приватный ключ создаётся и остаётся в этом браузере.</p></details>
+    <div class="step-title"><span class="step-number">3</span><div><h2>Создать конфигурацию</h2><p>Ключ создаётся в браузере; Сервер получает только публичный ключ.</p></div></div>
+    <label class="terms-label"><input type="checkbox" id="terms"> <span>Принимаю <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noopener">условия Cloudflare</a>.</span></label><details class="inline-privacy"><summary>Что отправляется в Cloudflare?</summary><p>API регистрации получает публичный ключ, тип устройства, выбранный порт и подтверждение условий. Как обычный веб-сервер, он также получает стандартные сетевые метаданные запроса (например, IP и Origin) для обработки и ограничения частоты. Приватный ключ создаётся и остаётся в этом браузере.</p></details>
     <button class="primary" type="button" id="generate"><span id="generateLabel">Создать конфиг&nbsp; →</span></button>
     <section class="generation-progress" id="generationProgress" aria-label="Процесс создания конфигурации" aria-live="polite" hidden>
      <div class="generation-progress-head">
@@ -1491,7 +1491,7 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
   <section class="generator-panel" id="faq"><div class="section-head"><div class="step-title"><span class="step-number">?</span><div><h2>FAQ</h2><p>Ответы на частые вопросы.</p></div></div></div>
    <details class="faq-item"><summary>Почему Cloudflare может отклонить регистрацию?</summary><p>HTTP 429 означает временное ограничение частоты запросов. HTTP 400 означает, что Cloudflare не принял параметры запроса. Сайт покажет код ответа; повторять регистрацию много раз подряд не нужно.</p></details>
    <details class="faq-item"><summary>Почему профиль AWG может не подключиться?</summary><p>Cloudflare WARP выдаёт серверную конфигурацию WireGuard. Дополнительные поля AWG не являются гарантией совместимости с Cloudflare.</p></details>
-   <details class="faq-item"><summary>Где хранится приватный ключ?</summary><p>Ключ создаётся локально в браузере. Worker получает только публичный ключ.</p></details><details class="faq-item"><summary>Не подключается? Быстрая диагностика</summary><div class="troubleshooter"><label><input type="checkbox" class="diag-choice" value="Интернет отсутствует: проверить MTU, DNS и маршруты.">Туннель создаётся, но нет интернета</label><label><input type="checkbox" class="diag-choice" value="Соединение зависает: проверить состояние сервиса и сетевой доступ.">Соединение зависает</label><label><input type="checkbox" class="diag-choice" value="Локальная сеть недоступна: проверить LAN bypass и локальные подсети.">Не работают сайты в локальной сети</label><label><input type="checkbox" class="diag-choice" value="Импорт не удался: проверить поддержку профиля в клиенте.">Клиент не импортирует конфиг</label><label><input type="checkbox" class="diag-choice" value="DNS не работает: проверить адреса DNS и разрешение доменов.">DNS не работает</label><label><input type="checkbox" class="diag-choice" value="AWG-поля могут быть несовместимы с обычным WireGuard peer Cloudflare.">Почему AWG-поля могут не работать?</label><div class="actions"><button class="btn" type="button" id="copyDiagnostics">Скопировать диагностику</button></div></div></details>
+   <details class="faq-item"><summary>Где хранится приватный ключ?</summary><p>Ключ создаётся локально в браузере. Сервер получает только публичный ключ.</p></details><details class="faq-item"><summary>Не подключается? Быстрая диагностика</summary><div class="troubleshooter"><label><input type="checkbox" class="diag-choice" value="Интернет отсутствует: проверить MTU, DNS и маршруты.">Туннель создаётся, но нет интернета</label><label><input type="checkbox" class="diag-choice" value="Соединение зависает: проверить состояние сервиса и сетевой доступ.">Соединение зависает</label><label><input type="checkbox" class="diag-choice" value="Локальная сеть недоступна: проверить LAN bypass и локальные подсети.">Не работают сайты в локальной сети</label><label><input type="checkbox" class="diag-choice" value="Импорт не удался: проверить поддержку профиля в клиенте.">Клиент не импортирует конфиг</label><label><input type="checkbox" class="diag-choice" value="DNS не работает: проверить адреса DNS и разрешение доменов.">DNS не работает</label><label><input type="checkbox" class="diag-choice" value="AWG-поля могут быть несовместимы с обычным WireGuard peer Cloudflare.">Почему AWG-поля могут не работать?</label><div class="actions"><button class="btn" type="button" id="copyDiagnostics">Скопировать диагностику</button></div></div></details>
   </section>
  </main>
  <div class="nova-modal" id="compareModal" hidden><div class="nova-modal-backdrop" data-close-modal></div><section class="nova-modal-card" role="dialog" aria-modal="true" aria-labelledby="compareTitle"><div class="modal-head"><div><h2 id="compareTitle">Сравнение профилей</h2><p>Совместимость зависит от установленной версии клиента.</p></div><button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button></div><div class="comparison-scroll"><table class="comparison-table"><thead><tr><th>Профиль</th><th>Доп. поля</th><th>Совместимые клиенты</th><th>Jc / I1</th><th>Накладные расходы</th><th>Использование</th></tr></thead><tbody><tr><th>AWG 1.0</th><td>Базовый набор AWG</td><td>Старые сборки AmneziaWG, явно поддерживающие 1.0</td><td>Зависит от сборки</td><td>Зависят от параметров</td><td>Старые установки</td></tr><tr><th>Legacy 1.5</th><td>Наследуемый формат</td><td>AmneziaWG-сборки с явной поддержкой Legacy 1.5</td><td>Зависит от клиента</td><td>Зависят от параметров</td><td>Старая конфигурация</td></tr><tr><th>AWG 2.0</th><td>S / J / H / I</td><td>AmneziaWG 2.0; AmneziaVPN — только если это указано в версии приложения</td><td>Если поддерживается</td><td>Выше базового WG</td><td>AWG 2.0</td></tr><tr><th>AWG 3.0</th><td>Расширенные AWG поля</td><td>Сборки AmneziaWG с явной поддержкой 3.0</td><td>Если поддерживается</td><td>Зависят от набора полей</td><td>Новые AWG клиенты</td></tr><tr><th>AWG 3.1</th><td>Расширенные поля и тайминги</td><td>AmneziaWG 3.1; AmneziaVPN — только при явной поддержке этой версии</td><td>Если поддерживается</td><td>Могут быть выше</td><td>Совместимые клиенты 3.1</td></tr><tr><th>WireGuard</th><td>Без AWG расширений</td><td>Официальные клиенты WireGuard</td><td>Нет</td><td>Базовые</td><td>Стандартный WG</td></tr></tbody></table></div><p class="modal-note">Cloudflare WARP выдаёт стандартный WireGuard peer. Наличие AWG-полей в файле не означает, что сервер Cloudflare согласовал или поддерживает их.</p><p class="modal-note">Не уверены в выборе? Для актуальных клиентов выбирайте версию, которую явно поддерживает установленный клиент; для обычного WireGuard — WireGuard.</p></section></div>
@@ -1537,7 +1537,7 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
 // Адреса API по порядку: если первый не отвечает, страница сама берёт следующий.
 // Второй адрес (свой домен или зеркало) добавь новой строкой в кавычках и с запятой.
 const API_LIST=[
- "https://nova-warp-generator-api.ivanbabov14.workers.dev",
+ window.location.origin
 ];
 const DEFAULT_API=API_LIST[0];
 const EXPECTED_API_VERSION="2.2.0";
@@ -1849,7 +1849,7 @@ async function checkApiLatency(){
   const response=await fetch(api.base+"/health",{cache:"no-store",credentials:"omit"});
   const elapsed=Math.round(performance.now()-started);
   const data=await response.json();
-  if(!response.ok||data.ok!==true||data.version!==EXPECTED_API_VERSION)throw new Error("Health check не пройден. Проверь опубликованную версию Worker.");
+  if(!response.ok||data.ok!==true||data.version!==EXPECTED_API_VERSION)throw new Error("Health check не пройден. Проверь опубликованную версию API.");
   result.textContent="NOVA API доступен · отклик "+elapsed+" мс. Доступность UDP-порта этим тестом не проверяется.";
  }catch(error){result.textContent="Проверка API не пройдена: "+(error.message||"неизвестная ошибка");}
  finally{button.disabled=false;button.textContent="Проверить API и задержку";}
@@ -1877,7 +1877,7 @@ function renderConfigPreview(){
  $("confHighlight").innerHTML=highlighted;
 }
 
-// Проверяем только внутренний адрес NOVA Worker. Пользователь не вводит и не меняет его через интерфейс.
+// Проверяем только внутренний адрес NOVA API. Пользователь не вводит и не меняет его через интерфейс.
 function normalizeApi(value){
  let url;
  try{url=new URL(String(value||""));}catch(_){throw new Error("Внутренний адрес сервиса NOVA настроен некорректно.");}
@@ -1899,8 +1899,8 @@ async function probe(base){
  try{
   const response=await fetch(base+"/health",opts);
   const d=await response.json();
-  if(!response.ok||d.ok!==true)return {state:"refused",error:d&&d.error?d.error:"Worker health check failed."};
-  if(d.version!==EXPECTED_API_VERSION)return {state:"version",version:d.version,error:"Worker устарел: сайт ожидает API "+EXPECTED_API_VERSION+", а опубликован "+(d.version||"неизвестная версия")+". Обнови и разверни worker/index.js в Cloudflare."};
+  if(!response.ok||d.ok!==true)return {state:"refused",error:d&&d.error?d.error:"NOVA API health check failed."};
+  if(d.version!==EXPECTED_API_VERSION)return {state:"version",version:d.version,error:"API устарел: сайт ожидает версию "+EXPECTED_API_VERSION+", а опубликован "+(d.version||"неизвестная версия")+". Проверь публикацию серверной функции."};
   return {state:"ok",version:d.version};
  }catch(error){
   // If CORS-readable health check fails, test basic reachability without reading the response.
@@ -1908,10 +1908,10 @@ async function probe(base){
   const fallbackTimer=setTimeout(()=>fallbackController.abort(),4000);
   try{
    const fallback=await fetch(base+"/health",{cache:"no-store",credentials:"omit",mode:"no-cors",signal:fallbackController.signal});
-   if(fallback.type==="opaque")return {state:"cors",error:"Хост Worker доступен, но браузер не смог прочитать ответ /health."};
+   if(fallback.type==="opaque")return {state:"cors",error:"Сервер отвечает, но браузер не смог прочитать ответ /health."};
   }catch(_){}
   finally{clearTimeout(fallbackTimer);}
-  return {state:"down",error:error&&error.name==="AbortError"?"Проверка Worker превысила лимит времени.":"Не удалось установить соединение с Worker."};
+  return {state:"down",error:error&&error.name==="AbortError"?"Проверка API превысила лимит времени.":"Не удалось установить соединение с API."};
  }finally{clearTimeout(t);}
 }
 
@@ -1929,12 +1929,12 @@ async function findApi(){
 function apiProblem(r){
  if(location.protocol==="file:")return "Страница открыта из файла, а сервер принимает запросы только с сайта. Залей index.html на GitHub и открой novavpnfree.github.io/NOVA-WARP-GENERATOR/.";
  if(r.state==="version")return r.error;
- if(r.state==="cors")return "Адрес Worker доступен, но браузер не смог прочитать ответ /health. Проверь CORS в Cloudflare Worker и убедись, что опубликован worker/index.js.";
+ if(r.state==="cors")return "Сервер отвечает, но браузер не смог прочитать ответ /health. Проверь публикацию серверных функций.";
  if(r.state==="refused"){
   if(r.error&&r.error!=="Маршрут не найден.")return r.error;
-  return "Worker отвечает, но отклоняет страницу. Проверь разрешённый Origin: https://novavpnfree.github.io.";
+  return "API отвечает, но отклоняет запрос. Проверь same-origin адрес сайта.";
  }
- return (r.error?r.error+" ":"")+"Не удалось подключиться к Worker. Возможны DNS/TLS-сбой, недоступность workers.dev или сетевое ограничение. Повторная регистрация это не исправит."
+ return (r.error?r.error+" ":"")+"Не удалось подключиться к API сайта. Проверь доступность домена публикации и повтори проверку."
 }
 
 function bytesToBase64(bytes){
@@ -1975,14 +1975,14 @@ async function registerDevice(publicKey,deviceType,endpointPort){
   response=await fetch(api.base+"/api/register",{
    method:"POST",mode:"cors",credentials:"omit",cache:"no-store",
    // text/plain сохраняет JSON-тело, но делает POST CORS-simple request и убирает OPTIONS preflight.
-    // Worker 2.2.0 разбирает это тело как JSON через JSON.parse(request.text()).
+    // Серверная функция разбирает текстовое тело как JSON.
     headers:{"Content-Type":"text/plain;charset=UTF-8"},
    body:JSON.stringify({publicKey:publicKey,deviceType:deviceType,tosAccepted:$("terms").checked,endpointPort:endpointPort}),
    signal:controller.signal
   });
  }catch(error){
   activeApi="";
-  if(error&&error.name==="AbortError")throw new Error("Worker не ответил за 28 секунд. Попробуй ещё раз.");
+  if(error&&error.name==="AbortError")throw new Error("API не ответил за 28 секунд. Попробуй ещё раз.");
   throw new Error("Связь с сервером оборвалась во время регистрации. Попробуй ещё раз.");
  }finally{clearTimeout(timeout);}
  let data;
@@ -1990,7 +1990,7 @@ async function registerDevice(publicKey,deviceType,endpointPort){
   const raw=await response.text();
   data=JSON.parse(raw);
  }catch(_){
-  throw new Error("Worker ответил не в формате JSON (HTTP "+response.status+"). Проверь, что опубликован актуальный worker/index.js.");
+  throw new Error("API ответил не в формате JSON (HTTP "+response.status+"). Проверь, что опубликованы серверные функции.");
  }
  if(response.status===415){
   throw new Error("Worker вернул HTTP 415: на Cloudflare ещё не опубликована версия 2.2.0, которая принимает text/plain JSON. Разверни worker/index.js из GitHub и повтори проверку.");
@@ -2044,7 +2044,7 @@ function normalizeAddress(value,prefix,label){
  if(parts.length===2&&!/^\d{1,3}$/.test(parts[1]))throw new Error("Cloudflare вернул некорректную маску адреса.");
  return raw.includes("/")?raw:raw+"/"+prefix;
 }
-// Worker 1.3.0 отдаёт {host, port}. Старый Worker отдаёт строку "host:port" или "[ipv6]:port".
+// Серверная функция отдаёт {host, port}. Старый API мог отдавать строку "host:port" или "[ipv6]:port".
 // Порт в любом случае берётся тот, который выбрал пользователь.
 function endpointParts(endpoint){
  let host="",port=DEFAULT_PORT,ports=[];
@@ -2058,7 +2058,7 @@ function endpointParts(endpoint){
   port=Number(endpoint.port)||DEFAULT_PORT;
   ports=Array.isArray(endpoint.ports)?endpoint.ports.map(Number).filter(value=>PORTS.includes(value)):[];
  }else{
-  throw new Error("Cloudflare не вернул адрес WireGuard-сервера. Обнови Worker.");
+  throw new Error("Cloudflare не вернул адрес WireGuard-сервера. Проверь серверную функцию.");
  }
  if(!validHost(host))throw new Error("Cloudflare вернул некорректный адрес сервера.");
  if(!ports.length)ports=[PORTS.includes(port)?port:DEFAULT_PORT];
@@ -2077,7 +2077,7 @@ function resetEndpointPorts(){
 }
 
 function formatEndpoint(host,port){
- if(!validHost(host))throw new Error("Cloudflare вернул некорректный адрес сервера. Обнови Worker до версии 1.3.0.");
+ if(!validHost(host))throw new Error("Cloudflare вернул некорректный адрес сервера. Проверь актуальность серверной функции.");
  if(!PORTS.includes(port))throw new Error("Порт сервера не поддерживается.");
  return host.includes(":")?"["+host+"]:"+port:host+":"+port;
 }
