@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://nova-warp-generator-api.ivanbabov14.workers.dev; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://nova-warp-generator-api.ivanbabov14.workers.dev https://*.deno.net; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#070a10">
 <meta name="description" content="NOVA WARP CONFIG STUDIO — настрой параметры и создай конфигурацию Cloudflare WARP.">
@@ -1534,11 +1534,14 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
 <script>
 (function(){
 "use strict";
-// Адреса API по порядку: если первый не отвечает, страница сама берёт следующий.
-// Второй адрес (свой домен или зеркало) добавь новой строкой в кавычках и с запятой.
+// Зеркало на Deno Deploy для тех, у кого workers.dev не открывается без VPN.
+// Вставь между кавычками адрес своего приложения, например "https://имя.организация.deno.net".
+const MIRROR_API="";
+// Страница пробует адреса по порядку и берёт первый рабочий.
 const API_LIST=[
  "https://nova-warp-generator-api.ivanbabov14.workers.dev",
-];
+ MIRROR_API,
+].filter(Boolean);
 const DEFAULT_API=API_LIST[0];
 const EXPECTED_API_VERSION="2.2.0";
 const HISTORY_KEY="nova_warp_history_v2";
@@ -1934,7 +1937,7 @@ function apiProblem(r){
   if(r.error&&r.error!=="Маршрут не найден.")return r.error;
   return "Worker отвечает, но отклоняет страницу. Проверь разрешённый Origin: https://novavpnfree.github.io.";
  }
- return (r.error?r.error+" ":"")+"Не удалось подключиться к Worker. Возможны DNS/TLS-сбой, недоступность workers.dev или сетевое ограничение. Повторная регистрация это не исправит."
+ return (r.error?r.error+" ":"")+"Не удалось подключиться к Worker. Возможны DNS/TLS-сбой, недоступность workers.dev или сетевое ограничение. Если с VPN всё работает, значит сеть не пропускает адрес сервиса. Повторная регистрация это не исправит."
 }
 
 function bytesToBase64(bytes){
