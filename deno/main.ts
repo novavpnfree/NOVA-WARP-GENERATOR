@@ -274,7 +274,7 @@ async function handle(request: Request): Promise<Response> {
     : [];
 
   // Этап 2: проверяем endpoint, полученный от Cloudflare, и выбираем допустимый порт.
-  const endpoint = endpointCandidates.map(parseEndpoint).find(Boolean);
+  const endpoint = endpointCandidates.map(parseEndpoint).find((item) => item !== null) ?? null;
   const ipv4 = String(addresses.v4 || "").split("/")[0];
   const peerKey = peer.public_key;
   if (!validKey(peerKey) || !validIPv4(ipv4) || !endpoint) {
