@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://nova-warp-generator-api.ivanbabov14.workers.dev; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://novavpnfree.github.io; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#070a10">
 <meta name="description" content="NOVA WARP CONFIG STUDIO — настрой параметры и создай конфигурацию Cloudflare WARP.">
@@ -1537,7 +1537,7 @@ footer{color:#859bb7!important}#holidaySnow{opacity:.72!important}
 // Адреса API по порядку: если первый не отвечает, страница сама берёт следующий.
 // Второй адрес (свой домен или зеркало) добавь новой строкой в кавычках и с запятой.
 const API_LIST=[
- "https://nova-warp-generator-api.ivanbabov14.workers.dev",
+ window.location.origin
 ];
 const DEFAULT_API=API_LIST[0];
 const EXPECTED_API_VERSION="2.2.0";
