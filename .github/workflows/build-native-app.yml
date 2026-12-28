@@ -1,0 +1,105 @@
+name: Build NOVA WARP Generator
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "app/**"
+      - ".github/workflows/build-native-app.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create Android project and copy app source
+        working-directory: app
+        run: |
+          flutter create --org com.novavpn --project-name nova_warp_generator --platforms android,windows _build
+          cp pubspec.yaml _build/pubspec.yaml
+          rm -rf _build/lib
+          cp -R lib _build/lib
+          if [ -d test ]; then
+            rm -rf _build/test
+            cp -R test _build/test
+          fi
+          sed -i 's/android:label="nova_warp_generator"/android:label="NOVA WARP GENERATOR"/' _build/android/app/src/main/AndroidManifest.xml
+      - name: Resolve packages and verify Dart source
+        working-directory: app/_build
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
+      - name: Build release APK
+        working-directory: app/_build
+        run: flutter build apk --release
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-WARP-GENERATOR-Android-APK
+          path: app/_build/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  windows:
+    name: Windows x64 package
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create Windows project and copy app source
+        shell: pwsh
+        working-directory: app
+        run: |
+          flutter create --org com.novavpn --project-name nova_warp_generator --platforms android,windows _build
+          Copy-Item pubspec.yaml _build/pubspec.yaml -Force
+          Remove-Item _build/lib -Recurse -Force
+          Copy-Item lib _build/lib -Recurse
+          if (Test-Path test) {
+            if (Test-Path _build/test) { Remove-Item _build/test -Recurse -Force }
+            Copy-Item test _build/test -Recurse
+          }
+      - name: Resolve packages and verify Dart source
+        shell: pwsh
+        working-directory: app/_build
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
+      - name: Build Windows release
+        working-directory: app/_build
+        run: flutter build windows --release
+      - name: Package Windows app
+        shell: pwsh
+        working-directory: app/_build
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "$env:GITHUB_WORKSPACE/NOVA-WARP-GENERATOR-Windows-x64.zip" -Force
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-WARP-GENERATOR-Windows-x64
+          path: NOVA-WARP-GENERATOR-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
