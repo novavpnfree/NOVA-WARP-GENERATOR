@@ -735,6 +735,7 @@ html[data-festive="off"] .shine::after{display:none}
 <p class="tip">Выбери приложения, установленные на телефоне. Они будут идти через обычное подключение, остальные — через VPN.</p>
 <div class="excluded-app-grid">
 <label class="excluded-app-option"><input type="checkbox" data-excluded-app="com.vkontakte.android"><span>VK</span></label>
+<label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.oneme.app"><span>MAX</span></label>
 <label class="excluded-app-option"><input type="checkbox" data-excluded-app="com.yandex.browser"><span>Яндекс Браузер</span></label>
 <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.yandex.searchplugin"><span>Яндекс</span></label>
 <label class="excluded-app-option"><input type="checkbox" data-excluded-app="ru.yandex.yandexmaps"><span>Яндекс Карты</span></label>
@@ -752,8 +753,10 @@ html[data-festive="off"] .shine::after{display:none}
 <label for="customExcludedApps">Другие приложения · Android package name</label>
 <input id="customExcludedApps" type="text" spellcheck="false" autocomplete="off" placeholder="ru.example.app, com.example.client">
 <div class="actions"><button class="btn" type="button" id="applyExcludedApps">Добавить выбранные приложения в конфиг</button><button class="btn" type="button" id="clearExcludedApps">Очистить список</button></div>
-<p class="tip" id="excludedAppsStatus" aria-live="polite">Исключения не выбраны. Конфигурация пока не изменена.</p>
-<p class="tip">В файл добавляется ExcludedApplications в [Interface]. Работает только в Android-клиентах.</p>
+<p class="tip" id="excludedAppsStatus" aria-live="polite">Исключения не выбраны. Выбор будет автоматически применяться к конфигурации.</p>
+<p class="tip">Строка, которая попадёт в раздел [Interface] файла .conf:</p>
+<pre id="excludedAppsConfigPreview" style="display:block;max-width:100%;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--gold);font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;"># Выбери приложение — директива появится здесь</pre>
+<p class="tip">Работает в Android-клиентах WireGuard и AmneziaWG. На других платформах эта директива не применяется.</p>
 </div>
 <div class="field route-warning" id="ipv6Warning" hidden><p class="tip">IPv6 может конфликтовать с частью провайдеров. Если соединение не устанавливается — отключи IPv6.</p></div>
 <div class="field"><label for="mtu">MTU</label><select id="mtu"><option value="1280">1280 · мобильная сеть</option><option value="1412">1412 · PPPoE</option><option value="1420" selected>1420 · Ethernet / Wi-Fi</option><option value="1320">1320 · запасной</option><option value="1380">1380 · игровой</option></select></div>
@@ -1897,29 +1900,48 @@ if($("deviceType").value!=="Android")return [];
 return collectExcludedApplications();
 }
 function updateExcludedAppsStatus(pending){
-const status=$("excludedAppsStatus");if(!status)return;
+const status=$("excludedAppsStatus"),preview=$("excludedAppsConfigPreview");
 try{
-const count=getExcludedApplications().length;
-status.textContent=count?(count+" приложений выбрано"+(pending?" · нажми кнопку, чтобы обновить конфиг":" · исключены из VPN.")):"Исключения не выбраны.";
-}catch(error){status.textContent=error.message;}
+const apps=getExcludedApplications();
+const ready=!!(lastKey&&lastRegistration);
+if(status){
+status.textContent=apps.length
+?apps.length+" приложений выбрано · "+(ready?"уже включены в текущий .conf":"автоматически попадут в новый .conf")
+:"Исключения не выбраны.";
+}
+if(preview){
+preview.textContent=apps.length
+?"ExcludedApplications = "+apps.join(", ")
+:($("deviceType").value==="Android"?"# Выбери приложение — директива появится здесь":"# Доступно только для Android");
+}
+}catch(error){
+if(status)status.textContent=error.message;
+if(preview)preview.textContent="# Ошибка: "+error.message;
+}
 }
 function updateAndroidAppBypassVisibility(){
 const field=$("androidAppBypassField");
 if(field)field.hidden=$("deviceType").value!=="Android";
 }
-function applyExcludedApps(){
+function applyExcludedApps(silent){
 try{
 const apps=getExcludedApplications();
-if(!apps.length)throw new Error("Сначала выбери приложения или введи их package name.");
 if(lastKey&&lastRegistration){
 if(!rebuildFromLast())return;
 updateExcludedAppsStatus(false);
-showMessage("Исключения добавлены в текущую конфигурацию: "+apps.length+".","ok");
+if(!silent)showMessage(apps.length
+?"Исключения автоматически применены к текущему .conf: "+apps.length+"."
+:"Исключения удалены из текущего .conf.","ok");
 }else{
 updateExcludedAppsStatus(true);
-showMessage("Выбор сохранён. Он будет добавлен при следующем создании.","ok");
+if(!silent)showMessage(apps.length
+?"Выбор сохранён. ExcludedApplications будет добавлена при создании .conf."
+:"Список исключений пуст.","info");
 }
-}catch(error){showMessage(error.message||"Не удалось применить исключения.","error");}
+}catch(error){
+updateExcludedAppsStatus(true);
+showMessage(error.message||"Не удалось применить исключения.","error");
+}
 }
 function clearExcludedApps(){
 document.querySelectorAll("[data-excluded-app]").forEach(node=>{node.checked=false;});
@@ -2134,12 +2156,13 @@ $("i1Custom").value="";
 afterSettingsChanged();
 });
 ["proto","endpointHost","i1Type","i1Custom","junk"].forEach(id=>$(id).addEventListener("change",afterSettingsChanged));
-$("deviceType").addEventListener("change",()=>{updateAndroidAppBypassVisibility();applyPreset();});
+$("deviceType").addEventListener("change",()=>{updateAndroidAppBypassVisibility();applyPreset();updateExcludedAppsStatus(true);});
 $("applyExcludedApps").addEventListener("click",applyExcludedApps);
 $("clearExcludedApps").addEventListener("click",clearExcludedApps);
-document.querySelectorAll("[data-excluded-app]").forEach(node=>node.addEventListener("change",()=>updateExcludedAppsStatus(true)));
+document.querySelectorAll("[data-excluded-app]").forEach(node=>node.addEventListener("change",()=>applyExcludedApps(true)));
 $("customExcludedApps").addEventListener("input",()=>updateExcludedAppsStatus(true));
-$("customExcludedApps").addEventListener("change",()=>{try{collectExcludedApplications();}catch(error){showMessage(error.message,"error");}});
+$("customExcludedApps").addEventListener("change",()=>applyExcludedApps(true));
+updateExcludedAppsStatus(false);
 $("dnsPreset").addEventListener("change",()=>{$("dns").value=$("dnsPreset").value;afterSettingsChanged();});
 $("dns").addEventListener("input",updateSettingsSummary);
 $("dns").addEventListener("change",afterSettingsChanged);
